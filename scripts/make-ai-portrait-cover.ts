@@ -10,7 +10,6 @@
  *   → ticket.provide（本篇第一次出場的角色以這張當參考臉）→ ticket.done（finally）
  *   → optimizeImageInPlace
  * 本日有據多一步：轉成站上封面規格 public/covers/<slug>.webp（1280x720、≤170KB，同 make-cover.mjs）。
- * 浮水印：本站不蓋浮水印，改由 frontmatter 的 coverImageCredit 標「本日有據 AI 生成影像」。
  *
  * 真實照片優先：圖庫實拍先用 make-cover.mjs，找不到合適的才用本腳本（docs/playbooks/editor-images.md §八）。
  * 已存在的 public/covers/<slug>.webp 一律不覆蓋（主編 2026-11-29：已有的照片不要改），要重做加 --force。
@@ -150,7 +149,7 @@ async function main() {
   const kb = await toSiteCover(dest, out);
   console.log(`✓ ${slug}.webp  1280x720  ${kb}KB  （原檔 ${path.relative(root, dest)}）`);
   console.log(`  卡司：${cast.roster().map(c => c.id).join(', ') || '（無人物）'}`);
-  console.log('  frontmatter：coverImage: "/covers/' + slug + '.webp"、coverImageCredit: "本日有據 AI 生成影像"；coverAlt 要看過圖再寫。');
+  console.log('  frontmatter：coverImage: "/covers/' + slug + '.webp"；coverAlt 要看過圖再寫。');
 }
 
 main().catch(e => { console.error(e instanceof Error ? e.stack : e); process.exit(1); });
