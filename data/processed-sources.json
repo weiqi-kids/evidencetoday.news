@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "lastRun": "2026-11-28T06:41:53+08:00",
+  "lastRun": "2026-11-30T06:30:00+08:00",
   "processed": {
     "https://www.who.int/europe/news/item/23-11-2026-fewer-foods-exceed-trans-fat-limits-in-ukraine--new-who-survey-suggests": {
       "processedAt": "2026-11-25T06:20:56+08:00",
@@ -690,46 +690,6 @@
       "processedAt": "2026-11-12T06:50:00+08:00",
       "outputFile": "src/content/news/radar-2026-11-12-06-01.md"
     },
-    "https://www.newswise.com/articles/new-clinical-study-shows-pasteurized-akkermansia-muciniphila-muct-supports-weight-loss-maintenance": {
-      "processedAt": "2026-11-14T22:23:21.507Z",
-      "outputFile": null
-    },
-    "https://www.nutraingredients.com/Article/2026/07/09/pasteurized-akkermansia-muciniphila-may-help-maintain-weight-loss-after-dieting/": {
-      "processedAt": "2026-11-14T22:23:21.507Z",
-      "outputFile": null
-    },
-    "https://doi.org/10.1038/s41591-026-04394-7": {
-      "processedAt": "2026-11-14T22:23:21.507Z",
-      "outputFile": null
-    },
-    "https://thesouthfirst.com/health/can-probiotics-speed-up-anaemia-recovery-in-children-a-hyderabad-trial-has-the-answer/": {
-      "processedAt": "2026-11-14T22:23:21.507Z",
-      "outputFile": null
-    },
-    "https://telanganatoday.com/early-iron-therapy-cuts-childhood-anaemia-by-nearly-80-per-cent-finds-nin-study": {
-      "processedAt": "2026-11-14T22:23:21.507Z",
-      "outputFile": null
-    },
-    "https://sciencedaily.com/releases/2026/06/260608040017.htm": {
-      "processedAt": "2026-11-14T22:23:21.507Z",
-      "outputFile": null
-    },
-    "https://www.news-medical.net/news/20260425/Ultra-processed-foods-linked-to-measurable-drops-in-human-attention-span.aspx": {
-      "processedAt": "2026-11-14T22:23:21.507Z",
-      "outputFile": null
-    },
-    "https://gero.usc.edu/2026/03/23/mediterranean-diet-mitochondria-health/": {
-      "processedAt": "2026-11-14T22:23:21.507Z",
-      "outputFile": null
-    },
-    "https://www.eurekalert.org/news-releases/1136409": {
-      "processedAt": "2026-11-14T22:23:21.507Z",
-      "outputFile": null
-    },
-    "https://www.healio.com/news/womens-health-ob-gyn/20260727/planetary-health-diet-lowers-cvd-risk-in-older-women": {
-      "processedAt": "2026-11-14T22:23:21.507Z",
-      "outputFile": null
-    },
     "https://pubmed.ncbi.nlm.nih.gov/42829807/": {
       "processedAt": "2026-11-16T06:20:00+08:00",
       "outputFile": null
@@ -1064,6 +1024,70 @@
     },
     "https://www.who.int/news-room/events/detail/2026/01/27/default-calendar/launch-of-the-who-guideline-on-policies-and-interventions-to-create-healthy-school-food-environments": {
       "processedAt": "2026-11-28T06:41:53+08:00",
+      "outputFile": null
+    },
+    "https://www.sydney.edu.au/news-opinion/news/2026/05/12/dietary-changes-in-older-people-can-improve--biological-age-.html": {
+      "processedAt": "2026-11-30T06:30:00+08:00",
+      "outputFile": "src/content/news/radar-2026-11-30-06-01.md"
+    },
+    "https://www.sciencedaily.com/releases/2026/05/260511213144.htm": {
+      "processedAt": "2026-11-30T06:30:00+08:00",
+      "outputFile": "src/content/news/radar-2026-11-30-06-01.md"
+    },
+    "https://www.news-medical.net/news/20260514/Four-week-diet-intervention-shifts-biological-aging-markers.aspx": {
+      "processedAt": "2026-11-30T06:30:00+08:00",
+      "outputFile": "src/content/news/radar-2026-11-30-06-01.md"
+    },
+    "https://www.medicalnewstoday.com/articles/lower-fat-plant-forward-diets-may-help-slow-aging-study-suggests": {
+      "processedAt": "2026-11-30T06:30:00+08:00",
+      "outputFile": "src/content/news/radar-2026-11-30-06-01.md"
+    },
+    "https://pubmed.ncbi.nlm.nih.gov/42739108/": {
+      "processedAt": "2026-11-30T06:30:00+08:00",
+      "outputFile": null
+    },
+    "PMID:42739108": {
+      "processedAt": "2026-11-30T06:30:00+08:00",
+      "outputFile": null
+    },
+    "https://pubmed.ncbi.nlm.nih.gov/42796067/": {
+      "processedAt": "2026-11-30T06:30:00+08:00",
+      "outputFile": null
+    },
+    "PMID:42796067": {
+      "processedAt": "2026-11-30T06:30:00+08:00",
+      "outputFile": null
+    },
+    "https://www.nature.com/articles/s41598-026-62003-6": {
+      "processedAt": "2026-11-30T06:30:00+08:00",
+      "outputFile": null
+    },
+    "https://www.cdc.gov.tw/Bulletin/Detail/HqTIUKC58EK9fO9AVWU3Cg?typeid=9": {
+      "processedAt": "2026-11-30T06:30:00+08:00",
+      "outputFile": null
+    },
+    "https://www.cdc.gov.tw/Bulletin/Detail/GWRkQ03fZuKKWwdv191UyQ?typeid=9": {
+      "processedAt": "2026-11-30T06:30:00+08:00",
+      "outputFile": null
+    },
+    "https://www.nature.com/articles/s41598-026-38360-7": {
+      "processedAt": "2026-11-30T06:30:00+08:00",
+      "outputFile": null
+    },
+    "https://pubmed.ncbi.nlm.nih.gov/41695959/": {
+      "processedAt": "2026-11-30T06:30:00+08:00",
+      "outputFile": null
+    },
+    "PMID:41695959": {
+      "processedAt": "2026-11-30T06:30:00+08:00",
+      "outputFile": null
+    },
+    "https://www.nature.com/articles/s41591-026-04744-5": {
+      "processedAt": "2026-11-30T06:30:00+08:00",
+      "outputFile": null
+    },
+    "https://www.sciencedaily.com/releases/2026/11/261105081000.htm": {
+      "processedAt": "2026-11-30T06:30:00+08:00",
       "outputFile": null
     }
   }
