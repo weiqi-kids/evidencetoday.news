@@ -314,7 +314,27 @@ frontmatter 看起來有圖、前台是空的。gate 對 `/` 開頭的值會檢�
 ## 八、文章寫實 AI 照片與人像（沿用 agent.writer 的做法，2026-11-29）
 
 文章配圖**真實照片優先**（圖庫實拍，`make-cover.mjs`），AI 生圖是最後手段。已上線的既有照片不更動（主編 2026-11-29 裁示），只用在新稿或缺圖。
-做法完全沿用 agent.writer 生圖管線（權威文件在 appi-news 主機的 `agent.writer/docs/ops/images.md`〈擬真照專職 prompt 寫手〉〈同一篇同一角色不換臉〉，程式 `scripts/lib/images/`）。本機沒有那份程式碼，以下是要照做的規則：
+做法完全沿用 agent.writer 生圖管線（權威文件在 appi-news 主機的 `agent.writer/docs/ops/images.md`〈擬真照專職 prompt 寫手〉〈同一篇同一角色不換臉〉）。2026-11-29 已把 writer 的程式**原樣**搬進本 repo：
+
+| 檔案 | 作用 |
+|---|---|
+| `scripts/lib/images/casting.ts` | 文字角色名單（CAST）、場景名單（SCENES）、圖庫臉角色（`lib-<id>`）、「最久沒用優先」輪替 |
+| `scripts/lib/images/face-library.ts` ＋ `face-library.json` | 臉部圖庫目錄（只有 id／類別／髮長）、選到才下載單張到 `budget/_images/face-lib/` |
+| `scripts/lib/images/cast-session.ts` | 一篇一張卡司表＋參考臉（`budget/cast/<slug>/`），同篇不換臉 |
+| `scripts/lib/images/photo-prompt.ts` | prompt 寫手展開＋技術段／硬條款／避免段機械組裝 |
+| `scripts/lib/images/codex-image.ts`、`generate.ts` | codex 內建 image_gen（`-i` 附參考臉），用 thread_id 撈圖 |
+| `scripts/lib/images/visual-check.ts` | 擬真自檢＋同臉檢查，不過就帶原因重生一次 |
+| `scripts/lib/images/optimize.ts` | 就地壓縮 |
+| `scripts/lib/{paths,mutex,codex-runner,cover-fit}.ts`、`images/{claude-cli,usage,orient}.ts` | writer 沒附的依賴，本站自寫的對應實作（文字與看圖模型都走 `codex exec`） |
+
+用法（先確認圖庫實拍找不到才用；已有封面不覆蓋）：
+
+```bash
+npx tsx scripts/make-ai-portrait-cover.ts <slug> --brief "<英文拍攝需求>" --alt "<中文畫面描述>" [--caption "<圖說>"]
+npx tsx scripts/face-library-sync.ts   # 圖庫站方增刪圖片時重抓目錄
+```
+
+`budget/`（選角輪替紀錄、圖庫臉快取、卡司表）不進版控，見 `.gitignore`。規則摘要：
 
 - **工具**：Codex 內建 image_gen，3:2 橫幅（約 1536x1024），比例寫在 prompt 裡
 - **先展開 prompt**：把一兩句 brief 展開成細緻攝影描述（Subject／Wardrobe／Props & setting／Pose & composition），每個表情、動作、道具都要服務這張圖的圖說；展開不到約 100 個英文字就重寫

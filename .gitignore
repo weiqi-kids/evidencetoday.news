@@ -69,3 +69,7 @@ data/topic-backlog.local.json
 
 # 內容批次的暫存工作區（驗證腳本、排程草稿），不進版控
 .tmp-plan/
+
+# AI 人像執行期狀態（agent.writer 同款）：選角輪替紀錄、圖庫臉快取、各篇卡司表與參考臉。
+# 圖庫站方請求不要再散布原圖，所以 budget/ 一律不進版控。
+budget/
