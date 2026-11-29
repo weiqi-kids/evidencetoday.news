@@ -310,3 +310,18 @@ frontmatter 看起來有圖、前台是空的。gate 對 `/` 開頭的值會檢�
 
 **補圖只能在連得到圖庫的環境做**：CCR 遠端 session 對 `images.unsplash.com` /
 `images.pexels.com` 一律連不通（實測回 000）。要補請在本機或 GitHub Actions runner 上跑。
+
+## 八、文章寫實 AI 照片與人像（沿用 agent.writer 的做法，2026-11-29）
+
+文章配圖**真實照片優先**（圖庫實拍，`make-cover.mjs`），AI 生圖是最後手段。已上線的既有照片不更動（主編 2026-11-29 裁示），只用在新稿或缺圖。
+做法完全沿用 agent.writer 生圖管線（權威文件在 appi-news 主機的 `agent.writer/docs/ops/images.md`〈擬真照專職 prompt 寫手〉〈同一篇同一角色不換臉〉，程式 `scripts/lib/images/`）。本機沒有那份程式碼，以下是要照做的規則：
+
+- **工具**：Codex 內建 image_gen，3:2 橫幅（約 1536x1024），比例寫在 prompt 裡
+- **先展開 prompt**：把一兩句 brief 展開成細緻攝影描述（Subject／Wardrobe／Props & setting／Pose & composition），每個表情、動作、道具都要服務這張圖的圖說；展開不到約 100 個英文字就重寫
+- **固定技術段**（原文照抄）：`Photorealistic, ultra-realistic RAW photo, 8K Ultra HD, HDR, premium lifestyle editorial photography, cinematic photography. Landscape orientation, 3:2 aspect ratio (e.g. 1536x1024). Shot on a full-frame professional mirrorless camera (Sony Alpha A1 class) with a fast prime lens, natural daylight, shallow depth of field, creamy bokeh, global illumination, Kodak Portra 400 style color grading. Natural skin texture with visible pores, realistic hair strands, award-winning photography, masterpiece, best quality.`
+- **人物硬條款（只在畫面真的要有人時加）**：人物為東亞（台灣）、穿著得體端莊、場景看起來是台灣、圖內完全沒有文字／標誌／浮水印。**不要無條件加「所有人都要是東亞人」**：模型會在靜物或俯拍裡硬塞人。沒人的畫面寫 NO people；中性畫面寫「不要加入 brief 沒要求的人」
+- **避免段**（原文照抄）：`Avoid: low quality, blurry, noise, over-processed plastic skin, over-smoothed skin, bad anatomy, wrong body proportions, extra or missing fingers, deformed hands, malformed face, cross-eyed or asymmetrical eyes, bad teeth, duplicate person, mutated limbs, floating objects, overexposed, underexposed, watermark, text, logo, frame, cropped subject, AI artifacts, unnatural pose, unrealistic lighting, the generic hand-on-chin pensive pose, floor-to-ceiling window with city skyline as a default backdrop.`
+- **選角與同臉**：人物從固定角色名單挑（每人有中文說明＋英文外貌描述），每個看得到臉的人都要登記；同一篇的第二張以後，用 `codex -i` 附上第一張有他的圖當參考臉，生完檢查是不是同一人，不像就帶原因重生
+- **臉部圖庫**：可用 CC0 的「AIモデル顔データベース」（https://ai-portrait-gallery.pages.dev/），選到才下載那一張；**原圖不可放進 repo、不可放公開網址、不可整批抓**
+- **禁止**：手托下巴的預設姿勢、落地窗加城市天際線的預設背景、每人都同一型雜誌臉、圖內任何文字（中文字模型常畫錯）
+- **署名與說明**：alt 寫畫面實際內容；`coverImageCredit` 寫「本日有據 AI 生成影像」，不可冒充實拍
