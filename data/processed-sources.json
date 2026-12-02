@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "lastRun": "2026-12-02T06:20:13+08:00",
+  "lastRun": "2026-12-03T06:20:02+08:00",
   "processed": {
     "https://www.who.int/europe/news/item/23-11-2026-fewer-foods-exceed-trans-fat-limits-in-ukraine--new-who-survey-suggests": {
       "processedAt": "2026-11-25T06:20:56+08:00",
@@ -41,38 +41,6 @@
     "https://doi.org/10.1155/tsm2/5557511": {
       "processedAt": "2026-11-18T06:24:00+08:00",
       "outputFile": "src/content/news/radar-2026-11-18-06-01.md"
-    },
-    "https://pubmed.ncbi.nlm.nih.gov/43025379": {
-      "processedAt": "2026-11-18T06:24:00+08:00",
-      "outputFile": null
-    },
-    "PMID:43025379": {
-      "processedAt": "2026-11-18T06:24:00+08:00",
-      "outputFile": null
-    },
-    "https://pubmed.ncbi.nlm.nih.gov/42954150": {
-      "processedAt": "2026-11-18T06:24:00+08:00",
-      "outputFile": null
-    },
-    "PMID:42954150": {
-      "processedAt": "2026-11-18T06:24:00+08:00",
-      "outputFile": null
-    },
-    "https://www.eurekalert.org/news-releases/1112685": {
-      "processedAt": "2026-11-18T06:24:00+08:00",
-      "outputFile": null
-    },
-    "https://www.who.int/news/item/04-06-2026-unsafe-food-causes-866-million-illnesses-and-1.5-million-deaths-annually--young-children-at-highest-risk": {
-      "processedAt": "2026-11-18T06:24:00+08:00",
-      "outputFile": null
-    },
-    "https://www.who.int/news-room/events/detail/2026/06/09/default-calendar/webinar-series--who-estimates-of-the-global-burden-of-foodborne-diseases-2000-2021--key-findings-from-the-2026-edition": {
-      "processedAt": "2026-11-18T06:24:00+08:00",
-      "outputFile": null
-    },
-    "https://www.who.int/news-room/events/detail/2026/06/04/default-calendar/who-estimates-of-the-global-burden-of-foodborne-diseases-2000-2021--key-findings-from-the-2026-edition": {
-      "processedAt": "2026-11-18T06:24:00+08:00",
-      "outputFile": null
     },
     "https://pubmed.ncbi.nlm.nih.gov/42356328/": {
       "processedAt": "2026-11-08T06:33:55+08:00",
@@ -1099,7 +1067,7 @@
       "outputFile": null
     },
     "https://www.eurekalert.org/news-releases/1136411": {
-      "processedAt": "2026-12-01T06:30:00+08:00",
+      "processedAt": "2026-12-03T06:20:02+08:00",
       "outputFile": null
     },
     "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12816316/": {
@@ -1148,6 +1116,38 @@
     },
     "https://www.cdc.gov.tw/Bulletin/Detail/8eAEgrTiTtn8vAijonSNLw?typeId=9": {
       "processedAt": "2026-12-02T06:20:13+08:00",
+      "outputFile": null
+    },
+    "https://pubmed.ncbi.nlm.nih.gov/41837582/": {
+      "processedAt": "2026-12-03T06:20:02+08:00",
+      "outputFile": null
+    },
+    "PMID:41837582": {
+      "processedAt": "2026-12-03T06:20:02+08:00",
+      "outputFile": null
+    },
+    "https://pubmed.ncbi.nlm.nih.gov/42864613/": {
+      "processedAt": "2026-12-03T06:20:02+08:00",
+      "outputFile": null
+    },
+    "PMID:42864613": {
+      "processedAt": "2026-12-03T06:20:02+08:00",
+      "outputFile": null
+    },
+    "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12497593/": {
+      "processedAt": "2026-12-03T06:20:02+08:00",
+      "outputFile": null
+    },
+    "https://www.cdc.gov.tw/Bulletin/Detail/5gJTj70wu9L3psY5kQLUuA?typeid=9": {
+      "processedAt": "2026-12-03T06:20:02+08:00",
+      "outputFile": null
+    },
+    "https://pubmed.ncbi.nlm.nih.gov/42197026/": {
+      "processedAt": "2026-12-03T06:20:02+08:00",
+      "outputFile": null
+    },
+    "PMID:42197026": {
+      "processedAt": "2026-12-03T06:20:02+08:00",
       "outputFile": null
     }
   }
