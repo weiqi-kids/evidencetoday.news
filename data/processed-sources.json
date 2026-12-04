@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "lastRun": "2026-12-04T06:20:06+08:00",
+  "lastRun": "2026-12-05T06:40:00+08:00",
   "processed": {
     "https://www.who.int/europe/news/item/23-11-2026-fewer-foods-exceed-trans-fat-limits-in-ukraine--new-who-survey-suggests": {
       "processedAt": "2026-11-25T06:20:56+08:00",
@@ -1055,8 +1055,8 @@
       "outputFile": "src/content/news/radar-2026-12-01-06-01.md"
     },
     "https://pubmed.ncbi.nlm.nih.gov/42158825/": {
-      "processedAt": "2026-12-01T06:30:00+08:00",
-      "outputFile": null
+      "processedAt": "2026-12-05T06:40:00+08:00",
+      "outputFile": "src/content/news/radar-2026-12-05-06-01.md"
     },
     "https://pubmed.ncbi.nlm.nih.gov/41454445/": {
       "processedAt": "2026-12-01T06:30:00+08:00",
@@ -1164,6 +1164,38 @@
     },
     "https://www.who.int/news/item/04-06-2026-unsafe-food-causes-866-million-illnesses-and-1.5-million-deaths-annually--young-children-at-highest-risk": {
       "processedAt": "2026-12-04T06:20:06+08:00",
+      "outputFile": null
+    },
+    "PMID:42158825": {
+      "processedAt": "2026-12-05T06:40:00+08:00",
+      "outputFile": "src/content/news/radar-2026-12-05-06-01.md"
+    },
+    "https://medsci.org/v23p1933.htm": {
+      "processedAt": "2026-12-05T06:40:00+08:00",
+      "outputFile": "src/content/news/radar-2026-12-05-06-01.md"
+    },
+    "PMID:42141930": {
+      "processedAt": "2026-12-05T06:40:00+08:00",
+      "outputFile": "src/content/news/radar-2026-12-05-06-01.md"
+    },
+    "https://pubmed.ncbi.nlm.nih.gov/42141930/": {
+      "processedAt": "2026-12-05T06:40:00+08:00",
+      "outputFile": "src/content/news/radar-2026-12-05-06-01.md"
+    },
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC12086928/": {
+      "processedAt": "2026-12-05T06:40:00+08:00",
+      "outputFile": "src/content/news/radar-2026-12-05-06-01.md"
+    },
+    "PMID:43106830": {
+      "processedAt": "2026-12-05T06:40:00+08:00",
+      "outputFile": null
+    },
+    "https://pubmed.ncbi.nlm.nih.gov/43106830": {
+      "processedAt": "2026-12-05T06:40:00+08:00",
+      "outputFile": null
+    },
+    "https://www.nature.com/articles/s41598-026-44433-4": {
+      "processedAt": "2026-12-05T06:40:00+08:00",
       "outputFile": null
     }
   }
