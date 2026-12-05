@@ -1,4 +1,5 @@
-// 建置期字型切塊：掃描 dist 全站 HTML 實際用到的字，把每個繁中權重「依碼位切成連續區段」，
+// 建置期字型切塊：掃描 dist 全站 HTML 實際用到的字，把每個繁中權重「依全站用字頻率」切段
+// （2026-12-05 前是依碼位切連續區段，常用字散在每一段、每頁幾乎全抓，見 lib/font-slicing.mjs），
 // 每段子集成一個 woff2，並用帶 unicode-range 的 @font-face 取代原本的單體繁中 @font-face。
 //
 // 為何：Base.astro 改載 chinese-traditional 子集後，每權重是一整包繁中字（~1MB+），
@@ -9,7 +10,7 @@ import { readdirSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
 import { join, basename } from 'node:path';
 import { createHash } from 'node:crypto';
 import subsetFont from 'subset-font';
-import { partitionCodepoints, unicodeRange, faceCss, replaceFontFaces } from './lib/font-slicing.mjs';
+import { partitionByFrequency, unicodeRangeList, faceCss, replaceFontFaces } from './lib/font-slicing.mjs';
 
 const DIST = 'dist';
 const ASTRO_DIR = join(DIST, '_astro');
@@ -45,17 +46,17 @@ function listFiles(dir, exts) {
   return out;
 }
 
-// 1) 收集全站用到的字（逐 code point，正確處理 surrogate pair）。
-const used = new Set();
-for (const ch of baselineChars()) used.add(ch);
+// 1) 收集全站用到的字與「出現在幾頁」（逐 code point，正確處理 surrogate pair）。
+//    基線白名單給最高頻率，固定落在第一段（每頁都會用到標點與 ASCII）。
 const htmlFiles = listFiles(DIST, ['.html']);
-for (const f of htmlFiles) for (const ch of readFileSync(f, 'utf8')) used.add(ch);
-const usedText = [...used].join('');
-console.log(`[subset-fonts] 掃描 ${htmlFiles.length} 個 HTML → ${used.size} 個唯一字`);
+const counts = new Map();
+for (const f of htmlFiles) for (const ch of new Set(readFileSync(f, 'utf8'))) counts.set(ch, (counts.get(ch) || 0) + 1);
+for (const ch of baselineChars()) counts.set(ch, htmlFiles.length + 1);
+console.log(`[subset-fonts] 掃描 ${htmlFiles.length} 個 HTML → ${counts.size} 個唯一字`);
 
-// 2) 切塊（各權重共用同一組邊界）。
-const slices = partitionCodepoints(usedText, TARGET_PER_SLICE);
-console.log(`[subset-fonts] 切成 ${slices.length} 段（每段 ~${TARGET_PER_SLICE} 字）`);
+// 2) 依用字頻率切塊（各權重共用同一組切法；理由見 lib/font-slicing.mjs 的 partitionByFrequency）。
+const slices = partitionByFrequency(counts, TARGET_PER_SLICE);
+console.log(`[subset-fonts] 依用字頻率切成 ${slices.length} 段（每段 ~${TARGET_PER_SLICE} 字）`);
 
 // 找某 base 在 CSS 的 src url 前綴（取得 /_astro/ 之類前綴）。
 const cssFiles = listFiles(ASTRO_DIR, ['.css']);
@@ -91,7 +92,7 @@ for (const w of WEIGHTS) {
     sliceFiles++;
     sliceBytes += sub.length;
     rules.push(
-      faceCss({ family: w.family, weight: w.weight, url: prefix + name, range: unicodeRange(s.min, s.max) }),
+      faceCss({ family: w.family, weight: w.weight, url: prefix + name, range: unicodeRangeList(s.codepoints) }),
     );
   }
   rulesByBase.set(w.base, rules);

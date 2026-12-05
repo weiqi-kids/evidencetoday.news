@@ -59,7 +59,8 @@ indexnow (ubuntu-latest, needs: deploy)   ← 2026-07-20 加入，搜尋引擎�
 繁中字型走 build-time 切塊，**不要改回完整版 import**：
 
 - `src/layouts/Base.astro` 只 import 子集進入點（`@fontsource/noto-sans-tc/chinese-traditional-*.css`、`@fontsource/inter/latin-*.css` 等）。改回 `noto-sans-tc/400.css` 這類完整版會帶進 ~350 條 `@font-face`，render-blocking CSS 暴肥。
-- `postbuild` 先跑 `node scripts/subset-fonts.mjs`：掃 `dist` 全站 HTML 實際用字，把每個繁中權重（Noto Sans TC 400/700、Noto Serif TC 700）依碼位切成 ~200 字一段的 woff2，改寫 `_astro/*.css` 的 `@font-face`（帶 `unicode-range` + `font-display:optional`），並刪掉舊整包 woff2/woff。純邏輯在 `scripts/lib/font-slicing.mjs`（有 vitest 可測）。
+- `postbuild` 先跑 `node scripts/subset-fonts.mjs`：掃 `dist` 全站 HTML 實際用字，把每個繁中權重（Noto Sans TC 400/700、Noto Serif TC 700）**依全站用字頻率**（出現在越多頁的字排越前面）切成 ~200 字一段的 woff2，改寫 `_astro/*.css` 的 `@font-face`（帶逐字 `unicode-range` 清單 + `font-display:optional`），並刪掉舊整包 woff2/woff。純邏輯在 `scripts/lib/font-slicing.mjs`，測試 `font-slicing.test.mjs`。
+- **為什麼依頻率、不依碼位（2026-12-05 改）**：中文常用字在 Unicode 裡是散開的，照碼位切的話一頁幾百個字會落在幾乎每一段，實測 17 段平均每頁抓 16.6 段（文章頁手機版光字型 1.8MB）。依頻率切後常用字集中在前幾段，同一份內容試算每頁平均 9.4 段，字型約少 45%。代價是 unicode-range 變成逐字清單、字型 CSS 變長（壓縮後約多 30KB，全站共用一份可快取）。
 - **新增/移除繁中字重時**：同步改 `Base.astro` 的 import 與 `subset-fonts.mjs` 的 `WEIGHTS` 陣列，兩邊要一致，否則該權重不會被切塊（會 fallback 到整包或缺字）。
 - 依賴 `subset-font`（package.json）。基線量測：完整版約 351 條 `@font-face` / 339 個 woff2 / 8.4MB；切塊後約 50 條 / 50 檔 / 1.7MB，且每頁只下載 `unicode-range` 命中的切片。
 
