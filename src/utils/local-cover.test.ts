@@ -3,7 +3,7 @@ import { mkdirSync, writeFileSync, rmSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { extCoverKey, extCoverPaths, isExternalUrl } from './ext-cover.mjs';
 import { resolveCover } from './local-cover';
-import { coverUrlsFromFrontmatter } from '../../scripts/localize-covers.mjs';
+import { coverUrlsFromFrontmatter, wikimediaThumbUrl } from '../../scripts/localize-covers.mjs';
 
 describe('ext-cover 命名規則', () => {
   it('同一網址（含前後空白）對到同一個檔；不同網址不同檔', () => {
@@ -77,5 +77,15 @@ describe('coverUrlsFromFrontmatter', () => {
     ].join('\n');
     expect(coverUrlsFromFrontmatter(md, ['coverImage'])).toEqual(['https://images.unsplash.com/photo-1?w=1080']);
     expect(coverUrlsFromFrontmatter(md, ['heroImage', 'thumbnail'])).toEqual(['https://images.pexels.com/photos/2/x.jpeg?w=940']);
+  });
+});
+
+describe('wikimediaThumbUrl', () => {
+  it('原始檔網址轉成官方 1280 寬縮圖；已是縮圖或非 Wikimedia 回 null', () => {
+    expect(wikimediaThumbUrl('https://upload.wikimedia.org/wikipedia/commons/0/07/A_b.jpg')).toBe(
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/0/07/A_b.jpg/1280px-A_b.jpg',
+    );
+    expect(wikimediaThumbUrl('https://upload.wikimedia.org/wikipedia/commons/thumb/b/b1/S.jpg/1280px-S.jpg')).toBeNull();
+    expect(wikimediaThumbUrl('https://images.unsplash.com/photo-1?w=1080')).toBeNull();
   });
 });

@@ -58,7 +58,29 @@ function collectUrls() {
   return [...urls];
 }
 
+/**
+ * Wikimedia 原始檔網址（不是 /thumb/）→ 官方 1280 寬縮圖網址。同一張照片，只是 Wikimedia 先縮好；
+ * 原始檔常是好幾 MB，連續抓很容易被回 429。其他網址回 null。
+ */
+export function wikimediaThumbUrl(url) {
+  const m = url.match(/^https:\/\/upload\.wikimedia\.org\/wikipedia\/commons\/(\w)\/(\w\w)\/([^/?#]+)$/);
+  if (!m) return null;
+  return `https://upload.wikimedia.org/wikipedia/commons/thumb/${m[1]}/${m[2]}/${m[3]}/${FULL_MAX_WIDTH}px-${m[3]}`;
+}
+
 async function download(url) {
+  const thumb = wikimediaThumbUrl(url);
+  if (thumb) {
+    try {
+      return await fetchImage(thumb);
+    } catch {
+      // 原圖比 1280 窄時 Wikimedia 不給放大版縮圖，退回抓原檔
+    }
+  }
+  return fetchImage(url);
+}
+
+async function fetchImage(url) {
   const ctrl = new AbortController();
   const t = setTimeout(() => ctrl.abort(), TIMEOUT_MS);
   try {

@@ -266,6 +266,7 @@ node scripts/localize-covers.mjs --concurrency 1  # Wikimedia 回 429（太頻�
 - 建置時 `src/utils/local-cover.ts` 的 `resolveCover()` 依網址找本地檔：有就用本地（卡片用小圖），沒有就照舊外連，不會破圖。
 - **為什麼不直接把 frontmatter 改成本地路徑**：圖庫去重（`used-images.mjs`、`make-cover.mjs` 的 usedIds）靠網址裡的
   photo id，改掉就會把用過的圖再推薦一次；署名與換圖流程也都不用動。換圖＝網址變了＝雜湊對不到舊檔、自動退回外連，不會顯示錯圖。
+- Wikimedia 原始檔網址（不在 `/thumb/` 底下）改抓官方 1280 寬縮圖（同一張照片），原始檔動輒數 MB、連續抓會被回 429。
 - 新寫進外連網址的稿子，要再跑一次這支才會有本地副本（沒跑也不會壞，只是那幾篇照舊外連）。
 - 社群分享圖與結構化資料（OG、JSON-LD `image`）仍用原始網址（`schemaImageUrl()` 需要圖庫的高解析參數）。
 
