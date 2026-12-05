@@ -28,9 +28,9 @@ const crumbSchema = buildBreadcrumbList([{ label: '首頁', href: '/' }, { label
   <div class="filters"><input id="q" placeholder="搜尋標題、迷思原句、摘要、主題" /><select id="verdict"><option value="all">全部判讀</option><option value="大致正確">大致正確</option><option value="大致錯誤">大致錯誤</option><option value="證據不足">證據不足</option><option value="情境成立">情境成立</option><option value="過度簡化">過度簡化</option><option value="需謹慎">須謹慎</option></select><select id="topic"><option value="all">全部主題</option>{topicOptions.map((t) => <option value={t}>{t}</option>)}</select><select id="evidence"><option value="all">全部證據強度</option><option value="高">高</option><option value="中">中</option><option value="低">低</option><option value="資料不足">資料不足</option></select><select id="sort"><option value="new">最新更新</option><option value="old">最早更新</option></select></div>
   {/* 2026-11-28：列表卡從分享用的方形社群卡（標題 34px、一排兩張）改成全站共用的 MythCard；
       一次先顯示 24 篇，底部「載入更多」。其餘卡片仍在 HTML 裡（只是先隱藏），搜尋引擎抓得到全部連結。 */}
-  <div id="list" class="myths-grid">{myths.map((m) => (
+  <div id="list" class="myths-grid">{myths.map((m, idx) => (
     <div class="myth-item" data-title={m.data.title} data-claim={m.data.mythClaim} data-summary={m.data.cardConclusion || m.data.verdictSummary} data-tldr={(m.data.thirtySecondConclusion || m.data.tldr).join(' ')} data-tags={m.data.topicTags.join(' ')} data-verdict={m.data.verdict} data-evidence={m.data.evidenceLevel} data-topic={m.data.topicTags.join('|')} data-updated={m.data.updatedDate.toISOString()}>
-      <MythCard title={m.data.title} verdictSummary={m.data.cardConclusion || m.data.verdictSummary} href={`/myths/${m.id.replace(/\.[^.]+$/, '')}/`} verdict={m.data.verdict} date={fmtDate(m.data.updatedDate)} coverImage={m.data.coverImage} coverAlt={m.data.coverAlt} />
+      <MythCard title={m.data.title} verdictSummary={m.data.cardConclusion || m.data.verdictSummary} href={`/myths/${m.id.replace(/\.[^.]+$/, '')}/`} verdict={m.data.verdict} date={fmtDate(m.data.updatedDate)} coverImage={m.data.coverImage} coverAlt={m.data.coverAlt} eager={idx < 3} />
     </div>
   ))}</div>
   <div class="load-more-wrap"><button type="button" id="load-more" class="load-more">載入更多</button></div>

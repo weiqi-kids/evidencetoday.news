@@ -1,6 +1,5 @@
 ---
-import { existsSync } from 'node:fs';
-import { join } from 'node:path';
+import { resolveCover } from '@/utils/local-cover';
 import VerdictBadge from '../ui/VerdictBadge.astro';
 import CategoryTag from '../ui/CategoryTag.astro';
 import type { MythVerdict } from '@/utils/myths/schema';
@@ -13,24 +12,19 @@ interface Props {
   date: string;
   coverImage?: string;
   coverAlt?: string;
+  /** 首屏前幾張卡片傳 true：立即載入＋提高優先序（列表頁手機版最大內容就是第一張卡片的圖，延後載入會拖到 7–17 秒）。其餘維持延後載入。 */
+  eager?: boolean;
 }
 
-const { title, verdictSummary, href, verdict, date, coverImage, coverAlt } = Astro.props;
+const { title, verdictSummary, href, verdict, date, coverImage, coverAlt, eager = false } = Astro.props;
 
-// 封面安全守衛（同 ArticleCard/IngredientCard）：外連 http(s) 直接採用；本地 `/…` 須確認
-// public 下存在；myths 目前無 per-篇封面欄位（見 CLAUDE.md「踩過的坑」，單篇版型刻意簡化），
+// 封面解析同 ArticleCard／IngredientCard（見 src/utils/local-cover.ts）；myths 目前無 per-篇封面欄位（見 CLAUDE.md「踩過的坑」，單篇版型刻意簡化），
 // 缺圖時一律退回品牌分類縮圖，不留空白色塊。
-const safeCoverImage =
-  typeof coverImage === 'string' &&
-  (coverImage.startsWith('http://') ||
-    coverImage.startsWith('https://') ||
-    (coverImage.startsWith('/') && existsSync(join(process.cwd(), 'public', coverImage))))
-    ? coverImage
-    : '/og-thumb/myths.webp';
+const safeCoverImage = resolveCover(coverImage, 'card') ?? '/og-thumb/myths.webp';
 ---
 
 <a href={href} class="myth-card">
-  <img class="myth-card__image" src={safeCoverImage} alt={coverAlt || ''} aria-hidden={coverAlt ? undefined : 'true'} loading="lazy" />
+  <img class="myth-card__image" src={safeCoverImage} alt={coverAlt || ''} aria-hidden={coverAlt ? undefined : 'true'} loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : undefined} />
   <div class="myth-card__bar"></div>
   <div class="myth-card__body">
     <div class="myth-card__top">

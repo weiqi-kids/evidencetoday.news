@@ -48,7 +48,7 @@ const crumbSchema = buildBreadcrumbList([{ label: '首頁', href: '/' }, { label
     )}
 
     <section id="news-grid" class="news-grid">
-      {all.map((n) => {
+      {all.map((n, idx) => {
         const d = n.data;
         const title = getDisplayTitle(d.titleDisplay, d.title);
         const category = getNewsCategory(d.tags, d.category);
@@ -67,6 +67,7 @@ const crumbSchema = buildBreadcrumbList([{ label: '首頁', href: '/' }, { label
             image={thumb}
             category={category}
             date={fmtDate(d.publishDate)}
+            eager={idx < 3}
           />
         );
       })}

@@ -18,6 +18,7 @@ import { buildCitations, buildPerson, PUBLISHER_REF, WEBSITE_REF } from '@/utils
 import { AUTHORS } from '@/data/authors';
 import { isPublicEntry } from '@/utils/visibility';
 import { getAutoRelated } from '@/utils/related';
+import { resolveCover } from '@/utils/local-cover';
 
 function stripExt(id: string): string {
   return id.replace(/\.[^.]+$/, '');
@@ -189,7 +190,7 @@ const breadcrumbSchema = {
       </header>
 
       <div class="news-article__hero-img">
-        <img src={heroImage} alt={data.coverAlt || displayTitle} loading="eager" />
+        <img src={resolveCover(heroImage) ?? heroImage} alt={data.coverAlt || displayTitle} loading="eager" />
         {data.coverImageCredit && <p class="news-article__hero-credit">攝影：{data.coverImageCredit}</p>}
       </div>
 

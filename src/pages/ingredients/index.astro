@@ -45,7 +45,7 @@ const crumbSchema = buildBreadcrumbList([{ label: '首頁', href: '/' }, { label
   <p class="ingredients-intro">每個成分的證據強度、劑量與台灣法規。</p>
 
   <div id="ingredients-grid" class="ingredients-grid">
-    {ingredients.map((i) => (
+    {ingredients.map((i, idx) => (
       <IngredientCard
         title={i.data.title}
         titleEn={i.data.titleEn}
@@ -55,6 +55,7 @@ const crumbSchema = buildBreadcrumbList([{ label: '首頁', href: '/' }, { label
         coverImage={i.data.coverImage}
         coverAlt={i.data.coverAlt}
         tags={i.data.tags}
+        eager={idx < 3}
       />
     ))}
   </div>

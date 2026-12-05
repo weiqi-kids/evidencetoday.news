@@ -180,12 +180,19 @@
 
 ## 詳情頁封面圖與證據標籤（2026-07-15 介面優化 Phase 1）
 
-- **`Article.astro` 詳情頁主視覺**：新增 `coverImage` / `coverAlt` / `coverImageCredit` 三個可選 prop。當 `coverImage` 有效時（外連 http(s)，或本地 `/…` 且 `public` 下確實存在，判斷同 `ArticleCard` 的 `safeCover`），在 header 之後、`.article-grid` 之前渲染 `<figure class="article-cover">`：固定 `aspect-ratio:16/9`＋`max-height:24rem`＋`object-fit:cover`＋`--radius-card`，攝影者以 `.article-cover__credit`（沿用 figure credit 樣式）呈現「圖片／{credit}」。這是元件級 `<img src>`，**非**行內 markdown `](images/`，不觸犯幽靈圖片硬規則。`articles/[slug].astro` 與 `ingredients/[slug].astro` 皆傳入 `data.coverImage/coverAlt/coverImageCredit`。myths 不傳、故 cards variant 無封面（維持刻意簡化）。
+- **`Article.astro` 詳情頁主視覺**：新增 `coverImage` / `coverAlt` / `coverImageCredit` 三個可選 prop。當 `coverImage` 有效時（外連 http(s)，或本地 `/…` 且 `public` 下確實存在，判斷同 `ArticleCard` 的 `safeCover`；2026-12-05 起統一走 `resolveCover()`，外連有本地副本時用本地大圖），在 header 之後、`.article-grid` 之前渲染 `<figure class="article-cover">`：固定 `aspect-ratio:16/9`＋`max-height:24rem`＋`object-fit:cover`＋`--radius-card`，攝影者以 `.article-cover__credit`（沿用 figure credit 樣式）呈現「圖片／{credit}」。這是元件級 `<img src>`，**非**行內 markdown `](images/`，不觸犯幽靈圖片硬規則。`articles/[slug].astro` 與 `ingredients/[slug].astro` 皆傳入 `data.coverImage/coverAlt/coverImageCredit`。myths 不傳、故 cards variant 無封面（維持刻意簡化）。
 - **成分頁「重點摘要」修正**：`ingredients/[slug].astro` 原本傳 `tldr={data.introduction}`，但 `Article.astro` 只認 `citationAnswer`（無 `tldr` prop）→ introduction 被靜默丟棄、成分頁沒有重點摘要區塊。已改為 `citationAnswer={data.introduction}`。
 - **參考文獻證據類型中文化**：`ReferenceList.astro` 原本直接輸出 `ref.type` 英文 enum（`meta-analysis`、`rct`…，屬 `content:audit` 會抓的 raw enum 外露）。改用 `src/utils/evidence-labels.ts` 的 `referenceTypeLabel()`（涵蓋 referenceSchema.type 全 14 值＋ animal/in-vitro/case-report；用詞對齊 myths 的 sourceTypeLabels）。未知值原樣回傳、不吞資料。
 - **`IngredientCard` 缺圖 fallback**：原本 `{coverImage && <img>}`，缺圖時完全不渲染媒體區、同一 grid 高度參差、也無檔案存在守衛。已比照 `ArticleCard` 加 `safeCoverImage` 守衛，缺圖時渲染 `.ingredient-card__thumb--fallback`（cat-ingredient 類色漸層＋「本日有據」佔位，`aria-hidden`），維持 16/9 比例讓卡片高度一致。
 - **闢謠頁頂端判定徽章**：`myths/[slug].astro` 的「30 秒快速結論」左欄（`.quick-panel`）加 `<VerdictBadge verdict={d.verdict} size="lg" />`＋`<span class="pill evidence">證據強度：{d.evidenceLevel}</span>`（evidenceLevel 已是中文 enum 高／中／低）。重用原本閒置的 `.quick-badges/.pill/.evidence` CSS，並清掉真正無用的 dead CSS（`.claim/.verdict/.quick-summary/.belief`）。徽章顏色由 verdict tone 決定（對→綠、錯→紅、不足→藍），天然情緒中立。`VerdictBadge` 的 lg 標籤改用 `displayVerdict()`（需謹慎→須謹慎）。此為既有簡化版型內的強化、非新增內容區塊。
 
+
+## 卡片封面的載入順序與尺寸（2026-12-05）
+
+- **首屏卡片不延後載入**：`ArticleCard`／`MythCard`／`IngredientCard`／`NewsCard` 有 `eager` prop。列表頁（articles／myths／ingredients／news）前 3 張、首頁「最新內容」前 2 張傳 `eager`，輸出 `loading="eager"`＋`fetchpriority="high"`；其餘維持 `loading="lazy"`。
+  - 為什麼：手機版列表頁「最大內容」就是第一張卡片的圖，延後載入會讓 Lighthouse 量到 LCP 7–17 秒（`lcp-lazy-loaded`）。
+  - 新增列表頁時照做：`.map((x, idx) => <XxxCard … eager={idx < 3} />)`。不要全部 eager——後面的卡片本來就該延後。
+- **卡片用小圖**：封面一律經 `resolveCover(值, 'card')`（`src/utils/local-cover.ts`），外連封面有本地副本就用 720 寬的卡片版；詳情頁大圖用 `'full'`。本地副本怎麼產見 `docs/playbooks/editor-images.md` 六-F。
 
 ## 「重點摘要」的兩層結構：aiAnswer（首句）+ tldr（條列）
 

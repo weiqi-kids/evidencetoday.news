@@ -1,6 +1,5 @@
 ---
-import { existsSync } from 'node:fs';
-import { join } from 'node:path';
+import { resolveCover } from '@/utils/local-cover';
 import CategoryTag from '../ui/CategoryTag.astro';
 
 interface Props {
@@ -12,21 +11,14 @@ interface Props {
   coverAlt?: string;
   uses: Array<{ evidenceLevel: string }>;
   tags?: string[];
+  /** 首屏前幾張卡片傳 true：立即載入＋提高優先序（列表頁手機版最大內容就是第一張卡片的圖，延後載入會拖到 7–17 秒）。其餘維持延後載入。 */
+  eager?: boolean;
 }
 
-const { title, titleEn, description, href, coverImage, coverAlt, uses, tags = [] } = Astro.props;
+const { title, titleEn, description, href, coverImage, coverAlt, uses, tags = [], eager = false } = Astro.props;
 
-// 封面安全守衛：外連 http(s) 直接採用；本地 `/…` 須確認 public 下存在，缺圖或路徑非法時退回品牌佔位。
-// 用 process.cwd() 而非 import.meta.url 相對路徑：production build 打包後元件的 import.meta.url
-// 會指向 bundle chunk 位置而非原始 src 路徑，`../../../public` 這類相對推算會失準（本地圖片
-// 全數誤判不存在、退回佔位卡）；astro build 執行時 cwd 恆為專案根目錄，兩種環境都可靠。
-const safeCoverImage =
-  typeof coverImage === 'string' &&
-  (coverImage.startsWith('http://') ||
-    coverImage.startsWith('https://') ||
-    (coverImage.startsWith('/') && existsSync(join(process.cwd(), 'public', coverImage))))
-    ? coverImage
-    : undefined;
+// 封面解析（外連有本地副本就用卡片小圖、本地路徑須存在，缺圖退回品牌佔位）見 src/utils/local-cover.ts。
+const safeCoverImage = resolveCover(coverImage, 'card');
 
 const evidenceLabels: Record<string, string> = {
   'meta-analysis': '系統性回顧／統合分析',
@@ -46,9 +38,9 @@ const topTags = tags.slice(0, 3);
 <a href={href} class="ingredient-card">
   <div class="ingredient-card__bar"></div>
   {safeCoverImage ? (
-    <img class="ingredient-card__thumb" src={safeCoverImage} alt={coverAlt || `${title} 成分解析縮圖`} loading="lazy" />
+    <img class="ingredient-card__thumb" src={safeCoverImage} alt={coverAlt || `${title} 成分解析縮圖`} loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : undefined} />
   ) : (
-    <img class="ingredient-card__thumb" src="/og-thumb/ingredients.webp" alt="" aria-hidden="true" loading="lazy" />
+    <img class="ingredient-card__thumb" src="/og-thumb/ingredients.webp" alt="" aria-hidden="true" loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : undefined} />
   )}
   <div class="ingredient-card__body">
     <CategoryTag category="ingredient" />

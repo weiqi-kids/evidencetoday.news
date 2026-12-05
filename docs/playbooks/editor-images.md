@@ -89,6 +89,7 @@
 
 ## 五、圖庫去重 + 前台封面呈現
 
+- **封面值怎麼變成頁面上的圖（2026-12-05 起）**：所有卡片、詳情頁大圖、首頁精選、專題卡一律經 `src/utils/local-cover.ts` 的 `resolveCover(值, 'full'|'card')`——外連網址有本地副本（見六-F）就用本地 webp，本地 `/…` 須真的存在，其餘回 `undefined` 讓元件顯示品牌佔位。新元件要顯示封面也用它，不要再自己寫 `startsWith('http')` 判斷。
 - **去重產生器**：`scripts/used-images.mjs`（接在 `package.json` 的 `prebuild`）掃全部 6 集合內容裡的 Unsplash/Pexels URL，產 `public/admin/used-images.json`（`{ids:[…]}`，已 gitignore，build 時重生）。`CoverField` 載入時 fetch 它當 `exclude` 傳給 worker `/stock`，避免推薦站上用過的圖。識別規則 `provider:id` 必須與 worker `stockImageId()` 一致；改其一要同步另一。
 - **前台封面**：`coverAlt` 已接到 `ArticleCard` / `IngredientCard`（`<img alt>` fallback）與 `news/[slug]` hero（`alt`）；`coverImageCredit` 在 news hero 右下角以 `攝影：…` 浮層顯示（stock 圖授權署名）。articles/ingredients 詳情頁本站設計無大封面圖，故 credit 主要呈現在 news hero 與卡片縮圖 alt。
 
@@ -249,6 +250,24 @@ GITHUB_TOKEN=$(gh auth token) node scripts/make-cover.mjs --batch <json>   # [{s
 搜「suitcase packing travel medication」拿到的行李平舖裡**一件藥品都沒有**，
 另一張則是**嚴重失焦**的藥板特寫。關鍵字愈抽象愈容易歪，
 改成具體物件（`vitamin capsules spilling from bottle`、`weekly pill organizer box`）後一次就對。
+
+### F. 外連封面的本地副本：`scripts/localize-covers.mjs`（2026-12-05 新增）
+
+舊稿（以及 `backfill-covers.mjs`、新聞自動化寫進去的）封面是**外連圖庫網址**。這支把它們下載成本地 webp，
+**不換圖、不改 frontmatter**：
+
+```bash
+node scripts/localize-covers.mjs                  # 掃 articles／ingredients 的 coverImage、news 的 heroImage／thumbnail
+node scripts/localize-covers.mjs --concurrency 1  # Wikimedia 回 429（太頻繁）時逐張慢慢補；已完成的自動跳過
+```
+
+- 每個網址產兩個檔，檔名是**網址雜湊**（規則在 `src/utils/ext-cover.mjs`）：`public/covers/ext/<key>.webp`
+  （內頁大圖，最寬 1280、不放大）與 `<key>-card.webp`（卡片小圖 720 寬；原圖不到 720 寬就不產，卡片用大圖）。只縮不裁，畫面跟原圖一樣。
+- 建置時 `src/utils/local-cover.ts` 的 `resolveCover()` 依網址找本地檔：有就用本地（卡片用小圖），沒有就照舊外連，不會破圖。
+- **為什麼不直接把 frontmatter 改成本地路徑**：圖庫去重（`used-images.mjs`、`make-cover.mjs` 的 usedIds）靠網址裡的
+  photo id，改掉就會把用過的圖再推薦一次；署名與換圖流程也都不用動。換圖＝網址變了＝雜湊對不到舊檔、自動退回外連，不會顯示錯圖。
+- 新寫進外連網址的稿子，要再跑一次這支才會有本地副本（沒跑也不會壞，只是那幾篇照舊外連）。
+- 社群分享圖與結構化資料（OG、JSON-LD `image`）仍用原始網址（`schemaImageUrl()` 需要圖庫的高解析參數）。
 
 ## 七、AI 生成編輯插畫（2026-11-28 起，主編核准）
 

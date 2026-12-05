@@ -12,8 +12,8 @@
 | Wikimedia Commons 照片 | `https://upload.wikimedia.org/.../1024px-...`（絕對 URL，不下載） | 外連 | 27 篇（見下表） |
 | 本地插畫 SVG | `/images/ingredients/<slug>-thumb.svg` | repo 內 SVG | 備援（現無 frontmatter 引用，勿刪） |
 
-- 兩種都合法：`IngredientCard.astro` 的 `safeCoverImage` 守衛對 `http(s)` 直接採用、對 `/…`
-  本地路徑會 `existsSync` 檢查 `public/` 下是否存在，缺圖才退回品牌佔位 `/og-thumb/ingredients.webp`。
+- 兩種都合法：`IngredientCard.astro` 經 `resolveCover()`（`src/utils/local-cover.ts`）解析——`http(s)` 有本地副本
+  （`scripts/localize-covers.mjs` 產的）就用本地卡片小圖、沒有就照舊外連；`/…` 本地路徑須在 `public/` 下存在，缺圖才退回品牌佔位。
 - **放圖邏輯（鐵則）**：縮圖必須呈現「該成分本身」或「富含該營養素的食物」。例：維生素 C→柑橘、
   鋅→牡蠣、鐵→紅肉。`coverAlt` 同步描述畫面內容（無障礙 + SEO）。
 

@@ -9,8 +9,7 @@ import FaqAccordion from '@/components/blocks/FaqAccordion.astro';
 import ReferenceList from '@/components/blocks/ReferenceList.astro';
 import MedicalDisclaimer from '@/components/blocks/MedicalDisclaimer.astro';
 import ShareButtons from '@/components/blocks/ShareButtons.astro';
-import { existsSync } from 'node:fs';
-import { join } from 'node:path';
+import { resolveCover } from '@/utils/local-cover';
 
 interface Props {
   title: string;
@@ -81,18 +80,8 @@ const shareUrl = new URL(Astro.url.pathname, Astro.site).href;
 const showShare = category !== 'myth';
 const hasSidebar = Astro.slots.has('sidebar');
 
-// 封面圖安全守衛：外連 http(s) 直接採用；本地 `/…` 路徑須確認 public 下真的存在，
-// 避免填錯路徑在詳情頁露破圖（與 ArticleCard 同一套判斷）。用 process.cwd() 而非
-// import.meta.url 相對路徑：production build 打包後元件的 import.meta.url 會指向 bundle
-// chunk 位置而非原始 src 路徑，相對推算的 `../` 層數會失準；astro build 執行時 cwd 恆為
-// 專案根目錄，兩種環境都可靠。
-const safeCover =
-  typeof coverImage === 'string' &&
-  (coverImage.startsWith('http://') ||
-    coverImage.startsWith('https://') ||
-    (coverImage.startsWith('/') && existsSync(join(process.cwd(), 'public', coverImage))))
-    ? coverImage
-    : undefined;
+// 封面解析：外連有本地副本就用本地大圖；本地 `/…` 須存在，避免填錯路徑露破圖（見 src/utils/local-cover.ts）。
+const safeCover = resolveCover(coverImage, 'full');
 ---
 
 <Base title={seoTitle ?? `${title}｜本日有據`} description={description} ogTitle={socialTitle} ogDescription={socialDescription ?? description} ogImage={ogImage} ogType="article">

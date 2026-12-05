@@ -8,6 +8,8 @@
 //
 // props 一律收「已解析好的字串」，解析（getDisplayTitle / getNewsCategory /
 // getNewsThumbnail / fmtDate）留在呼叫端，比照 ArticleCard 的慣例。
+import { resolveCover } from '@/utils/local-cover';
+
 interface Props {
   title: string;
   summary: string;
@@ -15,14 +17,18 @@ interface Props {
   image: string;
   category: string;
   date: string;
+  /** 首屏前幾張卡片傳 true：立即載入＋提高優先序（列表頁手機版最大內容就是第一張卡片的圖，延後載入會拖到 7–17 秒）。其餘維持延後載入。 */
+  eager?: boolean;
 }
 
-const { title, summary, href, image, category, date } = Astro.props;
+const { title, summary, href, image, category, date, eager = false } = Astro.props;
+// 外連圖有本地副本就改用卡片小圖（見 src/utils/local-cover.ts）；站內佔位圖原樣。
+const src = resolveCover(image, 'card') ?? image;
 ---
 
 <a href={href} class="news-card">
   <div class="news-card__img-wrap">
-    <img src={image} alt="" loading="lazy" class="news-card__img" />
+    <img src={src} alt="" loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : undefined} class="news-card__img" />
   </div>
   <div class="news-card__body">
     <span class="news-card__badge">{category}</span>

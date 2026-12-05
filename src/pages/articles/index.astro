@@ -79,7 +79,7 @@ const crumbSchema = buildBreadcrumbList([{ label: '首頁', href: '/' }, { label
   <p id="article-category-description" class="article-category-description" hidden></p>
 
   <div class="articles-grid" id="articles-grid">
-    {categorizedArticles.map((a) => (
+    {categorizedArticles.map((a, idx) => (
       <article class="article-card-shell" data-category={a.categorySlug}>
         <ArticleCard
           title={a.data.title}
@@ -93,6 +93,7 @@ const crumbSchema = buildBreadcrumbList([{ label: '首頁', href: '/' }, { label
           editorReviewed={a.data.editorReviewed}
           topicLabel={a.categoryLabel}
           aeoLabel={getArticleQueryPatternLabel(a.data.queryPattern)}
+          eager={idx < 3}
         />
       </article>
     ))}

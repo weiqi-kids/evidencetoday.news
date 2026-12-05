@@ -1,6 +1,5 @@
 ---
-import { existsSync } from 'node:fs';
-import { join } from 'node:path';
+import { resolveCover } from '@/utils/local-cover';
 import Base from '@/layouts/Base.astro';
 import Button from '@/components/ui/Button.astro';
 import ArticleCard from '@/components/blocks/ArticleCard.astro';
@@ -33,14 +32,9 @@ function stripExt(id: string): string {
   return id.replace(/\.[^.]+$/, '');
 }
 
-// 封面安全守衛（同 IngredientCard）：外連 http(s) 直接採用；本地 `/…` 須確認 public 下存在，
-// 缺圖或路徑非法時回 undefined（讓呼叫端退回品牌佔位，不開天窗、不出破圖）。
-function safeCover(cover?: string): string | undefined {
-  if (typeof cover !== 'string') return undefined;
-  if (cover.startsWith('http://') || cover.startsWith('https://')) return cover;
-  if (cover.startsWith('/') && existsSync(join(process.cwd(), 'public', cover))) return cover;
-  return undefined;
-}
+// 封面解析（外連有本地副本就用本地檔、本地路徑須存在；缺圖回 undefined 讓呼叫端退回品牌佔位）。
+// 主精選用大圖、側欄小卡用卡片小圖；細節見 src/utils/local-cover.ts。
+const safeCover = (cover?: string, variant: 'full' | 'card' = 'full') => resolveCover(cover, variant);
 
 /* ------------------------------------------------------------------ */
 /*  Fetch all non-draft content                                        */
@@ -305,8 +299,10 @@ const categories = [
         <Button variant="secondary" href="/all/">看全部內容</Button>
       </div>
       <div class="latest-grid">
-        {latestAll.map((item) => {
+        {latestAll.map((item, idx) => {
           const d = item.data;
+          // 手機版首頁的最大內容是這區第一張卡片的圖：前兩張立即載入（見 ArticleCard 的 eager 註解）
+          const eager = idx < 2;
           if (item.collection === 'articles') {
             return (
               <div class="latest-item"><ArticleCard
@@ -319,6 +315,7 @@ const categories = [
                 author={d.author as string}
                 date={fmtDate(item.date)}
                 editorReviewed={d.editorReviewed as boolean}
+                eager={eager}
               /></div>
             );
           }
@@ -330,6 +327,7 @@ const categories = [
                 href={`/myths/${stripExt(item.id)}/`}
                 verdict={d.verdict as MythVerdict}
                 date={fmtDate(item.date)}
+                eager={eager}
               /></div>
             );
           }
@@ -342,6 +340,7 @@ const categories = [
                 uses={d.uses as Array<{ evidenceLevel: string }>}
                 coverImage={d.coverImage as string | undefined}
                 coverAlt={d.coverAlt as string | undefined}
+                eager={eager}
               /></div>
             );
           }
@@ -378,6 +377,7 @@ const categories = [
                 image={getNewsThumbnail(d.thumbnail as string | undefined, d.heroImage as string | undefined, (d.tags as string[]) ?? [], d.category as string | undefined, { title: d.title as string, titleDisplay: d.titleDisplay as string | undefined, subtitle: d.subtitle as string | undefined, summary: d.summary as string | undefined })}
                 category={getNewsCategory((d.tags as string[]) ?? [], d.category as string | undefined)}
                 date={fmtDate(item.date)}
+                eager={eager}
               /></div>
             );
           }
@@ -431,7 +431,7 @@ const categories = [
                 <a href={item.href} class="ep-side__item">
                   <span class="ep-side__thumb">
                     {safeCover(item.cover) ? (
-                      <img class="ep-side__img" src={safeCover(item.cover)} alt={item.title} loading="lazy" decoding="async" />
+                      <img class="ep-side__img" src={safeCover(item.cover, 'card')} alt={item.title} loading="lazy" decoding="async" />
                     ) : (
                       <span class="ep-side__img ep-side__img--fallback" aria-hidden="true">本日有據</span>
                     )}

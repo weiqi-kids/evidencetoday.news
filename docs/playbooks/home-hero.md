@@ -91,7 +91,7 @@ Hero 正下方、編輯精選之前的一排四張白卡：文章、闢謠、成
 - 安全降級：0 筆不渲染整區；1 筆只渲染主焦點；2–3 筆 1 主 +（最多）2 側。
 - **新鮮度（2026-11-28 加）**：`featured: true` 是人工標記，久沒人更新時首頁會一直掛著舊稿（當時是 3 月的維生素 E）。現在只收 **90 天內**的 featured（`FEATURED_FRESH_MS`），不足 3 筆時用「最新內容」沒擺到、且有封面的近期文章補滿（`pickedFeatured`）。
 - 主焦點可顯示補充 meta（myth verdict、article 主編把關）但不改資料來源邏輯。
-- **封面來源（2026-07-23 修）**：`featuredItems` 各型別（article／myth／ingredient／podcast）都帶 `cover: data.coverImage`，不再只有 article 有圖。渲染前一律過 `safeCover()` 守衛（外連 http(s) 直採；本地 `/…` 須 `existsSync` 於 `public/`，缺圖回 `undefined` → 主焦點顯示「本日有據」品牌字、側欄顯示漸層佔位，不出破圖）。此前 ingredient/podcast 未傳 cover，導致「編輯精選」中 featured 成分（如維生素 C／E）縮圖開天窗；補傳 cover 後恢復。**新增 featured 型別或封面欄位時，記得同步在 mapping 帶 `cover` 並用 `safeCover()` 包起來。**
+- **封面來源（2026-07-23 修）**：`featuredItems` 各型別（article／myth／ingredient／podcast）都帶 `cover: data.coverImage`，不再只有 article 有圖。渲染前一律過 `safeCover()` 守衛（外連 http(s) 直採；本地 `/…` 須 `existsSync` 於 `public/`，缺圖回 `undefined` → 主焦點顯示「本日有據」品牌字、側欄顯示漸層佔位，不出破圖）。此前 ingredient/podcast 未傳 cover，導致「編輯精選」中 featured 成分（如維生素 C／E）縮圖開天窗；補傳 cover 後恢復。**新增 featured 型別或封面欄位時，記得同步在 mapping 帶 `cover` 並用 `safeCover()` 包起來。**2026-12-05 起 `safeCover(cover, variant)` 改呼叫 `src/utils/local-cover.ts` 的 `resolveCover()`：外連封面有本地副本就用本地 webp，主焦點用大圖、側欄用卡片小圖（`'card'`）。
 
 - **catch phrase**：Hero 主標題固定以兩個 `.hero__title-line` 分行呈現：「把健康議題講得有根據」／「也講得讓人看得懂」，行尾不加標點。
 - **HeroParticles**：canvas 全幅，desktop only（mobile 不渲染以省電）

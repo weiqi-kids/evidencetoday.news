@@ -1,5 +1,6 @@
 ---
 import { cleanNewsTitle } from '@/utils/news';
+import { resolveCover } from '@/utils/local-cover';
 
 interface Props {
   title: string;
@@ -17,7 +18,8 @@ const { title, date, summary, href, tags, image, imageAlt } = Astro.props;
 const displayTitle = cleanNewsTitle(title);
 const primaryTag = tags[0] ?? '';
 // 縮圖優先用外連圖庫圖；缺圖退品牌佔位，維持每格都有圖、不開天窗。
-const thumb = typeof image === 'string' && image.trim() ? image.trim() : '/og-thumb/news.webp';
+// 外連圖有本地副本就改用卡片小圖（見 src/utils/local-cover.ts）。
+const thumb = (typeof image === 'string' && image.trim() && (resolveCover(image, 'card') ?? image.trim())) || '/og-thumb/news.webp';
 ---
 
 <article class="news-item">
