@@ -31,21 +31,26 @@ const pct = (n) => (Number(n ?? 0) * 100).toFixed(1) + '%';
 const fix = (n, d = 1) => Number(n ?? 0).toFixed(d);
 
 // ---------- GA4 ----------
-const [overview] = await ga4Report(token, { dimensions: [], metrics: ['totalUsers', 'sessions', 'screenPageViews'], days: 28 });
-const topPages = await ga4Report(token, { dimensions: ['pagePath'], metrics: ['screenPageViews'], orderMetric: 'screenPageViews', limit: 12, days: 28 });
-const channels = await ga4Report(token, { dimensions: ['sessionDefaultChannelGroup'], metrics: ['sessions'], orderMetric: 'sessions', limit: 8, days: 28 });
+// ⚠️ 真人流量一律看「有互動的工作階段」（engagedSessions：停留 ≥10 秒、或 ≥2 次瀏覽、或有轉換）。
+// 2026-12-05 實測：近 28 天「直接流量」12,110 工作階段裡 11,228 是桌機、互動率 1.2%、平均停 1.9 秒，
+// 國家別新加坡 9,499 工作階段、互動率 0.7%——是機器人，不是讀者，把總數灌大將近一倍，
+// 連「熱門頁」第一名都是它撐出來的。所以總數照印（對得上 GA4 介面），但排行與來源判讀改用互動數。
+const [overview] = await ga4Report(token, { dimensions: [], metrics: ['totalUsers', 'sessions', 'engagedSessions', 'screenPageViews'], days: 28 });
+const topLanding = await ga4Report(token, { dimensions: ['landingPage'], metrics: ['engagedSessions', 'sessions'], orderMetric: 'engagedSessions', limit: 12, days: 28 });
+const channels = await ga4Report(token, { dimensions: ['sessionDefaultChannelGroup'], metrics: ['sessions', 'engagedSessions'], orderMetric: 'engagedSessions', limit: 8, days: 28 });
 
 console.log('\n===== GA4 近 28 天 (properties/541692554) =====');
 console.log(overview
-  ? `使用者 ${num(overview.totalUsers)} ｜ 工作階段 ${num(overview.sessions)} ｜ 瀏覽 ${num(overview.screenPageViews)}`
+  ? `使用者 ${num(overview.totalUsers)} ｜ 工作階段 ${num(overview.sessions)}（其中有互動 ${num(overview.engagedSessions)}＝真人參考值）｜ 瀏覽 ${num(overview.screenPageViews)}`
   : '(GA4 無回應 — 檢查 gcloud token / SA 權限)');
 if (channels.length) {
-  console.log('\n— 流量來源 (channel / sessions) —');
-  channels.forEach((c) => console.log(`  ${String(c.sessionDefaultChannelGroup).padEnd(18)} ${num(c.sessions)}`));
+  console.log('\n— 流量來源 (channel / 有互動工作階段 / 全部工作階段 / 互動率) —');
+  console.log('  互動率很低的來源（例如個位數 % 的 Direct）多半是機器人，判讀時看「有互動」那欄。');
+  channels.forEach((c) => console.log(`  ${String(c.sessionDefaultChannelGroup).padEnd(18)} ${num(c.engagedSessions).padStart(6)} ${num(c.sessions).padStart(7)}  ${pct(Number(c.engagedSessions) / Math.max(1, Number(c.sessions)))}`));
 }
-if (topPages.length) {
-  console.log('\n— Top 頁面 (pageviews) —');
-  topPages.forEach((p) => console.log(`  ${num(p.screenPageViews).padStart(5)}  ${p.pagePath}`));
+if (topLanding.length) {
+  console.log('\n— Top 著陸頁（依有互動的工作階段；機器人撐出來的頁不會排上來）—');
+  topLanding.forEach((p) => console.log(`  ${num(p.engagedSessions).padStart(5)}  ${p.landingPage}`));
 }
 
 // ---------- GSC ----------
