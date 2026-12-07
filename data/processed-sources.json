@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "lastRun": "2026-12-07T06:46:52+08:00",
+  "lastRun": "2026-12-08T06:58:26+08:00",
   "processed": {
     "https://www.who.int/europe/news/item/23-11-2026-fewer-foods-exceed-trans-fat-limits-in-ukraine--new-who-survey-suggests": {
       "processedAt": "2026-11-25T06:20:56+08:00",
@@ -678,10 +678,6 @@
       "processedAt": "2026-11-23T06:17:00+08:00",
       "outputFile": "src/content/news/radar-2026-11-23-06-01.md"
     },
-    "https://www.cdc.gov.tw/Bulletin/Detail/geKc8NtAOy4tYs3Y4JhRfg?typeid=9": {
-      "processedAt": "2026-11-23T06:17:00+08:00",
-      "outputFile": null
-    },
     "https://pubmed.ncbi.nlm.nih.gov/42375769/": {
       "processedAt": "2026-11-24T06:34:59+08:00",
       "outputFile": null
@@ -1252,6 +1248,38 @@
     },
     "https://www.cdc.gov.tw/Bulletin/Detail/6On9bIw5j_JtIWGywBxNrA?typeid=9": {
       "processedAt": "2026-12-07T06:46:52+08:00",
+      "outputFile": null
+    },
+    "https://www.sciencedaily.com/releases/2026/12/261201200723.htm": {
+      "processedAt": "2026-12-08T06:58:26+08:00",
+      "outputFile": "src/content/news/radar-2026-12-08-06-01.md"
+    },
+    "https://doi.org/10.1016/j.lanplh.2026.101515": {
+      "processedAt": "2026-12-08T06:58:26+08:00",
+      "outputFile": "src/content/news/radar-2026-12-08-06-01.md"
+    },
+    "PMID:42254024": {
+      "processedAt": "2026-12-08T06:58:37+08:00",
+      "outputFile": null
+    },
+    "https://www.nature.com/articles/s41430-026-01845-9": {
+      "processedAt": "2026-12-08T06:58:37+08:00",
+      "outputFile": null
+    },
+    "https://www.sciencedaily.com/releases/2026/10/261023003337.htm": {
+      "processedAt": "2026-12-08T06:58:37+08:00",
+      "outputFile": null
+    },
+    "https://www.sciencedaily.com/releases/2026/07/260716023605.htm": {
+      "processedAt": "2026-12-08T06:58:37+08:00",
+      "outputFile": null
+    },
+    "https://www.medscape.com/viewarticle/eat-more-gain-less-weight-unprocessed-food-diet-2026a10002ty": {
+      "processedAt": "2026-12-08T06:58:37+08:00",
+      "outputFile": null
+    },
+    "https://www.nature.com/articles/s41467-026-68791-9": {
+      "processedAt": "2026-12-08T06:58:37+08:00",
       "outputFile": null
     }
   }
