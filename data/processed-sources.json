@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "lastRun": "2026-12-08T06:58:26+08:00",
+  "lastRun": "2026-12-09T06:17:00+08:00",
   "processed": {
     "https://www.who.int/europe/news/item/23-11-2026-fewer-foods-exceed-trans-fat-limits-in-ukraine--new-who-survey-suggests": {
       "processedAt": "2026-11-25T06:20:56+08:00",
@@ -678,46 +678,6 @@
       "processedAt": "2026-11-23T06:17:00+08:00",
       "outputFile": "src/content/news/radar-2026-11-23-06-01.md"
     },
-    "https://pubmed.ncbi.nlm.nih.gov/42375769/": {
-      "processedAt": "2026-11-24T06:34:59+08:00",
-      "outputFile": null
-    },
-    "PMID:42375769": {
-      "processedAt": "2026-11-24T06:34:59+08:00",
-      "outputFile": null
-    },
-    "https://pmc.ncbi.nlm.nih.gov/articles/PMC13312902/": {
-      "processedAt": "2026-11-24T06:34:59+08:00",
-      "outputFile": null
-    },
-    "https://pubmed.ncbi.nlm.nih.gov/43011259": {
-      "processedAt": "2026-11-24T06:34:59+08:00",
-      "outputFile": null
-    },
-    "PMID:43011259": {
-      "processedAt": "2026-11-24T06:34:59+08:00",
-      "outputFile": null
-    },
-    "https://pmc.ncbi.nlm.nih.gov/articles/PMC13748253": {
-      "processedAt": "2026-11-24T06:34:59+08:00",
-      "outputFile": null
-    },
-    "https://www.eurekalert.org/news-releases/1136477": {
-      "processedAt": "2026-11-24T06:34:59+08:00",
-      "outputFile": null
-    },
-    "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12611091/": {
-      "processedAt": "2026-11-24T06:34:59+08:00",
-      "outputFile": null
-    },
-    "https://www.who.int/publications/m/item/the-state-of-food-security-and-nutrition-in-the-world-2026": {
-      "processedAt": "2026-11-24T06:34:59+08:00",
-      "outputFile": null
-    },
-    "https://www.afro.who.int/countries/south-africa/news/joint-statement-who-and-fao-south-africa-world-food-safety-day-2026-burden-solutions-safe-food": {
-      "processedAt": "2026-11-24T06:34:59+08:00",
-      "outputFile": null
-    },
     "https://pubmed.ncbi.nlm.nih.gov/41857820/": {
       "processedAt": "2026-11-27T06:29:55+08:00",
       "outputFile": null
@@ -1123,8 +1083,8 @@
       "outputFile": null
     },
     "https://www.who.int/news/item/04-06-2026-unsafe-food-causes-866-million-illnesses-and-1.5-million-deaths-annually--young-children-at-highest-risk": {
-      "processedAt": "2026-12-04T06:20:06+08:00",
-      "outputFile": null
+      "processedAt": "2026-12-09T06:17:00+08:00",
+      "outputFile": "src/content/news/radar-2026-12-09-06-01.md"
     },
     "PMID:42158825": {
       "processedAt": "2026-12-05T06:40:00+08:00",
@@ -1281,6 +1241,18 @@
     "https://www.nature.com/articles/s41467-026-68791-9": {
       "processedAt": "2026-12-08T06:58:37+08:00",
       "outputFile": null
+    },
+    "https://www.who.int/news-room/fact-sheets/detail/food-safety": {
+      "processedAt": "2026-12-09T06:17:00+08:00",
+      "outputFile": "src/content/news/radar-2026-12-09-06-01.md"
+    },
+    "https://www.who.int/data/gho/data/themes/topics/foodborne-diseases-estimates": {
+      "processedAt": "2026-12-09T06:17:00+08:00",
+      "outputFile": "src/content/news/radar-2026-12-09-06-01.md"
+    },
+    "https://www.who.int/campaigns/world-food-safety-day/2026": {
+      "processedAt": "2026-12-09T06:17:00+08:00",
+      "outputFile": "src/content/news/radar-2026-12-09-06-01.md"
     }
   }
 }
