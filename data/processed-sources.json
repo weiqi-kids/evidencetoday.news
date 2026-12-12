@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "lastRun": "2026-12-12T06:24:47+08:00",
+  "lastRun": "2026-12-13T06:17:00+08:00",
   "processed": {
     "https://pubmed.ncbi.nlm.nih.gov/41635649/": {
       "processedAt": "2026-11-18T06:24:00+08:00",
@@ -77,26 +77,6 @@
     "https://pubmed.ncbi.nlm.nih.gov/41369640/": {
       "processedAt": "2026-10-08T06:42:35+08:00",
       "outputFile": "src/content/news/radar-2026-10-08-06-01.md"
-    },
-    "https://pubmed.ncbi.nlm.nih.gov/41619391/": {
-      "processedAt": "2026-09-13T06:20:00+08:00",
-      "outputFile": "src/content/news/radar-2026-09-13-06-01.md"
-    },
-    "PMID:41619391": {
-      "processedAt": "2026-09-13T06:20:00+08:00",
-      "outputFile": "src/content/news/radar-2026-09-13-06-01.md"
-    },
-    "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC10817341/": {
-      "processedAt": "2026-09-13T06:20:00+08:00",
-      "outputFile": "src/content/news/radar-2026-09-13-06-01.md"
-    },
-    "https://pmc.ncbi.nlm.nih.gov/articles/PMC12179993/": {
-      "processedAt": "2026-09-13T06:20:00+08:00",
-      "outputFile": "src/content/news/radar-2026-09-13-06-01.md"
-    },
-    "https://pubmed.ncbi.nlm.nih.gov/39951930/": {
-      "processedAt": "2026-09-13T06:20:00+08:00",
-      "outputFile": "src/content/news/radar-2026-09-13-06-01.md"
     },
     "https://news.tvbs.com.tw/life/3235822": {
       "processedAt": "2026-09-16T06:30:00+08:00",
@@ -657,90 +637,6 @@
     "https://www.medrxiv.org/content/10.64898/2026.06.03.26354787v1": {
       "processedAt": "2026-11-28T06:41:53+08:00",
       "outputFile": "src/content/news/radar-2026-11-28-06-01.md"
-    },
-    "PMID:42137868": {
-      "processedAt": "2026-11-28T06:41:53+08:00",
-      "outputFile": null
-    },
-    "https://pubmed.ncbi.nlm.nih.gov/42137868/": {
-      "processedAt": "2026-11-28T06:41:53+08:00",
-      "outputFile": null
-    },
-    "PMID:42584921": {
-      "processedAt": "2026-11-28T06:41:53+08:00",
-      "outputFile": null
-    },
-    "https://pubmed.ncbi.nlm.nih.gov/42584921/": {
-      "processedAt": "2026-11-28T06:41:53+08:00",
-      "outputFile": null
-    },
-    "PMID:41871665": {
-      "processedAt": "2026-11-28T06:41:53+08:00",
-      "outputFile": null
-    },
-    "https://pubmed.ncbi.nlm.nih.gov/41871665/": {
-      "processedAt": "2026-11-28T06:41:53+08:00",
-      "outputFile": null
-    },
-    "PMID:42954267": {
-      "processedAt": "2026-11-28T06:41:53+08:00",
-      "outputFile": null
-    },
-    "https://pubmed.ncbi.nlm.nih.gov/42954267/": {
-      "processedAt": "2026-11-28T06:41:53+08:00",
-      "outputFile": null
-    },
-    "PMID:42721218": {
-      "processedAt": "2026-11-28T06:41:53+08:00",
-      "outputFile": null
-    },
-    "https://pubmed.ncbi.nlm.nih.gov/42721218/": {
-      "processedAt": "2026-11-28T06:41:53+08:00",
-      "outputFile": null
-    },
-    "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12498230/": {
-      "processedAt": "2026-11-28T06:41:53+08:00",
-      "outputFile": null
-    },
-    "PMID:42868613": {
-      "processedAt": "2026-11-28T06:41:53+08:00",
-      "outputFile": null
-    },
-    "https://pubmed.ncbi.nlm.nih.gov/42868613/": {
-      "processedAt": "2026-11-28T06:41:53+08:00",
-      "outputFile": null
-    },
-    "PMID:43001061": {
-      "processedAt": "2026-11-28T06:41:53+08:00",
-      "outputFile": null
-    },
-    "https://pubmed.ncbi.nlm.nih.gov/43001061/": {
-      "processedAt": "2026-11-28T06:41:53+08:00",
-      "outputFile": null
-    },
-    "PMID:42656675": {
-      "processedAt": "2026-11-28T06:41:53+08:00",
-      "outputFile": null
-    },
-    "https://pubmed.ncbi.nlm.nih.gov/42656675/": {
-      "processedAt": "2026-11-28T06:41:53+08:00",
-      "outputFile": null
-    },
-    "PMID:41803341": {
-      "processedAt": "2026-11-28T06:41:53+08:00",
-      "outputFile": null
-    },
-    "https://pubmed.ncbi.nlm.nih.gov/41803341/": {
-      "processedAt": "2026-11-28T06:41:53+08:00",
-      "outputFile": null
-    },
-    "https://www.who.int/emergencies/disease-outbreak-news/item/2026-DON596": {
-      "processedAt": "2026-11-28T06:41:53+08:00",
-      "outputFile": null
-    },
-    "https://www.who.int/news-room/events/detail/2026/01/27/default-calendar/launch-of-the-who-guideline-on-policies-and-interventions-to-create-healthy-school-food-environments": {
-      "processedAt": "2026-11-28T06:41:53+08:00",
-      "outputFile": null
     },
     "https://www.sydney.edu.au/news-opinion/news/2026/05/12/dietary-changes-in-older-people-can-improve--biological-age-.html": {
       "processedAt": "2026-11-30T06:30:00+08:00",
@@ -1357,6 +1253,34 @@
     "https://pmc.ncbi.nlm.nih.gov/articles/PMC12233163": {
       "processedAt": "2026-12-12T06:24:47+08:00",
       "outputFile": null
+    },
+    "https://data.gov.tw/dataset/8452": {
+      "processedAt": "2026-12-13T06:17:00+08:00",
+      "outputFile": "src/content/news/radar-2026-12-13-06-01.md"
+    },
+    "https://www.mohw.gov.tw/cp-16-23959-1.html": {
+      "processedAt": "2026-12-13T06:17:00+08:00",
+      "outputFile": "src/content/news/radar-2026-12-13-06-01.md"
+    },
+    "https://health.tvbs.com.tw/nutrition/337021": {
+      "processedAt": "2026-12-13T06:17:00+08:00",
+      "outputFile": "src/content/news/radar-2026-12-13-06-01.md"
+    },
+    "https://www.stheadline.com/health-edu/3532690/": {
+      "processedAt": "2026-12-13T06:17:00+08:00",
+      "outputFile": "src/content/news/radar-2026-12-13-06-01.md"
+    },
+    "https://www.acc.org/latest-in-cardiology/articles/2025/11/03/16/19/mon-melatonin-aha-2025": {
+      "processedAt": "2026-12-13T06:17:00+08:00",
+      "outputFile": "src/content/news/radar-2026-12-13-06-01.md"
+    },
+    "https://n.yam.com/Article/20220727282216": {
+      "processedAt": "2026-12-13T06:17:00+08:00",
+      "outputFile": "src/content/news/radar-2026-12-13-06-01.md"
+    },
+    "https://pubmed.ncbi.nlm.nih.gov/42167796/": {
+      "processedAt": "2026-12-13T06:17:00+08:00",
+      "outputFile": "src/content/news/radar-2026-12-13-06-01.md"
     }
   }
 }
