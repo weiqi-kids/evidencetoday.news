@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "lastRun": "2026-12-13T06:17:00+08:00",
+  "lastRun": "2026-12-13T22:37:34.708Z",
   "processed": {
     "https://pubmed.ncbi.nlm.nih.gov/41635649/": {
       "processedAt": "2026-11-18T06:24:00+08:00",
@@ -1281,6 +1281,78 @@
     "https://pubmed.ncbi.nlm.nih.gov/42167796/": {
       "processedAt": "2026-12-13T06:17:00+08:00",
       "outputFile": "src/content/news/radar-2026-12-13-06-01.md"
+    },
+    "https://www.cdc.gov.tw/Bulletin/Detail/BQQpLHWTQB_13rCLMndqIw?typeId=9": {
+      "processedAt": "2026-12-13T22:37:34.708Z",
+      "outputFile": "src/content/news/radar-2026-12-14-06-01.md"
+    },
+    "https://www.cdc.gov.tw/Bulletin/Detail/SBOKjAkpHH3YJrda12d7fw?typeid=9": {
+      "processedAt": "2026-12-13T22:37:34.708Z",
+      "outputFile": "src/content/news/radar-2026-12-14-06-01.md"
+    },
+    "https://www.who.int/publications/m/item/global-respiratory-virus-activity--weekly-update-n--603": {
+      "processedAt": "2026-12-13T22:37:34.708Z",
+      "outputFile": "src/content/news/radar-2026-12-14-06-01.md"
+    },
+    "https://www.who.int/europe/news/item/26-11-2026-with-the-influenza-season-under-way--who-urges-those-at-most-risk-to-get-vaccinated": {
+      "processedAt": "2026-12-13T22:37:34.708Z",
+      "outputFile": "src/content/news/radar-2026-12-14-06-01.md"
+    },
+    "PMID:42137868": {
+      "processedAt": "2026-12-13T22:38:14.245Z",
+      "outputFile": null
+    },
+    "https://pubmed.ncbi.nlm.nih.gov/42137868/": {
+      "processedAt": "2026-12-13T22:38:14.245Z",
+      "outputFile": null
+    },
+    "PMID:43162606": {
+      "processedAt": "2026-12-13T22:38:14.245Z",
+      "outputFile": null
+    },
+    "https://pubmed.ncbi.nlm.nih.gov/43162606/": {
+      "processedAt": "2026-12-13T22:38:14.245Z",
+      "outputFile": null
+    },
+    "PMID:42954267": {
+      "processedAt": "2026-12-13T22:38:14.245Z",
+      "outputFile": null
+    },
+    "https://pubmed.ncbi.nlm.nih.gov/42954267/": {
+      "processedAt": "2026-12-13T22:38:14.245Z",
+      "outputFile": null
+    },
+    "PMID:43001061": {
+      "processedAt": "2026-12-13T22:38:14.245Z",
+      "outputFile": null
+    },
+    "https://pubmed.ncbi.nlm.nih.gov/43001061/": {
+      "processedAt": "2026-12-13T22:38:14.245Z",
+      "outputFile": null
+    },
+    "PMID:41769734": {
+      "processedAt": "2026-12-13T22:38:14.245Z",
+      "outputFile": null
+    },
+    "https://pubmed.ncbi.nlm.nih.gov/41769734/": {
+      "processedAt": "2026-12-13T22:38:14.245Z",
+      "outputFile": null
+    },
+    "PMID:42656675": {
+      "processedAt": "2026-12-13T22:38:14.245Z",
+      "outputFile": null
+    },
+    "https://pubmed.ncbi.nlm.nih.gov/42656675/": {
+      "processedAt": "2026-12-13T22:38:14.245Z",
+      "outputFile": null
+    },
+    "PMID:41853177": {
+      "processedAt": "2026-12-13T22:38:14.245Z",
+      "outputFile": null
+    },
+    "https://pubmed.ncbi.nlm.nih.gov/41853177/": {
+      "processedAt": "2026-12-13T22:38:14.245Z",
+      "outputFile": null
     }
   }
 }
