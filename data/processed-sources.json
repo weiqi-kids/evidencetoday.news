@@ -1,7 +1,59 @@
 {
   "version": 1,
-  "lastRun": "2026-12-13T22:37:34.708Z",
+  "lastRun": "2026-12-15T06:38:25+08:00",
   "processed": {
+    "https://www.nature.com/articles/s41591-026-04239-3": {
+      "processedAt": "2026-12-15T06:38:25+08:00",
+      "outputFile": "src/content/news/radar-2026-12-15-06-01.md"
+    },
+    "https://www.natureasia.com/en/info/press-releases/detail/9263": {
+      "processedAt": "2026-12-15T06:38:25+08:00",
+      "outputFile": "src/content/news/radar-2026-12-15-06-01.md"
+    },
+    "https://www.sci.news/medicine/daily-multivitamins-slower-biological-aging-14617.html": {
+      "processedAt": "2026-12-15T06:38:25+08:00",
+      "outputFile": "src/content/news/radar-2026-12-15-06-01.md"
+    },
+    "https://www.nutraingredients.com/Article/2026/03/25/multivitamin-minerals-linked-to-slower-aging/": {
+      "processedAt": "2026-12-15T06:38:25+08:00",
+      "outputFile": "src/content/news/radar-2026-12-15-06-01.md"
+    },
+    "https://www.patientcareonline.com/view/daily-multivitamin-linked-to-modest-slowing-of-biological-aging-in-new-study": {
+      "processedAt": "2026-12-15T06:38:25+08:00",
+      "outputFile": "src/content/news/radar-2026-12-15-06-01.md"
+    },
+    "https://pubmed.ncbi.nlm.nih.gov/42739108/": {
+      "processedAt": "2026-12-15T06:38:25+08:00",
+      "outputFile": null
+    },
+    "PMID:42739108": {
+      "processedAt": "2026-12-15T06:38:25+08:00",
+      "outputFile": null
+    },
+    "https://pubmed.ncbi.nlm.nih.gov/41619391/": {
+      "processedAt": "2026-12-15T06:38:25+08:00",
+      "outputFile": null
+    },
+    "https://pubmed.ncbi.nlm.nih.gov/42796067/": {
+      "processedAt": "2026-12-15T06:38:25+08:00",
+      "outputFile": null
+    },
+    "PMID:42796067": {
+      "processedAt": "2026-12-15T06:38:25+08:00",
+      "outputFile": null
+    },
+    "https://pubmed.ncbi.nlm.nih.gov/42721218/": {
+      "processedAt": "2026-12-15T06:38:25+08:00",
+      "outputFile": null
+    },
+    "https://pubmed.ncbi.nlm.nih.gov/42868613/": {
+      "processedAt": "2026-12-15T06:38:25+08:00",
+      "outputFile": null
+    },
+    "https://www.cdc.gov.tw/Bulletin/Detail/HqTIUKC58EK9fO9AVWU3Cg?typeid=9": {
+      "processedAt": "2026-12-15T06:38:25+08:00",
+      "outputFile": null
+    },
     "https://pubmed.ncbi.nlm.nih.gov/41635649/": {
       "processedAt": "2026-11-18T06:24:00+08:00",
       "outputFile": "src/content/news/radar-2026-11-18-06-01.md"
@@ -653,54 +705,6 @@
     "https://www.medicalnewstoday.com/articles/lower-fat-plant-forward-diets-may-help-slow-aging-study-suggests": {
       "processedAt": "2026-11-30T06:30:00+08:00",
       "outputFile": "src/content/news/radar-2026-11-30-06-01.md"
-    },
-    "https://pubmed.ncbi.nlm.nih.gov/42739108/": {
-      "processedAt": "2026-11-30T06:30:00+08:00",
-      "outputFile": null
-    },
-    "PMID:42739108": {
-      "processedAt": "2026-11-30T06:30:00+08:00",
-      "outputFile": null
-    },
-    "https://pubmed.ncbi.nlm.nih.gov/42796067/": {
-      "processedAt": "2026-11-30T06:30:00+08:00",
-      "outputFile": null
-    },
-    "PMID:42796067": {
-      "processedAt": "2026-11-30T06:30:00+08:00",
-      "outputFile": null
-    },
-    "https://www.nature.com/articles/s41598-026-62003-6": {
-      "processedAt": "2026-11-30T06:30:00+08:00",
-      "outputFile": null
-    },
-    "https://www.cdc.gov.tw/Bulletin/Detail/HqTIUKC58EK9fO9AVWU3Cg?typeid=9": {
-      "processedAt": "2026-11-30T06:30:00+08:00",
-      "outputFile": null
-    },
-    "https://www.cdc.gov.tw/Bulletin/Detail/GWRkQ03fZuKKWwdv191UyQ?typeid=9": {
-      "processedAt": "2026-11-30T06:30:00+08:00",
-      "outputFile": null
-    },
-    "https://www.nature.com/articles/s41598-026-38360-7": {
-      "processedAt": "2026-11-30T06:30:00+08:00",
-      "outputFile": null
-    },
-    "https://pubmed.ncbi.nlm.nih.gov/41695959/": {
-      "processedAt": "2026-11-30T06:30:00+08:00",
-      "outputFile": null
-    },
-    "PMID:41695959": {
-      "processedAt": "2026-11-30T06:30:00+08:00",
-      "outputFile": null
-    },
-    "https://www.nature.com/articles/s41591-026-04744-5": {
-      "processedAt": "2026-11-30T06:30:00+08:00",
-      "outputFile": null
-    },
-    "https://www.sciencedaily.com/releases/2026/11/261105081000.htm": {
-      "processedAt": "2026-11-30T06:30:00+08:00",
-      "outputFile": null
     },
     "https://pubmed.ncbi.nlm.nih.gov/42829807/": {
       "processedAt": "2026-12-01T06:30:00+08:00",
