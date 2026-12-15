@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "lastRun": "2026-12-15T06:38:25+08:00",
+  "lastRun": "2026-12-16T06:30:00+08:00",
   "processed": {
     "https://www.nature.com/articles/s41591-026-04239-3": {
       "processedAt": "2026-12-15T06:38:25+08:00",
@@ -129,22 +129,6 @@
     "https://pubmed.ncbi.nlm.nih.gov/41369640/": {
       "processedAt": "2026-10-08T06:42:35+08:00",
       "outputFile": "src/content/news/radar-2026-10-08-06-01.md"
-    },
-    "https://news.tvbs.com.tw/life/3235822": {
-      "processedAt": "2026-09-16T06:30:00+08:00",
-      "outputFile": "src/content/news/radar-2026-09-16-06-01.md"
-    },
-    "https://www.mohw.gov.tw/cp-3159-23959-1.html": {
-      "processedAt": "2026-09-16T06:30:00+08:00",
-      "outputFile": "src/content/news/radar-2026-09-16-06-01.md"
-    },
-    "https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=L0030001&flno=82": {
-      "processedAt": "2026-09-16T06:30:00+08:00",
-      "outputFile": "src/content/news/radar-2026-09-16-06-01.md"
-    },
-    "https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=L0030001&flno=83": {
-      "processedAt": "2026-09-16T06:30:00+08:00",
-      "outputFile": "src/content/news/radar-2026-09-16-06-01.md"
     },
     "https://www.nature.com/articles/s41591-025-03842-0": {
       "processedAt": "2026-09-18T06:39:25+08:00",
@@ -730,32 +714,8 @@
       "processedAt": "2026-12-05T06:40:00+08:00",
       "outputFile": "src/content/news/radar-2026-12-05-06-01.md"
     },
-    "https://pubmed.ncbi.nlm.nih.gov/41454445/": {
-      "processedAt": "2026-12-01T06:30:00+08:00",
-      "outputFile": null
-    },
-    "https://www.who.int/news-room/events/detail/2026/07/06/default-calendar/forty-ninth-session-of-the-fao-who-codex-alimentarius-commission-adopts-new-standards": {
-      "processedAt": "2026-12-01T06:30:00+08:00",
-      "outputFile": null
-    },
     "https://www.eurekalert.org/news-releases/1136411": {
       "processedAt": "2026-12-03T06:20:02+08:00",
-      "outputFile": null
-    },
-    "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12816316/": {
-      "processedAt": "2026-12-01T06:30:00+08:00",
-      "outputFile": null
-    },
-    "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12910210/": {
-      "processedAt": "2026-12-01T06:30:00+08:00",
-      "outputFile": null
-    },
-    "https://www.medrxiv.org/content/10.1101/2025.08.07.25333265.full.pdf": {
-      "processedAt": "2026-12-01T06:30:00+08:00",
-      "outputFile": null
-    },
-    "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12665681/": {
-      "processedAt": "2026-12-01T06:30:00+08:00",
       "outputFile": null
     },
     "https://pubmed.ncbi.nlm.nih.gov/42900597/": {
@@ -1356,6 +1316,90 @@
     },
     "https://pubmed.ncbi.nlm.nih.gov/41853177/": {
       "processedAt": "2026-12-13T22:38:14.245Z",
+      "outputFile": null
+    },
+    "PMID:42253728": {
+      "processedAt": "2026-12-16T06:30:00+08:00",
+      "outputFile": "src/content/news/radar-2026-12-16-06-01.md"
+    },
+    "https://pubmed.ncbi.nlm.nih.gov/42253728/": {
+      "processedAt": "2026-12-16T06:30:00+08:00",
+      "outputFile": "src/content/news/radar-2026-12-16-06-01.md"
+    },
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC13233266/": {
+      "processedAt": "2026-12-16T06:30:00+08:00",
+      "outputFile": "src/content/news/radar-2026-12-16-06-01.md"
+    },
+    "https://www.frontiersin.org/journals/nutrition/articles/10.3389/fnut.2026.1788894/full": {
+      "processedAt": "2026-12-16T06:30:00+08:00",
+      "outputFile": "src/content/news/radar-2026-12-16-06-01.md"
+    },
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC11122048/": {
+      "processedAt": "2026-12-16T06:30:00+08:00",
+      "outputFile": "src/content/news/radar-2026-12-16-06-01.md"
+    },
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC12592978/": {
+      "processedAt": "2026-12-16T06:30:00+08:00",
+      "outputFile": "src/content/news/radar-2026-12-16-06-01.md"
+    },
+    "PMID:43174918": {
+      "processedAt": "2026-12-16T06:30:00+08:00",
+      "outputFile": null
+    },
+    "https://pubmed.ncbi.nlm.nih.gov/43174918": {
+      "processedAt": "2026-12-16T06:30:00+08:00",
+      "outputFile": null
+    },
+    "PMID:43073869": {
+      "processedAt": "2026-12-16T06:30:00+08:00",
+      "outputFile": null
+    },
+    "https://pubmed.ncbi.nlm.nih.gov/43073869/": {
+      "processedAt": "2026-12-16T06:30:00+08:00",
+      "outputFile": null
+    },
+    "PMID:42177369": {
+      "processedAt": "2026-12-16T06:30:00+08:00",
+      "outputFile": null
+    },
+    "https://pubmed.ncbi.nlm.nih.gov/42177369/": {
+      "processedAt": "2026-12-16T06:30:00+08:00",
+      "outputFile": null
+    },
+    "https://www.nature.com/articles/s41598-026-41165-3": {
+      "processedAt": "2026-12-16T06:30:00+08:00",
+      "outputFile": null
+    },
+    "https://www.nature.com/articles/s41591-026-04675-1": {
+      "processedAt": "2026-12-16T06:30:00+08:00",
+      "outputFile": null
+    },
+    "https://www.nature.com/articles/s41390-026-05148-4": {
+      "processedAt": "2026-12-16T06:30:00+08:00",
+      "outputFile": null
+    },
+    "https://www.nature.com/articles/s41598-026-38495-7": {
+      "processedAt": "2026-12-16T06:30:00+08:00",
+      "outputFile": null
+    },
+    "https://www.sciencedaily.com/releases/2026/07/260708022206.htm": {
+      "processedAt": "2026-12-16T06:30:00+08:00",
+      "outputFile": null
+    },
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC12665681/": {
+      "processedAt": "2026-12-16T06:30:00+08:00",
+      "outputFile": null
+    },
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC12816316/": {
+      "processedAt": "2026-12-16T06:30:00+08:00",
+      "outputFile": null
+    },
+    "PMID:41695959": {
+      "processedAt": "2026-12-16T06:30:00+08:00",
+      "outputFile": null
+    },
+    "https://pubmed.ncbi.nlm.nih.gov/41695959/": {
+      "processedAt": "2026-12-16T06:30:00+08:00",
       "outputFile": null
     }
   }
