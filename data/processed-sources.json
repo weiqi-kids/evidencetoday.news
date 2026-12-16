@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "lastRun": "2026-12-16T06:30:00+08:00",
+  "lastRun": "2026-12-17T12:00:00+08:00",
   "processed": {
     "https://www.nature.com/articles/s41591-026-04239-3": {
       "processedAt": "2026-12-15T06:38:25+08:00",
@@ -718,38 +718,6 @@
       "processedAt": "2026-12-03T06:20:02+08:00",
       "outputFile": null
     },
-    "https://pubmed.ncbi.nlm.nih.gov/42900597/": {
-      "processedAt": "2026-12-02T06:20:13+08:00",
-      "outputFile": null
-    },
-    "PMID:42900597": {
-      "processedAt": "2026-12-02T06:20:13+08:00",
-      "outputFile": null
-    },
-    "https://www.eurekalert.org/news-releases/1136409": {
-      "processedAt": "2026-12-02T06:20:13+08:00",
-      "outputFile": null
-    },
-    "https://sciencedaily.com/releases/2026/09/260930225448.htm": {
-      "processedAt": "2026-12-02T06:20:13+08:00",
-      "outputFile": null
-    },
-    "https://www.sciencedaily.com/releases/2026/09/260930225448.htm": {
-      "processedAt": "2026-12-02T06:20:13+08:00",
-      "outputFile": null
-    },
-    "https://www.ucsf.edu/news/2026/09/432646/could-quitting-ultra-processed-food-boost-your-mental-health": {
-      "processedAt": "2026-12-02T06:20:13+08:00",
-      "outputFile": null
-    },
-    "https://www.cdc.gov.tw/Bulletin/Detail/KeqvskR4zZf9xWQ5AmaJNg?typeid=9": {
-      "processedAt": "2026-12-02T06:20:13+08:00",
-      "outputFile": null
-    },
-    "https://www.cdc.gov.tw/Bulletin/Detail/8eAEgrTiTtn8vAijonSNLw?typeId=9": {
-      "processedAt": "2026-12-02T06:20:13+08:00",
-      "outputFile": null
-    },
     "https://pubmed.ncbi.nlm.nih.gov/41837582/": {
       "processedAt": "2026-12-03T06:20:02+08:00",
       "outputFile": null
@@ -1400,6 +1368,30 @@
     },
     "https://pubmed.ncbi.nlm.nih.gov/41695959/": {
       "processedAt": "2026-12-16T06:30:00+08:00",
+      "outputFile": null
+    },
+    "https://pubmed.ncbi.nlm.nih.gov/42947701/": {
+      "processedAt": "2026-12-17T12:00:00+08:00",
+      "outputFile": null
+    },
+    "PMID:42947701": {
+      "processedAt": "2026-12-17T12:00:00+08:00",
+      "outputFile": null
+    },
+    "https://www.nature.com/articles/s41598-025-31590-1": {
+      "processedAt": "2026-12-17T12:00:00+08:00",
+      "outputFile": null
+    },
+    "https://www.nature.com/articles/s41598-026-38360-7": {
+      "processedAt": "2026-12-17T12:00:00+08:00",
+      "outputFile": null
+    },
+    "https://www.ncbi.nlm.nih.gov/pubmed/41586159": {
+      "processedAt": "2026-12-17T12:00:00+08:00",
+      "outputFile": null
+    },
+    "PMID:41586159": {
+      "processedAt": "2026-12-17T12:00:00+08:00",
       "outputFile": null
     }
   }
