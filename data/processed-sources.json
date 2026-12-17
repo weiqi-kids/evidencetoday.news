@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "lastRun": "2026-12-17T12:00:00+08:00",
+  "lastRun": "2026-12-18T06:17:00+08:00",
   "processed": {
     "https://www.nature.com/articles/s41591-026-04239-3": {
       "processedAt": "2026-12-15T06:38:25+08:00",
@@ -99,8 +99,8 @@
       "outputFile": "src/content/news/radar-2026-11-03-06-01.md"
     },
     "https://www.who.int/news/item/07-10-2026-who-issues-first-global-guidelines-on-child-and-adolescent-obesity": {
-      "processedAt": "2026-10-26T06:30:25+08:00",
-      "outputFile": "src/content/news/radar-2026-10-26-06-01.md"
+      "processedAt": "2026-12-18T06:17:00+08:00",
+      "outputFile": null
     },
     "https://www.who.int/publications/i/item/9789240123878": {
       "processedAt": "2026-10-26T06:30:25+08:00",
@@ -129,34 +129,6 @@
     "https://pubmed.ncbi.nlm.nih.gov/41369640/": {
       "processedAt": "2026-10-08T06:42:35+08:00",
       "outputFile": "src/content/news/radar-2026-10-08-06-01.md"
-    },
-    "https://www.nature.com/articles/s41591-025-03842-0": {
-      "processedAt": "2026-09-18T06:39:25+08:00",
-      "outputFile": "src/content/news/radar-2026-09-18-06-01.md"
-    },
-    "https://www.nature.com/articles/s41591-025-04087-7": {
-      "processedAt": "2026-09-18T06:39:25+08:00",
-      "outputFile": "src/content/news/radar-2026-09-18-06-01.md"
-    },
-    "https://www.nature.com/articles/s41591-025-04085-9": {
-      "processedAt": "2026-09-18T06:39:25+08:00",
-      "outputFile": "src/content/news/radar-2026-09-18-06-01.md"
-    },
-    "https://www.nature.com/articles/s41591-025-04088-6": {
-      "processedAt": "2026-09-18T06:39:25+08:00",
-      "outputFile": "src/content/news/radar-2026-09-18-06-01.md"
-    },
-    "https://www.nature.com/articles/s41591-025-04089-5": {
-      "processedAt": "2026-09-18T06:39:25+08:00",
-      "outputFile": "src/content/news/radar-2026-09-18-06-01.md"
-    },
-    "https://www.nature.com/articles/s43016-026-01372-7": {
-      "processedAt": "2026-09-18T06:39:25+08:00",
-      "outputFile": "src/content/news/radar-2026-09-18-06-01.md"
-    },
-    "https://www.nature.com/articles/s43016-026-01371-8": {
-      "processedAt": "2026-09-18T06:39:25+08:00",
-      "outputFile": "src/content/news/radar-2026-09-18-06-01.md"
     },
     "https://pubmed.ncbi.nlm.nih.gov/42428677/": {
       "processedAt": "2026-09-20T06:36:00+08:00",
@@ -475,8 +447,8 @@
       "outputFile": "src/content/news/radar-2026-10-30-06-01.md"
     },
     "https://www.sciencedaily.com/releases/2026/10/261019093439.htm": {
-      "processedAt": "2026-10-30T06:27:47+08:00",
-      "outputFile": "src/content/news/radar-2026-10-30-06-01.md"
+      "processedAt": "2026-12-18T06:17:00+08:00",
+      "outputFile": null
     },
     "https://www.news-medical.net/news/20260916/Study-Multiple-dietary-patterns-linked-to-slower-biological-aging.aspx": {
       "processedAt": "2026-10-30T06:27:47+08:00",
@@ -714,44 +686,8 @@
       "processedAt": "2026-12-05T06:40:00+08:00",
       "outputFile": "src/content/news/radar-2026-12-05-06-01.md"
     },
-    "https://www.eurekalert.org/news-releases/1136411": {
-      "processedAt": "2026-12-03T06:20:02+08:00",
-      "outputFile": null
-    },
-    "https://pubmed.ncbi.nlm.nih.gov/41837582/": {
-      "processedAt": "2026-12-03T06:20:02+08:00",
-      "outputFile": null
-    },
-    "PMID:41837582": {
-      "processedAt": "2026-12-03T06:20:02+08:00",
-      "outputFile": null
-    },
-    "https://pubmed.ncbi.nlm.nih.gov/42864613/": {
-      "processedAt": "2026-12-03T06:20:02+08:00",
-      "outputFile": null
-    },
-    "PMID:42864613": {
-      "processedAt": "2026-12-03T06:20:02+08:00",
-      "outputFile": null
-    },
-    "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12497593/": {
-      "processedAt": "2026-12-03T06:20:02+08:00",
-      "outputFile": null
-    },
-    "https://www.cdc.gov.tw/Bulletin/Detail/5gJTj70wu9L3psY5kQLUuA?typeid=9": {
-      "processedAt": "2026-12-03T06:20:02+08:00",
-      "outputFile": null
-    },
-    "https://pubmed.ncbi.nlm.nih.gov/42197026/": {
-      "processedAt": "2026-12-03T06:20:02+08:00",
-      "outputFile": null
-    },
-    "PMID:42197026": {
-      "processedAt": "2026-12-03T06:20:02+08:00",
-      "outputFile": null
-    },
     "https://www.nature.com/articles/s41467-026-75626-0": {
-      "processedAt": "2026-12-04T06:20:06+08:00",
+      "processedAt": "2026-12-18T06:17:00+08:00",
       "outputFile": null
     },
     "https://www.nature.com/articles/s41598-026-60770-w": {
@@ -763,8 +699,8 @@
       "outputFile": null
     },
     "https://www.who.int/news/item/04-06-2026-unsafe-food-causes-866-million-illnesses-and-1.5-million-deaths-annually--young-children-at-highest-risk": {
-      "processedAt": "2026-12-09T06:17:00+08:00",
-      "outputFile": "src/content/news/radar-2026-12-09-06-01.md"
+      "processedAt": "2026-12-18T06:17:00+08:00",
+      "outputFile": null
     },
     "PMID:42158825": {
       "processedAt": "2026-12-05T06:40:00+08:00",
@@ -903,7 +839,7 @@
       "outputFile": null
     },
     "https://www.nature.com/articles/s41430-026-01845-9": {
-      "processedAt": "2026-12-08T06:58:37+08:00",
+      "processedAt": "2026-12-18T06:17:00+08:00",
       "outputFile": null
     },
     "https://www.sciencedaily.com/releases/2026/10/261023003337.htm": {
@@ -919,7 +855,7 @@
       "outputFile": null
     },
     "https://www.nature.com/articles/s41467-026-68791-9": {
-      "processedAt": "2026-12-08T06:58:37+08:00",
+      "processedAt": "2026-12-18T06:17:00+08:00",
       "outputFile": null
     },
     "https://www.who.int/news-room/fact-sheets/detail/food-safety": {
@@ -1335,11 +1271,11 @@
       "outputFile": null
     },
     "https://www.nature.com/articles/s41598-026-41165-3": {
-      "processedAt": "2026-12-16T06:30:00+08:00",
+      "processedAt": "2026-12-18T06:17:00+08:00",
       "outputFile": null
     },
     "https://www.nature.com/articles/s41591-026-04675-1": {
-      "processedAt": "2026-12-16T06:30:00+08:00",
+      "processedAt": "2026-12-18T06:17:00+08:00",
       "outputFile": null
     },
     "https://www.nature.com/articles/s41390-026-05148-4": {
@@ -1392,6 +1328,50 @@
     },
     "PMID:41586159": {
       "processedAt": "2026-12-17T12:00:00+08:00",
+      "outputFile": null
+    },
+    "https://www.cdc.gov.tw/Bulletin/Detail/HOlgj8OO50A99G3pEYXDJQ?typeid=9": {
+      "processedAt": "2026-12-18T06:17:00+08:00",
+      "outputFile": "src/content/news/radar-2026-12-18-06-01.md"
+    },
+    "https://www.cdc.gov.tw/Disease/SubIndex/ZkG69TzhnvazzfwwMA4BgA": {
+      "processedAt": "2026-12-18T06:17:00+08:00",
+      "outputFile": "src/content/news/radar-2026-12-18-06-01.md"
+    },
+    "https://www.cdc.gov.tw/Category/QAPage/bYZ6WQ5NoROVFhnMFcTedg": {
+      "processedAt": "2026-12-18T06:17:00+08:00",
+      "outputFile": "src/content/news/radar-2026-12-18-06-01.md"
+    },
+    "https://www.who.int/news-room/fact-sheets/detail/zika-virus": {
+      "processedAt": "2026-12-18T06:17:00+08:00",
+      "outputFile": "src/content/news/radar-2026-12-18-06-01.md"
+    },
+    "https://pubmed.ncbi.nlm.nih.gov/42707444/": {
+      "processedAt": "2026-12-18T06:17:00+08:00",
+      "outputFile": null
+    },
+    "https://pubmed.ncbi.nlm.nih.gov/42254024/": {
+      "processedAt": "2026-12-18T06:17:00+08:00",
+      "outputFile": null
+    },
+    "https://pubmed.ncbi.nlm.nih.gov/42363206/": {
+      "processedAt": "2026-12-18T06:17:00+08:00",
+      "outputFile": null
+    },
+    "https://pubmed.ncbi.nlm.nih.gov/41962744/": {
+      "processedAt": "2026-12-18T06:17:00+08:00",
+      "outputFile": null
+    },
+    "https://pubmed.ncbi.nlm.nih.gov/42712362/": {
+      "processedAt": "2026-12-18T06:17:00+08:00",
+      "outputFile": null
+    },
+    "https://pubmed.ncbi.nlm.nih.gov/42397815/": {
+      "processedAt": "2026-12-18T06:17:00+08:00",
+      "outputFile": null
+    },
+    "https://hsph.harvard.edu/news/overall-diet-quality-regardless-of-food-processing-levels-linked-with-better-health-outcomes/": {
+      "processedAt": "2026-12-18T06:17:00+08:00",
       "outputFile": null
     }
   }
