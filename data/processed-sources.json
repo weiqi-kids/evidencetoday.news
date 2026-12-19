@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "lastRun": "2026-12-19T06:17:00+08:00",
+  "lastRun": "2026-12-20T06:30:00+08:00",
   "processed": {
     "https://www.nature.com/articles/s41591-026-04239-3": {
       "processedAt": "2026-12-15T06:38:25+08:00",
@@ -129,14 +129,6 @@
     "https://pubmed.ncbi.nlm.nih.gov/41369640/": {
       "processedAt": "2026-10-08T06:42:35+08:00",
       "outputFile": "src/content/news/radar-2026-10-08-06-01.md"
-    },
-    "https://pubmed.ncbi.nlm.nih.gov/42428677/": {
-      "processedAt": "2026-09-20T06:36:00+08:00",
-      "outputFile": "src/content/news/radar-2026-09-20-06-01.md"
-    },
-    "PMID:42428677": {
-      "processedAt": "2026-09-20T06:36:00+08:00",
-      "outputFile": "src/content/news/radar-2026-09-20-06-01.md"
     },
     "https://pubmed.ncbi.nlm.nih.gov/41994089/": {
       "processedAt": "2026-09-22T06:35:00+08:00",
@@ -714,18 +706,6 @@
       "processedAt": "2026-12-05T06:40:00+08:00",
       "outputFile": "src/content/news/radar-2026-12-05-06-01.md"
     },
-    "PMID:43106830": {
-      "processedAt": "2026-12-05T06:40:00+08:00",
-      "outputFile": null
-    },
-    "https://pubmed.ncbi.nlm.nih.gov/43106830": {
-      "processedAt": "2026-12-05T06:40:00+08:00",
-      "outputFile": null
-    },
-    "https://www.nature.com/articles/s41598-026-44433-4": {
-      "processedAt": "2026-12-05T06:40:00+08:00",
-      "outputFile": null
-    },
     "https://www.nature.com/articles/s41586-026-11077-3": {
       "processedAt": "2026-12-07T06:46:52+08:00",
       "outputFile": "src/content/news/radar-2026-12-07-06-01.md"
@@ -783,7 +763,7 @@
       "outputFile": null
     },
     "https://pubmed.ncbi.nlm.nih.gov/41333064/": {
-      "processedAt": "2026-12-07T06:46:52+08:00",
+      "processedAt": "2026-12-20T06:30:00+08:00",
       "outputFile": null
     },
     "PMID:41333064": {
@@ -947,7 +927,7 @@
       "outputFile": null
     },
     "https://pmc.ncbi.nlm.nih.gov/articles/PMC12990765/": {
-      "processedAt": "2026-12-11T06:30:00+08:00",
+      "processedAt": "2026-12-20T06:30:00+08:00",
       "outputFile": null
     },
     "https://www.newsweek.com/years-told-choose-low-fat-dairy-new-research-disagrees-12309201": {
@@ -1107,7 +1087,7 @@
       "outputFile": null
     },
     "https://pmc.ncbi.nlm.nih.gov/articles/PMC12826544": {
-      "processedAt": "2026-12-12T06:24:47+08:00",
+      "processedAt": "2026-12-20T06:30:00+08:00",
       "outputFile": null
     },
     "https://pmc.ncbi.nlm.nih.gov/articles/PMC12233163": {
@@ -1287,7 +1267,7 @@
       "outputFile": null
     },
     "https://pmc.ncbi.nlm.nih.gov/articles/PMC12816316/": {
-      "processedAt": "2026-12-16T06:30:00+08:00",
+      "processedAt": "2026-12-20T06:30:00+08:00",
       "outputFile": null
     },
     "PMID:41695959": {
@@ -1295,7 +1275,7 @@
       "outputFile": null
     },
     "https://pubmed.ncbi.nlm.nih.gov/41695959/": {
-      "processedAt": "2026-12-16T06:30:00+08:00",
+      "processedAt": "2026-12-20T06:30:00+08:00",
       "outputFile": null
     },
     "https://pubmed.ncbi.nlm.nih.gov/42947701/": {
@@ -1311,7 +1291,7 @@
       "outputFile": null
     },
     "https://www.nature.com/articles/s41598-026-38360-7": {
-      "processedAt": "2026-12-17T12:00:00+08:00",
+      "processedAt": "2026-12-20T06:30:00+08:00",
       "outputFile": null
     },
     "https://www.ncbi.nlm.nih.gov/pubmed/41586159": {
@@ -1403,7 +1383,7 @@
       "outputFile": null
     },
     "https://pmc.ncbi.nlm.nih.gov/articles/PMC12233163/": {
-      "processedAt": "2026-12-19T06:17:00+08:00",
+      "processedAt": "2026-12-20T06:30:00+08:00",
       "outputFile": null
     },
     "https://www.nature.com/articles/s41598-026-37514-x": {
@@ -1412,6 +1392,58 @@
     },
     "https://www.sciencedaily.com/releases/2026/06/260619020512.htm": {
       "processedAt": "2026-12-19T06:17:00+08:00",
+      "outputFile": null
+    },
+    "https://news.pts.org.tw/article/809340": {
+      "processedAt": "2026-12-20T06:30:00+08:00",
+      "outputFile": "src/content/news/radar-2026-12-20-06-01.md"
+    },
+    "https://udn.com/news/story/7266/9515275": {
+      "processedAt": "2026-12-20T06:30:00+08:00",
+      "outputFile": "src/content/news/radar-2026-12-20-06-01.md"
+    },
+    "https://udn.com/news/story/7266/9274712": {
+      "processedAt": "2026-12-20T06:30:00+08:00",
+      "outputFile": "src/content/news/radar-2026-12-20-06-01.md"
+    },
+    "https://money.udn.com/money/story/5612/9516092": {
+      "processedAt": "2026-12-20T06:30:00+08:00",
+      "outputFile": "src/content/news/radar-2026-12-20-06-01.md"
+    },
+    "https://www.businesstoday.com.tw/article/category/183030/post/202601190027/": {
+      "processedAt": "2026-12-20T06:30:00+08:00",
+      "outputFile": "src/content/news/radar-2026-12-20-06-01.md"
+    },
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC13567556": {
+      "processedAt": "2026-12-20T06:30:00+08:00",
+      "outputFile": null
+    },
+    "https://pubmed.ncbi.nlm.nih.gov/42864613/": {
+      "processedAt": "2026-12-20T06:30:00+08:00",
+      "outputFile": null
+    },
+    "https://pubmed.ncbi.nlm.nih.gov/41211687/": {
+      "processedAt": "2026-12-20T06:30:00+08:00",
+      "outputFile": null
+    },
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC13765097": {
+      "processedAt": "2026-12-20T06:30:00+08:00",
+      "outputFile": null
+    },
+    "https://pubmed.ncbi.nlm.nih.gov/43001001/": {
+      "processedAt": "2026-12-20T06:30:00+08:00",
+      "outputFile": null
+    },
+    "https://pubmed.ncbi.nlm.nih.gov/42199758/": {
+      "processedAt": "2026-12-20T06:30:00+08:00",
+      "outputFile": null
+    },
+    "https://www.nature.com/articles/s41390-026-05083-4": {
+      "processedAt": "2026-12-20T06:30:00+08:00",
+      "outputFile": null
+    },
+    "https://www.nature.com/articles/s41598-026-44433-4": {
+      "processedAt": "2026-12-20T06:30:00+08:00",
       "outputFile": null
     }
   }
