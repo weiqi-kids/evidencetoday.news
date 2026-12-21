@@ -130,26 +130,6 @@
       "processedAt": "2026-10-08T06:42:35+08:00",
       "outputFile": "src/content/news/radar-2026-10-08-06-01.md"
     },
-    "https://pubmed.ncbi.nlm.nih.gov/41994089/": {
-      "processedAt": "2026-09-22T06:35:00+08:00",
-      "outputFile": "src/content/news/radar-2026-09-22-06-01.md"
-    },
-    "PMID:41994089": {
-      "processedAt": "2026-09-22T06:35:00+08:00",
-      "outputFile": "src/content/news/radar-2026-09-22-06-01.md"
-    },
-    "https://www.cdc.gov.tw/Bulletin/Detail/-EYGFSc-mTOTTawYvm91GA?typeid=9": {
-      "processedAt": "2026-09-22T12:00:00+08:00",
-      "outputFile": "src/content/news/radar-2026-09-22-12-01.md"
-    },
-    "https://www.cdc.gov.tw/Bulletin/Detail/CqW5UAMFqpDkwJWfWG-WGw?typeid=9": {
-      "processedAt": "2026-09-22T12:00:00+08:00",
-      "outputFile": "src/content/news/radar-2026-09-22-12-01.md"
-    },
-    "PMID:42748429": {
-      "processedAt": "2026-09-22T12:00:00+08:00",
-      "outputFile": "src/content/news/radar-2026-09-22-18-01.md"
-    },
     "https://pubmed.ncbi.nlm.nih.gov/31842490/": {
       "processedAt": "2026-09-23T06:17:34+08:00",
       "outputFile": "src/content/news/radar-2026-09-23-06-01.md"
@@ -722,80 +702,8 @@
       "processedAt": "2026-12-07T06:46:52+08:00",
       "outputFile": "src/content/news/radar-2026-12-07-06-01.md"
     },
-    "https://pubmed.ncbi.nlm.nih.gov/41424341/": {
-      "processedAt": "2026-12-07T06:46:52+08:00",
-      "outputFile": null
-    },
-    "PMID:41424341": {
-      "processedAt": "2026-12-07T06:46:52+08:00",
-      "outputFile": null
-    },
-    "https://pubmed.ncbi.nlm.nih.gov/42106813/": {
-      "processedAt": "2026-12-07T06:46:52+08:00",
-      "outputFile": null
-    },
-    "PMID:42106813": {
-      "processedAt": "2026-12-07T06:46:52+08:00",
-      "outputFile": null
-    },
-    "https://pubmed.ncbi.nlm.nih.gov/43103397": {
-      "processedAt": "2026-12-07T06:46:52+08:00",
-      "outputFile": null
-    },
-    "PMID:43103397": {
-      "processedAt": "2026-12-07T06:46:52+08:00",
-      "outputFile": null
-    },
-    "https://pubmed.ncbi.nlm.nih.gov/43131738/": {
-      "processedAt": "2026-12-07T06:46:52+08:00",
-      "outputFile": null
-    },
-    "PMID:43131738": {
-      "processedAt": "2026-12-07T06:46:52+08:00",
-      "outputFile": null
-    },
-    "https://pubmed.ncbi.nlm.nih.gov/42184272/": {
-      "processedAt": "2026-12-07T06:46:52+08:00",
-      "outputFile": null
-    },
-    "PMID:42184272": {
-      "processedAt": "2026-12-07T06:46:52+08:00",
-      "outputFile": null
-    },
     "https://pubmed.ncbi.nlm.nih.gov/41333064/": {
       "processedAt": "2026-12-20T06:30:00+08:00",
-      "outputFile": null
-    },
-    "PMID:41333064": {
-      "processedAt": "2026-12-07T06:46:52+08:00",
-      "outputFile": null
-    },
-    "https://pubmed.ncbi.nlm.nih.gov/42613238/": {
-      "processedAt": "2026-12-07T06:46:52+08:00",
-      "outputFile": null
-    },
-    "PMID:42613238": {
-      "processedAt": "2026-12-07T06:46:52+08:00",
-      "outputFile": null
-    },
-    "https://www.nature.com/articles/s41598-026-65326-6": {
-      "processedAt": "2026-12-07T06:46:52+08:00",
-      "outputFile": null
-    },
-    "https://www.nature.com/articles/s41598-026-73421-x": {
-      "processedAt": "2026-12-07T06:46:52+08:00",
-      "outputFile": null
-    },
-    "https://www.mohw.gov.tw/cp-2704-86886-1.html": {
-      "processedAt": "2026-12-07T06:46:52+08:00",
-      "outputFile": null
-    },
-    "https://www.cdc.gov.tw/Bulletin/Detail/AXG37sOc0tSeYH5Utn2ndw?typeid=9": {
-      "processedAt": "2026-12-07T06:46:52+08:00",
-      "outputFile": null
-    },
-    "https://www.cdc.gov.tw/Bulletin/Detail/6On9bIw5j_JtIWGywBxNrA?typeid=9": {
-      "processedAt": "2026-12-07T06:46:52+08:00",
       "outputFile": null
     },
     "https://www.sciencedaily.com/releases/2026/12/261201200723.htm": {
