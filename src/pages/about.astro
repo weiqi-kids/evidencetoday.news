@@ -191,6 +191,13 @@ const stepVars = stepArt.map((src, i) => (src ? `--step-${i + 1}: url(${src})` :
   }
 
   @media (min-width: 1024px) {
+    /* 桌機裁成寬幅，第一屏才看得到開場文字 */
+    .about__art {
+      aspect-ratio: 5 / 2;
+      object-fit: cover;
+      object-position: 50% 70%;
+    }
+
     .ab {
       grid-template-columns: minmax(14rem, 20rem) minmax(0, 1fr);
       column-gap: clamp(2.5rem, 5vw, 6rem);
