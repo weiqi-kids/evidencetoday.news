@@ -5,7 +5,7 @@ import JsonLd from '@/components/seo/JsonLd.astro';
 import { getCollection } from 'astro:content';
 import { isPublicEntry } from '@/utils/visibility';
 import { resolveTopicCover } from '@/utils/topic-cover';
-import { TOPICS } from '@/data/topics';
+import { TOPICS, TOPIC_GROUPS, matchesTopic } from '@/data/topics';
 import { WEBSITE_REF, PUBLISHER_REF, SITE_URL } from '@/utils/schema-org';
 
 const title = '健康專題｜保健成分與常見健康議題 - 本日有據';
@@ -15,9 +15,10 @@ const description = '依議題整理 Omega-3 與魚油、葉黃素、鈣與維�
 // 缺圖退回品牌佔位。零手工維護，新內容配好封面後自動更新。
 const byDate = (a: { data: { publishDate: Date } }, b: { data: { publishDate: Date } }) =>
   b.data.publishDate.getTime() - a.data.publishDate.getTime();
-const [articles, ingredients] = await Promise.all([
+const [articles, ingredients, myths] = await Promise.all([
   getCollection('articles', (e) => isPublicEntry(e.data)),
   getCollection('ingredients', (e) => isPublicEntry(e.data)),
+  getCollection('myths', (e) => isPublicEntry(e.data)),
 ]);
 articles.sort(byDate);
 ingredients.sort(byDate);
@@ -26,7 +27,13 @@ const usedCovers = new Set<string>();
 const topicCards = TOPICS.map((topic) => ({
   topic,
   cover: resolveTopicCover(topic, [articles, ingredients], usedCovers),
+  counts: [
+    [articles.filter((e) => matchesTopic(topic, e.data)).length, '篇文章'],
+    [myths.filter((e) => matchesTopic(topic, { title: e.data.title, tags: [...e.data.tags, ...e.data.topicTags] })).length, '則闢謠'],
+    [ingredients.filter((e) => matchesTopic(topic, e.data)).length, '個成分'],
+  ].filter(([n]) => n).map(([n, unit]) => `${n} ${unit}`).join('、'),
 }));
+const groups = TOPIC_GROUPS.map((g) => ({ name: g.name, cards: g.slugs.flatMap((slug) => topicCards.filter((c) => c.topic.slug === slug)) }));
 
 const collectionSchema = {
   '@context': 'https://schema.org',
@@ -72,18 +79,23 @@ const breadcrumbSchema = {
       <p>依議題整理文章、闢謠與成分解析。</p>
     </header>
 
-    <div class="topics-grid">
-      {topicCards.map(({ topic, cover }) => (
-        <a class="topic-card" href={`/topics/${topic.slug}/`}>
-          <img class="topic-card__image" src={cover.src} alt={cover.alt} aria-hidden={cover.alt === '' ? 'true' : undefined} loading="lazy" />
-          <div class="topic-card__body">
-            <h2>{topic.name}</h2>
-            <p>{topic.intro}</p>
-            <span class="topic-card__cta">查看專題 →</span>
-          </div>
-        </a>
-      ))}
-    </div>
+    {groups.map((group) => (
+      <section class="topic-group">
+        <h2 class="topic-group__name">{group.name}</h2>
+        <div class="topics-grid">
+          {group.cards.map(({ topic, cover, counts }) => (
+            <a class="topic-card" href={`/topics/${topic.slug}/`}>
+              <img class="topic-card__image" src={cover.src} alt={cover.alt} loading="lazy" />
+              <span class="topic-card__body">
+                <h3>{topic.name}</h3>
+                <p>{topic.intro}</p>
+                <span class="topic-card__counts">{counts}</span>
+              </span>
+            </a>
+          ))}
+        </div>
+      </section>
+    ))}
   </main>
 </Base>
 
@@ -109,78 +121,104 @@ const breadcrumbSchema = {
     color: color-mix(in oklch, var(--color-ink) 72%, transparent);
   }
 
+  .topic-group {
+    display: grid;
+    gap: 1.25rem;
+    padding-top: clamp(1.5rem, 1rem + 1.5vw, 2.5rem);
+    border-top: 1px solid var(--color-fog);
+  }
+
+  .topic-group__name {
+    font-family: var(--font-serif);
+    font-size: var(--text-h2);
+    line-height: 1.35;
+    margin: 0;
+  }
+
   .topics-grid {
     display: grid;
-    grid-template-columns: 1fr;
-    gap: var(--space-card-gap);
+    gap: clamp(1.5rem, 1rem + 1.5vw, 2.5rem) clamp(1.25rem, 1rem + 1vw, 2rem);
   }
 
   .topic-card {
-    display: flex;
-    flex-direction: column;
-    border: 1px solid var(--color-fog);
-    border-radius: var(--radius-card);
-    background: white;
-    overflow: hidden;
-    text-decoration: none;
+    display: grid;
+    align-content: start;
+    gap: 1rem;
     color: inherit;
-    transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
-  }
-
-  .topic-card:hover {
-    transform: translateY(-2px);
-    box-shadow: var(--shadow-card-hover);
-    border-color: var(--color-teal);
+    text-decoration: none;
   }
 
   .topic-card__image {
     width: 100%;
     aspect-ratio: 16 / 9;
     object-fit: cover;
-    display: block;
-    background: color-mix(in oklch, var(--color-fog) 60%, white);
-    border-bottom: 1px solid var(--color-fog);
+    border-radius: var(--radius-card);
+    transition: opacity 0.18s ease;
+  }
+
+  .topic-card:hover .topic-card__image {
+    opacity: 0.88;
   }
 
   .topic-card__body {
-    display: flex;
-    flex-direction: column;
-    gap: 0.6rem;
-    padding: clamp(1.25rem, 1rem + 0.8vw, 1.75rem);
-    flex: 1;
+    display: grid;
+    gap: 0.4rem;
+    align-content: start;
   }
 
-  .topic-card h2 {
-    font-family: var(--font-sans);
-    font-size: var(--text-h3);
-    font-weight: 700;
-    color: var(--color-ink);
+  .topic-card h3 {
     margin: 0;
+    font-size: var(--text-h3);
+    line-height: 1.4;
+  }
+
+  .topic-card:hover h3 {
+    color: var(--color-teal);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
   }
 
   .topic-card p {
     margin: 0;
-    font-size: var(--text-meta);
-    line-height: 1.7;
-    color: color-mix(in oklch, var(--color-ink) 70%, transparent);
+    line-height: 1.65;
+    color: var(--color-ink-muted);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
   }
 
-  .topic-card__cta {
-    margin-top: auto;
-    font-family: var(--font-ui);
-    font-weight: 700;
+  .topic-card__counts {
     color: var(--color-teal);
+    font-weight: 700;
   }
 
   @media (min-width: 640px) {
     .topics-grid {
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    /* 奇數張的組，第一張放寬成整排（圖左文右），最後不會落單 */
+    .topic-card:first-child:nth-last-child(odd) {
+      grid-column: 1 / -1;
+      grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+      gap: clamp(1.25rem, 3vw, 2.5rem);
+      align-items: center;
+    }
+
+    .topic-card:first-child:nth-last-child(odd) p {
+      -webkit-line-clamp: 4;
+    }
+
+    .topic-card:first-child:nth-last-child(odd) h3 {
+      font-size: var(--text-h2);
     }
   }
 
   @media (min-width: 1024px) {
-    .topics-grid {
-      grid-template-columns: repeat(3, 1fr);
+    .topic-group {
+      grid-template-columns: 14rem minmax(0, 1fr);
+      column-gap: 3rem;
     }
   }
 </style>

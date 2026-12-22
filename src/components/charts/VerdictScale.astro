@@ -86,6 +86,16 @@ const label = `判讀刻度：${displayVerdict(verdict)}，在「與證據不符
     grid-template-columns: repeat(4, 1fr);
   }
 
+  /* margin: 0 要留著：外層 .prose 的 li + li 上邊距會讓後面幾格往下掉 */
+  .vscale__cell,
+  .vscale__seg {
+    margin: 0;
+  }
+
+  .vscale__track {
+    align-items: center;
+  }
+
   .vscale__cell {
     height: 0.75rem;
     border-radius: 999px;

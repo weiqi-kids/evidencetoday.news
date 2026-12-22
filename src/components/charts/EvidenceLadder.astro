@@ -106,4 +106,9 @@ const summary = byTier
       gap: 1rem;
     }
   }
+
+  /* 沒有研究的層只留名稱，不佔兩行 */
+  .ladder__tier.is-empty .ladder__items {
+    display: none;
+  }
 </style>

@@ -1,38 +1,222 @@
 ---
 import Policy from '@/layouts/Policy.astro';
 import { STATIC_SOCIAL } from '@/utils/social-meta.mjs';
+import { pageArt } from '@/utils/page-art';
 
 const mod = await import('../data/policies/about.md');
 const Content = mod.Content;
+const art = pageArt('about');
+const stepArt = [1, 2, 3, 4].map((n) => pageArt(`about-step-${n}`));
+// 四步驟的插畫用 CSS 變數帶入，about.md 只放文字；缺圖時變數不存在，版面照常
+const stepVars = stepArt.map((src, i) => (src ? `--step-${i + 1}: url(${src})` : '')).filter(Boolean).join(';');
 ---
 
-<Policy title="關於本日有據" description={STATIC_SOCIAL['about'].description} seoTitle={STATIC_SOCIAL['about'].title} socialTitle={STATIC_SOCIAL['about'].title} ogImage={STATIC_SOCIAL['about'].ogPath} updatedDate={new Date('2026-05-27')}>
-  <Content />
+<Policy variant="wide" title="關於本日有據" description={STATIC_SOCIAL['about'].description} seoTitle={STATIC_SOCIAL['about'].title} socialTitle={STATIC_SOCIAL['about'].title} ogImage={STATIC_SOCIAL['about'].ogPath} updatedDate={new Date('2026-05-27')}>
+  <div class:list={['about', { 'about--steps-art': stepArt.every(Boolean) }]} style={stepVars}>
+    {art && <img class="about__art" src={art} alt="" width="1280" height="720" />}
+    <Content />
+  </div>
 </Policy>
 
-
-<style>
-  :global(.principles-subitems) {
-    margin-left: 2rem;
+<style is:global>
+  .about {
+    display: grid;
+    gap: clamp(3rem, 2rem + 4vw, 6rem);
+    font-size: var(--text-body);
+    line-height: 1.8;
   }
 
-  @media (max-width: 640px) {
-    :global(.principles-subitems) {
-      margin-left: 1rem;
-    }
+  .about__art {
+    width: 100%;
+    height: auto;
+    border-radius: var(--radius-card);
   }
 
-  :global(.editor-profile a) {
+  .ab {
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  .ab > h2 {
+    font-family: var(--font-serif);
+    font-size: var(--text-h2);
+    line-height: 1.35;
+    margin: 0;
+  }
+
+  .ab__body {
+    min-width: 0;
+    max-width: 68ch;
+  }
+
+  .ab__body > p + p {
+    margin-top: 1em;
+  }
+
+  .about a {
+    color: var(--color-teal);
     text-decoration: underline;
-    text-underline-offset: 0.14em;
+    text-underline-offset: 0.2em;
   }
 
-  :global(ol) {
-    margin-block: 1rem 1.5rem;
-    padding-left: 1.5rem;
+  /* 開場：第一句放大成整頁的主張 */
+  .ab--lead .ab__body > p:first-child {
+    font-family: var(--font-serif);
+    font-size: var(--text-h2);
+    line-height: 1.5;
+    color: var(--color-teal);
   }
 
-  :global(.prose ul) {
-    margin-block: 0.75rem 1.25rem;
+  /* 主編：照片與文字並排 */
+  .ab--editor .editor-profile {
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  .ab--editor img {
+    width: 100%;
+    max-width: 24rem;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    object-position: 50% 20%;
+    border-radius: var(--radius-card);
+  }
+
+  .ab--editor p + p {
+    margin-top: 1em;
+  }
+
+  /* 四個步驟 */
+  .ab-steps {
+    display: grid;
+    gap: 1.75rem;
+  }
+
+  .ab-step {
+    padding-top: 1.25rem;
+    border-top: 3px solid var(--color-teal);
+  }
+
+  .ab-step h3 {
+    margin: 0 0 0.6rem;
+    font-size: var(--text-h3);
+    line-height: 1.4;
+  }
+
+  .about--steps-art .ab-step {
+    border-top: 0;
+    padding-top: 0;
+  }
+
+  .about--steps-art .ab-step::before {
+    content: '';
+    display: block;
+    aspect-ratio: 4 / 3;
+    margin-bottom: 1.25rem;
+    border-radius: var(--radius-card);
+    background: var(--step-img) center / cover;
+  }
+
+  .ab-step:nth-child(1) { --step-img: var(--step-1); }
+  .ab-step:nth-child(2) { --step-img: var(--step-2); }
+  .ab-step:nth-child(3) { --step-img: var(--step-3); }
+  .ab-step:nth-child(4) { --step-img: var(--step-4); }
+
+  /* 證據分層：越上層越窄、顏色越深；最後一層是主編觀點，不算證據，用虛線分開 */
+  .ab--evidence ol {
+    list-style: none;
+    margin: 1.75rem 0 0;
+    padding: 0;
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .ab--evidence li {
+    padding: 1rem 1.25rem;
+    border-radius: var(--radius-sm);
+    background: color-mix(in oklch, var(--color-teal) var(--depth), var(--color-white));
+    line-height: 1.65;
+  }
+
+  .ab--evidence li strong {
+    font-size: var(--text-h3);
+    line-height: 1.4;
+  }
+
+  .ab--evidence li:nth-child(1) { --depth: 100%; color: var(--color-white); }
+  .ab--evidence li:nth-child(2) { --depth: 82%; color: var(--color-white); }
+  .ab--evidence li:nth-child(3) { --depth: 26%; }
+  .ab--evidence li:nth-child(4) { --depth: 13%; }
+
+  .ab--evidence li:nth-child(5) {
+    margin-top: 1rem;
+    background: transparent;
+    border: 2px dashed color-mix(in oklch, var(--color-ink) 35%, transparent);
+  }
+
+  /* 內容形式 */
+  .ab--forms ul {
+    list-style: none;
+    margin: 1.25rem 0 0;
+    padding: 0;
+    display: grid;
+    column-gap: 2.5rem;
+  }
+
+  .ab--forms li {
+    padding-block: 1.1rem;
+    border-top: 1px solid var(--color-fog);
+  }
+
+  @media (min-width: 640px) {
+    .ab-steps {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 2.5rem;
+      row-gap: 2.5rem;
+    }
+
+    .ab--forms ul {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .ab--editor .editor-profile {
+      grid-template-columns: minmax(12rem, 20rem) minmax(0, 1fr);
+      gap: 2.5rem;
+      align-items: start;
+    }
+
+    .ab--evidence li:nth-child(1) { margin-inline-end: 24%; }
+    .ab--evidence li:nth-child(2) { margin-inline-end: 16%; }
+    .ab--evidence li:nth-child(3) { margin-inline-end: 8%; }
+  }
+
+  @media (min-width: 1024px) {
+    .ab {
+      grid-template-columns: minmax(14rem, 20rem) minmax(0, 1fr);
+      column-gap: clamp(2.5rem, 5vw, 6rem);
+      align-items: start;
+    }
+
+    .ab--editor .ab__body,
+    .ab--evidence .ab__body {
+      max-width: none;
+    }
+
+    .ab--full {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 2rem;
+    }
+
+    .ab--full .ab__body {
+      max-width: none;
+    }
+
+    .ab-steps {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .ab--forms ul {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
   }
 </style>

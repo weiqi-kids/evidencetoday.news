@@ -230,3 +230,5 @@ videos 不在裡面，於是「5 支短影音頁彼此重複、Google 收錄 0/6
 
 量渲染重複時**一定要先剝掉 `<script>`／`<style>`**：Astro 的 hydration script 每頁都一樣，
 不剝的話任何頁型都會量出 88% 這種數字。我第一次就是這樣誤判，差點照著假數字去改版型。
+
+- **本機建置安靜地用舊內容**（2026-12-22）：磁碟／防毒忙碌時，Vite 載入 `content.config.ts` 超過寫死的 60 秒會逾時，Astro 只印 `Content config not loaded` 就沿用舊的 data-store（或整個 collection 變空），指令仍會成功。看到這行就不要相信那次建置的結果，等機器閒下來重跑。

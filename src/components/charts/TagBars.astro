@@ -1,0 +1,87 @@
+---
+// 熱門主題長條圖：由多到少排，長度＝篇數，每一條可點進標籤頁。建置時算好，不需要 JS。
+interface Props {
+  tags: Array<{ tag: string; count: number }>;
+  title?: string;
+}
+const { tags, title = '各主題累積篇數' } = Astro.props;
+const max = Math.max(...tags.map((t) => t.count), 1);
+---
+
+<div class="tag-bars">
+  {title && <p class="tag-bars__title">{title}</p>}
+  <ol class="tag-bars__list">
+    {tags.map((t) => (
+      <li>
+        <a class="tag-bars__row" href={`/tags/${encodeURIComponent(t.tag)}/`}>
+          <span class="tag-bars__name">{t.tag}</span>
+          <span class="tag-bars__count">{t.count} 篇</span>
+          <span class="tag-bars__track" aria-hidden="true"><span class="tag-bars__bar" style={`--w:${Math.round((t.count / max) * 100)}%`}></span></span>
+        </a>
+      </li>
+    ))}
+  </ol>
+</div>
+
+<style>
+  .tag-bars__title {
+    margin: 0 0 1rem;
+    font-weight: 700;
+    color: var(--color-ink-muted);
+  }
+
+  .tag-bars__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.25rem;
+  }
+
+  .tag-bars__row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.25rem 1rem;
+    padding-block: 0.5rem;
+    color: var(--color-ink);
+    text-decoration: none;
+  }
+
+  .tag-bars__name {
+    font-weight: 700;
+    overflow-wrap: anywhere;
+  }
+
+  .tag-bars__count {
+    color: var(--color-ink-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tag-bars__track {
+    grid-column: 1 / -1;
+    height: 0.5rem;
+    border-radius: var(--radius-pill);
+    background: var(--color-teal-light);
+  }
+
+  .tag-bars__bar {
+    display: block;
+    width: var(--w);
+    height: 100%;
+    border-radius: inherit;
+    background: var(--color-teal);
+  }
+
+  .tag-bars__row:hover .tag-bars__name {
+    color: var(--color-teal);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  @media (min-width: 640px) {
+    .tag-bars__list {
+      grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+      column-gap: 2.5rem;
+    }
+  }
+</style>

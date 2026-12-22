@@ -230,4 +230,38 @@
 
 - **成分頁標題**：舊範本的「在身體裡做什麼？／主要作用機制」「食物來源／常見來源」「建議攝取量／常見攝取建議／研究中常見使用方式」等「／」並列標題，已在 106 頁改成單一標題（見上方順序）。新稿照單一標題寫。內容有自己的副題時可以用「／」，例如「在身體裡做什麼？／吸收路徑與爭議」。
 - **段落節奏**：`.prose h2` 加上方留白＋一條 fog 細線（第一個 h2 不加），長文每個大段有明確分隔。`.prose blockquote` 不再用斜體（中文沒有真斜體）。
-- **手機目錄**：`Article.astro` 的 sidebar slot 包進 `<details class="article-toc">`，DOM 放在正文前。<1024 顯示一條可展開的「本文目錄」；≥1024 用 `grid-column: 2` 放回右欄 sticky，inline script 把 details 設成展開、隱藏 summary。沒有 sidebar slot 的頁（闢謠 cards variant）不輸出。
+- **手機目錄**：`Article.astro` 的 sidebar slot 包進 `<details class="article-toc">`，DOM 放在正文前。<1024 顯示一條可展開的「本文目錄」；≥1024 用 `grid-column: 1` 放在左欄（2026-12-22 起）sticky，inline script 把 details 設成展開、隱藏 summary。沒有 sidebar slot 的頁（闢謠 cards variant）不輸出。
+
+## 2026-12-22 全站閱讀體驗改版
+
+**原則：不刪內文，靠呈現解決字太多。** 內容長度下限（`pnpm check:spec`）不變。
+
+- **自動排版外掛** `src/utils/rehype-article-rhythm.mjs`（接在 `astro.config.mjs`，測試同名 `.test.ts`），所有 Markdown 內容自動套用、不用改稿：
+  1. 補回 CommonMark 漏解析的 `**粗體。**中文`（原本星號會露在頁面上）
+  2. h2 後第一段若整段粗體 → `.sec__answer`，放大成該節結論
+  3. ≥3 個 h2 且六成以上有結論句 → 包成 `.sec`，出現「看全文／只看重點」切換
+  4. 句末 `（[來源](url)）` → `.src` 降彩度
+  5. 表格包 `.table-wrap`；三欄以上 `.table-wrap--stack` 在 <768 改成逐列卡片，欄名來自 `data-label`
+  6. 超過 150 字的段落在句號處斷成小段；來源跟著前一句，括號引號內不斷
+- **「只看重點」預設關閉**：內容要被精選摘要取用必須立即可見，收合只能由讀者自己選（`localStorage: read-mode`）。
+- **寫稿時**：每個 h2 後先寫一句整段粗體的結論，就會自動得到上面的版型。
+- **Article.astro**：標題與封面 ≥1024 並排（`.article-hero--cover`）；目錄移到左欄，正文居中。
+- **重點摘要**（`TldrBox`）改深色底，`lead` 用 `--text-h3` 宋體；字色走 `--color-on-dark-*`，不再是 `--color-ink`。
+- **成分頁**：正文有「30 秒認識」時，重點摘要只留 introduction 第一句；`EvidenceLadder` 移到正文之前。
+- **闢謠頁**：`.block` 不再是白底卡（避免框中框），快速結論第一條放大；FAQ／參考資料改用共用元件，不再露出英文 enum 與裸網址。
+
+### 內文圖表元件（在 .mdx import 後使用，純 HTML＋CSS）
+
+| 元件 | 用途 |
+|---|---|
+| `charts/DecisionFlow.astro` | 一個問題分到 2–3 條路，`tone`: ok／care／stop |
+| `charts/KeyNumbers.astro` | 2–4 個關鍵數字 |
+| `charts/LevelScale.astro` | 同一個量由低到高的分級 |
+
+圖表裡的數字必須是正文或來源已有的，圖表**取代**同內容的表格，不要兩個並列。範例：`src/content/articles/japan-drugstore-medicine-bring-back-taiwan.mdx`。
+
+### 清單頁與次要清單（2026-12-22）
+
+- `.lead-grid`（global.css）：清單第一篇 ≥640 放大成整排（圖左文右）。用它的列表一開始要多顯示一個（`LoadMore` 的 `first={25}`；文章、闢謠頁的篩選程式各自處理），最後才不會落單。
+- `blocks/CompactRow.astro`：小圖＋標題＋一行，給「次要但要能掃到」的清單。
+- `layouts/Policy.astro`：自動從 h2 產生「本頁內容」目錄（≥1024 在左欄）；`variant="wide"` 給自己排版的頁（`/about`）。

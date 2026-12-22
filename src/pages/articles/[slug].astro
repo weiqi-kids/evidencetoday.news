@@ -194,7 +194,7 @@ const breadcrumbSchema = {
       {hasRelated && (
       <section class="related-content">
         <h2 class="related-content__title">相關內容</h2>
-        <div class="related-content__grid">
+        <div class="related-content__grid swipe-row">
           {relatedArticles.map((a) => (
             <ArticleCard
               title={a.data.title}

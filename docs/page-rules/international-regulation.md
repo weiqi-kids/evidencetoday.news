@@ -83,3 +83,5 @@
 - [ ] 同主題舊文若有過時或錯誤，同一批一併更正
 - [ ] `updatedDate` = 實際查證日
 - [ ] `pnpm check:content` / `check:spec` / `check:boilerplate` 全綠
+
+> 2026-12-22 `/regulations/`：<1024 一次只看一個國家（`.pick` 按鈕切換，沒有 JS 時全部顯示）；「本站原始整理」依成分收合。

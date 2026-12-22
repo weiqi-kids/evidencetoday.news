@@ -124,23 +124,23 @@ const formattedSummary = formatSummary(summary);
 
 <style>
   .summary-box {
-    background-color: var(--color-teal-subtle);
-    border-radius: 1rem;
-    padding: clamp(1rem, 0.8rem + 1vw, 1.5rem);
-    border: 1px solid color-mix(in oklch, var(--color-teal) 18%, white);
+    background-color: var(--color-navy);
+    border-radius: var(--radius-card);
+    padding: clamp(1.25rem, 0.9rem + 1.6vw, 2.25rem);
   }
 
   .summary-box__title {
     margin: 0 0 0.75rem;
-    font-family: var(--font-sans);
-    font-size: var(--text-h3);
-    color: var(--color-ink);
+    font-family: var(--font-ui);
+    font-size: var(--text-meta);
+    font-weight: 700;
+    color: var(--color-on-dark-meta);
   }
 
   .summary-box__content {
     display: grid;
-    gap: 0.75rem;
-    color: var(--color-ink);
+    gap: 1rem;
+    color: var(--color-on-dark-body);
   }
 
   .summary-box__content p {
@@ -149,26 +149,28 @@ const formattedSummary = formatSummary(summary);
     line-height: 1.8;
   }
 
-  /* 直球答案：加粗以區隔於後面的條列，字級不變（設計規範 ⑥ 不得低於階梯值）。 */
-  .summary-box__lead {
+  /* 直球答案：全頁最重要的一句，放到最大，條列退成補充 */
+  .summary-box__content .summary-box__lead {
+    font-family: var(--font-serif);
+    font-size: var(--text-h3);
     font-weight: 700;
+    line-height: 1.6;
+    color: var(--color-on-dark-heading);
   }
 
   .summary-box__list {
     margin: 0;
     padding-inline-start: 1.35rem;
     display: grid;
-    gap: 0.45rem;
-    color: var(--color-ink);
+    gap: 0.6rem;
   }
 
   .summary-box__list li::marker {
-    color: color-mix(in oklch, var(--color-ink) 86%, black 14%);
+    color: var(--color-on-dark-meta);
   }
 
   .summary-box__item {
     font-size: var(--text-body);
     line-height: 1.75;
-    color: var(--color-ink);
   }
 </style>

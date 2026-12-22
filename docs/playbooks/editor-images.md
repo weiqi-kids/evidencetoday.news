@@ -365,3 +365,15 @@ npx tsx scripts/face-library-sync.ts   # 圖庫站方增刪圖片時重抓目錄
 - **臉部圖庫**：可用 CC0 的「AIモデル顔データベース」（https://ai-portrait-gallery.pages.dev/），選到才下載那一張；**原圖不可放進 repo、不可放公開網址、不可整批抓**
 - **禁止**：手托下巴的預設姿勢、落地窗加城市天際線的預設背景、每人都同一型雜誌臉、圖內任何文字（中文字模型常畫錯）
 - **放圖**：只填 `coverImage` 與 `coverAlt`（alt 寫畫面實際內容）
+
+## 九、頁首插畫（2026-12-22）
+
+專題、清單、關於頁的插畫不走 frontmatter：把 WebP 放進 `public/images/ai/ui/`，`src/utils/page-art.ts` 看到檔案就自動顯示，沒有檔案時版面照常、不留空框。
+
+| 檔名 | 出現位置 |
+|---|---|
+| `topic-<slug>.webp`（16:9） | `/topics/` 卡片、專題頁首、首頁專題卡 |
+| `about.webp`（16:9） | `/about` 頁首 |
+| `about-step-1..4.webp`（4:3，四張齊了才顯示） | `/about`「我們如何處理健康資訊」 |
+
+畫風照第七節 STYLE，逐張看過才放。這些圖是裝飾，alt 為空字串。

@@ -1,0 +1,75 @@
+---
+// 關鍵數字：把一節裡最重要的 2–4 個數字放大。數字與單位必須是正文已有的內容。
+interface Props {
+  title: string;
+  items: Array<{ value: string; unit?: string; label: string; note?: string }>;
+}
+const { title, items } = Astro.props;
+---
+
+<figure class="et-chart key-numbers">
+  <figcaption class="et-chart__title">{title}</figcaption>
+  <dl class="key-numbers__grid">
+    {items.map((it) => (
+      <div class="key-numbers__item">
+        <dt>{it.label}</dt>
+        <dd>
+          <span class="key-numbers__value">{it.value}</span>
+          {it.unit && <span class="key-numbers__unit">{it.unit}</span>}
+          {it.note && <span class="key-numbers__note">{it.note}</span>}
+        </dd>
+      </div>
+    ))}
+  </dl>
+</figure>
+
+<style>
+  .key-numbers__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem 1rem;
+    margin: 0;
+  }
+
+  .key-numbers__item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+
+  .key-numbers dt {
+    font-weight: 700;
+    line-height: 1.4;
+  }
+
+  .key-numbers dd {
+    margin: 0;
+  }
+
+  .key-numbers__value {
+    font-family: var(--font-serif);
+    font-size: var(--text-figure);
+    font-weight: 700;
+    line-height: 1.1;
+    color: var(--color-teal);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .key-numbers__unit {
+    margin-inline-start: 0.25rem;
+    font-weight: 700;
+    color: var(--color-teal);
+  }
+
+  .key-numbers__note {
+    display: block;
+    line-height: 1.5;
+    color: var(--color-ink-muted);
+  }
+
+  @media (min-width: 768px) {
+    .key-numbers__grid {
+      grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+    }
+  }
+</style>

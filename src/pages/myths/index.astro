@@ -28,7 +28,7 @@ const crumbSchema = buildBreadcrumbList([{ label: '首頁', href: '/' }, { label
   <div class="filters"><input id="q" placeholder="搜尋標題、迷思原句、摘要、主題" /><select id="verdict"><option value="all">全部判讀</option><option value="大致正確">大致正確</option><option value="大致錯誤">大致錯誤</option><option value="證據不足">證據不足</option><option value="情境成立">情境成立</option><option value="過度簡化">過度簡化</option><option value="需謹慎">須謹慎</option></select><select id="topic"><option value="all">全部主題</option>{topicOptions.map((t) => <option value={t}>{t}</option>)}</select><select id="evidence"><option value="all">全部證據強度</option><option value="高">高</option><option value="中">中</option><option value="低">低</option><option value="資料不足">資料不足</option></select><select id="sort"><option value="new">最新更新</option><option value="old">最早更新</option></select></div>
   {/* 2026-11-28：列表卡從分享用的方形社群卡（標題 34px、一排兩張）改成全站共用的 MythCard；
       一次先顯示 24 篇，底部「載入更多」。其餘卡片仍在 HTML 裡（只是先隱藏），搜尋引擎抓得到全部連結。 */}
-  <div id="list" class="myths-grid">{myths.map((m, idx) => (
+  <div id="list" class="myths-grid lead-grid">{myths.map((m, idx) => (
     <div class="myth-item" data-title={m.data.title} data-claim={m.data.mythClaim} data-summary={m.data.cardConclusion || m.data.verdictSummary} data-tldr={(m.data.thirtySecondConclusion || m.data.tldr).join(' ')} data-tags={m.data.topicTags.join(' ')} data-verdict={m.data.verdict} data-evidence={m.data.evidenceLevel} data-topic={m.data.topicTags.join('|')} data-updated={m.data.updatedDate.toISOString()}>
       <MythCard title={m.data.title} verdictSummary={m.data.cardConclusion || m.data.verdictSummary} href={`/myths/${m.id.replace(/\.[^.]+$/, '')}/`} verdict={m.data.verdict} date={fmtDate(m.data.updatedDate)} coverImage={m.data.coverImage} coverAlt={m.data.coverAlt} eager={idx < 3} />
     </div>
@@ -87,16 +87,18 @@ const crumbSchema = buildBreadcrumbList([{ label: '首頁', href: '/' }, { label
         return sortOrder === 'old' ? aTime - bTime : bTime - aTime;
       });
 
+    // 沒有篩選時第一篇放大佔整排，多給一篇才不會最後落單
+    const shown = limit + (filteredCards.length === cards.length ? 1 : 0);
     cards.forEach((card) => {
       card.style.display = 'none';
     });
 
     filteredCards.forEach((card, i) => {
-      card.style.display = i < limit ? '' : 'none';
+      card.style.display = i < shown ? '' : 'none';
       list.appendChild(card);
     });
-    loadMore.hidden = filteredCards.length <= limit;
-    loadMore.textContent = `載入更多（還有 ${filteredCards.length - limit} 篇）`;
+    loadMore.hidden = filteredCards.length <= shown;
+    loadMore.textContent = `載入更多（還有 ${filteredCards.length - shown} 篇）`;
 
     const hasResults = filteredCards.length > 0;
     list.style.display = hasResults ? 'grid' : 'none';

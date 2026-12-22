@@ -39,3 +39,5 @@
 - 首頁 Podcast 區塊要避免欄位擠壓：`section-podcast` / `podcast-layout` / 左右欄都要可縮（`min-width: 0`），CTA 不可覆蓋卡片點擊區。
 - 卡片 footer：左側 duration/date、右側 `收聽本集 →`；`收聽本集 →` 需有足夠對比、可見 underline 與 focus/hover 狀態。
 - 右上角 EP 標籤維持可讀對比，可用小型 pill badge，但**不要搶過標題層級**。
+
+> 2026-12-22：最新一集只出現在頁首，下方「更早的集數」不再重複列出。

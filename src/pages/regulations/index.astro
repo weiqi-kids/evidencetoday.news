@@ -34,7 +34,7 @@ const liveIngredientSlugs = new Set(liveIngredients.map((e) => e.id.replace(/\.m
 // 法規對照本身不依賴文章上線——全部列出，只有「完整說明」那條連結要看文章公開了沒。
 // （連到未上線的稿會在 dist 產生死連結、擋掉全站部署。）
 const substances = REGULATIONS;
-const findings = substances.flatMap((s) => s.originalFindings.map((f) => ({ name: s.name, text: f })));
+const findings = substances.filter((s) => s.originalFindings.length > 0);
 
 /* Dataset 結構化標記：讓這張表能被機器讀取，也是 AI 搜尋與資料聚合站引用的依據。 */
 const datasetSchema = {
@@ -127,6 +127,10 @@ const breadcrumbSchema = {
               原本全部展開，桌機 17,000px、手機 38,000px。資料仍全在 HTML 裡。 */}
           <details class="sub__detail" open={si === 0}>
           <summary class="sub__toggle">看{s.columns.map((c) => c.label).join('、')}對照</summary>
+          {/* 手機：一次看一個國家，不必把四國疊成一長條；桌機仍是完整並排表 */}
+          <div class="pick" role="group" aria-label="選擇國家" data-pick>
+            {s.columns.map((c, ci) => <button type="button" data-col={ci} aria-pressed={ci === 0 ? 'true' : 'false'}>{c.label}</button>)}
+          </div>
           <div class="grid" role="table" aria-label={`${s.name}的跨國法規對照`}>
             <div class="grid__head" role="row" style={`--cols:${s.columns.length}`}>
               <span role="columnheader">項目</span>
@@ -199,17 +203,75 @@ const breadcrumbSchema = {
           在既有的中文資料裡查不到現成說法。列在這裡是為了讓引用者知道哪些需要註明出處，
           也方便他人覆核。
         </p>
-        <ul class="findings">
-          {findings.map((f) => (
-            <li><span class="findings__tag">{f.name}</span>{f.text}</li>
+        <div class="findings">
+          {findings.map((s) => (
+            <details>
+              <summary>{s.name}（{s.originalFindings.length} 點）</summary>
+              <ul>{s.originalFindings.map((f) => <li>{f}</li>)}</ul>
+            </details>
           ))}
-        </ul>
+        </div>
       </section>
     )}
   </div>
 </Base>
 
+<script>
+  document.querySelectorAll<HTMLElement>('[data-pick]').forEach((pick) => {
+    const grid = pick.nextElementSibling as HTMLElement;
+    const buttons = [...pick.querySelectorAll('button')];
+    const show = (col: string) => {
+      grid.dataset.show = col;
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.col === col)));
+    };
+    buttons.forEach((b) => b.addEventListener('click', () => show(b.dataset.col ?? '0')));
+    show('0');
+  });
+</script>
+
 <style>
+  .pick {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .pick button {
+    min-height: 2.75rem;
+    padding: 0 1.1rem;
+    border: 1px solid var(--color-teal);
+    border-radius: var(--radius-pill);
+    background: transparent;
+    color: var(--color-teal);
+    font: inherit;
+    font-size: var(--text-meta);
+    cursor: pointer;
+  }
+
+  .pick button[aria-pressed='true'] {
+    background: var(--color-teal);
+    color: var(--color-white);
+    font-weight: 700;
+  }
+
+  /* 只在手機收起其他國家（格線列的第 1 格是項目名，國家從第 2 格起）；沒有 JS 時全部照常顯示 */
+  @media not all and (min-width: 1024px) {
+    .grid[data-show='0'] .cell:not(:nth-child(2)),
+    .grid[data-show='1'] .cell:not(:nth-child(3)),
+    .grid[data-show='2'] .cell:not(:nth-child(4)),
+    .grid[data-show='3'] .cell:not(:nth-child(5)),
+    .grid[data-show='4'] .cell:not(:nth-child(6)) {
+      display: none;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .pick {
+      display: none;
+    }
+  }
+
   .wrap {
     max-width: 76rem;
     margin: 0 auto;
@@ -298,17 +360,11 @@ const breadcrumbSchema = {
   }
   .carry__basis { font-size: var(--text-meta); color: var(--color-ink-subtle); }
 
-  .findings { padding-left: 1.25rem; }
-  .findings li { margin-block: 0.6rem; max-width: 72ch; }
-  .findings__tag {
-    display: inline-block;
-    background: var(--color-teal-light);
-    border-radius: var(--radius-pill);
-    padding: 0.1rem 0.6rem;
-    margin-right: 0.5rem;
-    font-size: var(--text-meta);
-    white-space: nowrap;
-  }
+  .findings { max-width: 72ch; }
+  .findings details { border-top: 1px solid var(--color-fog); }
+  .findings summary { padding-block: 1rem; font-weight: 700; cursor: pointer; }
+  .findings ul { margin: 0; padding: 0 0 1rem 1.25rem; }
+  .findings li + li { margin-top: 0.75rem; }
 
   @media (min-width: 1024px) {
     .grid__head,

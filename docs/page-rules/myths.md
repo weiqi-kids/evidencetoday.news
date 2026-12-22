@@ -122,3 +122,5 @@ myths 是週更且供給面比題庫式窄，門檻獨立設得比每日型的 n
 - 單篇頁 `myths/[slug].astro` 會把這三欄傳給 `Article.astro` 顯示封面；列表與首頁的 `MythCard` 也會用
 - **仍然不准**：用 `covers:backfill` 或任何關鍵字圖庫流程替闢謠自動配圖；沒有插圖的篇照舊退回品牌縮圖
 - 生成流程、畫風規範與禁止事項見 [`docs/playbooks/editor-images.md`](../playbooks/editor-images.md)「七、AI 生成編輯插畫」
+
+> 2026-12-22：單篇改版（去卡片框、快速結論第一條放大、FAQ 與參考資料改用共用元件）見 [`../playbooks/article-layout.md`](../playbooks/article-layout.md)「2026-12-22」。

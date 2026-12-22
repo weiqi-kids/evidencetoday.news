@@ -4,6 +4,7 @@ import sitemap from '@astrojs/sitemap';
 import mdx from '@astrojs/mdx';
 import rehypeStockFigure from './src/utils/rehype-stock-figure.mjs';
 import rehypeUnpublishedLinks from './src/utils/rehype-unpublished-links.mjs';
+import rehypeArticleRhythm from './src/utils/rehype-article-rhythm.mjs';
 import { buildLastmodMap, buildEntryMeta } from './scripts/lib/content-dates.mjs';
 import { TOPICS, matchesTopic } from './src/data/topics.ts';
 import { createPageGitDate } from './scripts/lib/page-git-date.mjs';
@@ -145,7 +146,7 @@ export default defineConfig({
     // rehypeUnpublishedLinks 必須留著：排程稿互相連結時，來源先上線、目標還沒上線
     // 會在 dist 產生死連結，CI 連結檢查會擋掉全站部署（見 docs/pitfalls.md）。
     // 這個外掛在建置時把那種連結降級成純文字，目標一上線、下次建置就自動變回連結。
-    rehypePlugins: [rehypeStockFigure, rehypeUnpublishedLinks],
+    rehypePlugins: [rehypeStockFigure, rehypeUnpublishedLinks, rehypeArticleRhythm],
   },
   output: 'static',
 });

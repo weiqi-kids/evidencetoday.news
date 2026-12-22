@@ -5,6 +5,7 @@
 // 封面可不可用、外連有沒有本地副本，統一由 src/utils/local-cover.ts 判斷。
 
 import { resolveCover } from '@/utils/local-cover';
+import { pageArt } from '@/utils/page-art';
 import { matchesTopic, type Topic } from '@/data/topics';
 
 /** 封面圖是否可用：外連 http(s) 直接採用；本地 `/…` 須確認 public 下存在。 */
@@ -34,6 +35,10 @@ export function resolveTopicCover(
   pools: CoverEntry[][],
   used?: Set<string>,
 ): { src: string; alt: string } {
+  // 專題有自己的插畫（public/images/ai/ui/topic-<slug>.webp）就用它；借來的文章照片常與主題對不上。
+  const art = pageArt(`topic-${topic.slug}`);
+  if (art) return { src: art, alt: '' };
+
   for (const pass of used ? [true, false] : [false]) {
     for (const pool of pools) {
       const match = pool.find(

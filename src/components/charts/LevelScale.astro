@@ -1,0 +1,66 @@
+---
+// 分級尺：同一個量由低到高落在不同級別。條的長短只表示級別高低，不表示精確比例。
+interface Props {
+  title: string;
+  /** 由低到高 */
+  levels: Array<{ range: string; name: string; note?: string }>;
+  caption?: string;
+}
+const { title, levels, caption } = Astro.props;
+const n = levels.length;
+---
+
+<figure class="et-chart levels">
+  <figcaption class="et-chart__title">{title}</figcaption>
+  <ol class="levels__list">
+    {levels.map((l, i) => (
+      <li class="levels__row" style={`--w:${Math.round(((i + 1) / n) * 100)}%;--mix:${Math.round(35 + (i / Math.max(1, n - 1)) * 65)}%`}>
+        <span class="levels__bar" aria-hidden="true"></span>
+        <span class="levels__text"><strong>{l.name}</strong><span>{l.range}</span>{l.note && <span>{l.note}</span>}</span>
+      </li>
+    ))}
+  </ol>
+  {caption && <p class="et-chart__caption">{caption}</p>}
+</figure>
+
+<style>
+  .levels .levels__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 1rem;
+  }
+
+  .levels__row {
+    margin: 0;
+    display: grid;
+    gap: 0.35rem;
+  }
+
+  .levels__bar {
+    height: 0.75rem;
+    width: var(--w);
+    border-radius: var(--radius-pill);
+    background: color-mix(in oklch, var(--color-verdict-false) var(--mix), var(--color-verdict-contextual));
+  }
+
+  .levels__text {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.75rem;
+    line-height: 1.5;
+  }
+
+  .levels__text span {
+    color: var(--color-ink-muted);
+  }
+
+  @media (min-width: 768px) {
+    .levels__row {
+      grid-template-columns: minmax(8rem, 2fr) 3fr;
+      align-items: center;
+      gap: 1rem;
+    }
+  }
+</style>

@@ -156,6 +156,11 @@ const ingredientBreadcrumbSchema = {
     { '@type': 'ListItem', position: 3, name: data.title, item: `https://evidencetoday.news/ingredients/${slug}/` },
   ],
 };
+
+// 2026-12-22：正文第一節多半就是「30 秒認識」，上面再放整段 introduction 等於同一件事講兩次。
+// 有這一節時，重點摘要只留 introduction 的第一句（這是什麼），細節交給正文。
+const hasQuickSection = /^## .*30 ?秒/m.test(entry.body ?? '');
+const introLead = data.introduction?.match(/^[^。]+。/)?.[0] ?? data.introduction;
 ---
 
 <Article
@@ -180,12 +185,16 @@ const ingredientBreadcrumbSchema = {
     { label: data.title },
   ]}
   references={ingredientReferences}
-  citationAnswer={data.introduction}
+  citationAnswer={hasQuickSection ? undefined : data.introduction}
+  aiAnswer={hasQuickSection ? introLead : undefined}
 >
   <Fragment slot="head">
     <JsonLd data={ingredientArticleSchema} />
     <JsonLd data={ingredientBreadcrumbSchema} />
   </Fragment>
+
+  {/* 2026-12-22：階梯圖從頁尾移到正文之前，先看「哪些用途有人體試驗撐腰」再讀細節 */}
+  {usesAll.length > 0 && <EvidenceLadder uses={usesAll} />}
 
   <Content />
 
@@ -204,7 +213,6 @@ const ingredientBreadcrumbSchema = {
     <section class="ingredient-uses" aria-labelledby="ingredient-uses-title">
       <h2 id="ingredient-uses-title">研究中討論的用途</h2>
       <p class="ingredient-uses__note">以下是研究文獻中討論過的用途與證據強度，不是療效宣稱，也不代表適合每個人。</p>
-      <EvidenceLadder uses={visibleUses} />
       <ul class="ingredient-uses__list">
         {visibleUses.map((u) => (
           <li class="ingredient-uses__item">

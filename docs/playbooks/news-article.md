@@ -195,3 +195,5 @@
 - **踩過的坑（2026-08-04）**：把全站排程從 4 篇/天拉成 1 篇/天時，news 被一併拉開 → 標題寫 08-10 的稿排到 09-28 才發，最遲遲 **54 天**。2026-08-05 已修正，18 篇全部回到名目日期 08-05→08-22。
 - **要調整發文量請動 evergreen**（`articles` / `ingredients` / `myths`），那三類沒有日期語意，可自由重排；news 一律排除在重排腳本之外。
 - 要真正減少 news 產出，改的是**產稿端**：`data/news-automation-config.json` 的 `scoreThreshold` / `soloArticleMinScore`、`ops/draft-cron.sh` 的門檻，以及主機 `/etc/cron.d/evidencetoday` 的執行日（不在 repo 內）。⚠️ 只調門檻卻不改 cron 執行日 ＝ 每天照樣付全額 token 跑選題卻多數空手而回，是最差組合；兩者要一起改。
+
+> 2026-12-22：TrendBubbles 已換成 `TagBars.astro`，本檔關於泡泡裁切的規則不再適用。

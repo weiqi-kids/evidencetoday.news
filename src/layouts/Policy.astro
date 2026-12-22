@@ -8,51 +8,125 @@ interface Props {
   socialTitle?: string;
   ogImage?: string;
   updatedDate?: Date;
+  /** wide：給自己排版的頁（/about），不套左目錄＋窄欄 */
+  variant?: 'text' | 'wide';
 }
 
-const { title, description, seoTitle, socialTitle, ogImage, updatedDate } = Astro.props;
+const { title, description, seoTitle, socialTitle, ogImage, updatedDate, variant = 'text' } = Astro.props;
 
 const formattedDate = updatedDate
   ? updatedDate.toISOString().slice(0, 10)
   : null;
+
+// 政策頁的 h2 直接寫在各頁 HTML 裡、沒有 id。這裡補上並順手收成目錄，各頁不用自己維護。
+const toc: { id: string; text: string }[] = [];
+const html = (await Astro.slots.render('default')).replace(/<h2\b([^>]*)>([\s\S]*?)<\/h2>/g, (_all, attrs: string, inner: string) => {
+  const own = attrs.match(/\bid="([^"]+)"/)?.[1];
+  const id = own ?? `s${toc.length + 1}`;
+  toc.push({ id, text: inner.replace(/<[^>]+>/g, '').trim() });
+  return `<h2${own ? '' : ` id="${id}"`}${attrs}>${inner}</h2>`;
+});
+const showToc = variant === 'text' && toc.length >= 3;
 ---
 
 <Base title={seoTitle ?? `${title}｜本日有據`} description={description} ogTitle={socialTitle} ogImage={ogImage}>
-  <article class="policy-page container">
+  <article class:list={['policy-page container', `policy-page--${variant}`, { 'has-toc': showToc }]}>
     <header class="policy-header">
       <h1>{title}</h1>
       {formattedDate && (
         <p class="policy-date">最後更新：{formattedDate}</p>
       )}
     </header>
-    <div class="prose policy-content">
-      <slot />
-    </div>
+    {showToc && (
+      <nav class="policy-toc" aria-label="本頁目錄">
+        <p>本頁內容</p>
+        <ul>{toc.map((t) => <li><a href={`#${t.id}`}>{t.text}</a></li>)}</ul>
+      </nav>
+    )}
+    <div class:list={['policy-content', { prose: variant === 'text' }]} set:html={html} />
   </article>
 </Base>
 
 <style>
   .policy-page {
-    max-width: 68ch;
     padding-block: var(--space-page-y);
-    padding-inline: var(--space-page-x);
-    margin-inline: auto;
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  .policy-page--text {
+    grid-template-columns: minmax(0, 68ch);
+    justify-content: center;
   }
 
   .policy-header {
-    padding-block: 1.5rem 2rem;
+    padding-block: 1.5rem 0.5rem;
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
   }
 
+  .policy-header h1 {
+    font-family: var(--font-serif);
+    font-size: var(--text-h1);
+  }
+
   .policy-date {
     font-family: var(--font-ui);
     font-size: var(--text-meta);
-    color: color-mix(in oklch, var(--color-ink) 65%, transparent);
+    color: var(--color-ink-muted);
   }
 
-  .policy-content {
+  .policy-toc {
     padding-block: 1rem;
+    border-block: 1px solid var(--color-fog);
+  }
+
+  .policy-toc p {
+    font-weight: 700;
+    margin-bottom: 0.6rem;
+  }
+
+  .policy-toc ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.55rem;
+    line-height: 1.5;
+  }
+
+  .policy-toc a {
+    color: var(--color-ink-muted);
+    text-decoration: none;
+  }
+
+  .policy-toc a:hover {
+    color: var(--color-teal);
+    text-decoration: underline;
+  }
+
+  .policy-content :global(h2) {
+    scroll-margin-top: 6rem;
+  }
+
+  @media (min-width: 1024px) {
+    .policy-page.has-toc {
+      grid-template-columns: minmax(12rem, 16rem) minmax(0, 68ch);
+      column-gap: clamp(2.5rem, 5vw, 6rem);
+      justify-content: start;
+      align-items: start;
+    }
+
+    .has-toc .policy-header {
+      grid-column: 1 / -1;
+    }
+
+    .has-toc .policy-toc {
+      position: sticky;
+      top: 6rem;
+      border: 0;
+      padding: 0;
+    }
   }
 </style>

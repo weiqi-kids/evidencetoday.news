@@ -147,3 +147,12 @@ Hero 正下方、編輯精選之前的一排四張白卡：文章、闢謠、成
 - design tokens：[design-tokens.md](./design-tokens.md)
 - 架構與 SEO：[../architecture.md](../architecture.md)
 - 設計 spec：`docs/superpowers/specs/2026-05-07-evidencetoday-design.md`
+
+## 2026-12-22 改版（與上文衝突時以本節為準）
+
+- **Hero 右側放「本週焦點」**（`.hero-focus`，`pickedFeatured[0]`）：≥1024 是 16:9 大圖壓標題，手機是小圖＋標題一列。左側文案與單一按鈕不變。
+- **編輯精選**改成 `pickedFeatured[1..3]` 三張等寬卡，不再有「主圖＋側欄」（右欄較高時左下會空一塊）。
+- **手機左右滑**：編輯精選、迷思破解、成分解析加 `.swipe-row`（global.css，<640 生效）。專題頁與文章頁的相關內容也用同一個 class。
+- **氣泡圖改長條圖**：`TrendBubbles.svelte` 換成 `TagBars.astro`（排名、可點進標籤頁、不需 JS）；氣泡在窄容器會被裁切、標籤互疊。
+- **闢謠卡一定要傳 `coverImage`**，漏傳會全部顯示同一張佔位圖。
+- 「探索所有內容」不顯示 0 篇的分類。

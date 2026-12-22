@@ -1,0 +1,128 @@
+---
+// 判斷流程：一個問題分到 2–3 條路，讓讀者直接找到自己的情況。內容必須是正文已有的判準。
+interface Props {
+  title: string;
+  question: string;
+  /** 判斷時要找的字（例如成分名），以標籤列出 */
+  hints?: string[];
+  branches: Array<{ when: string; tone: 'ok' | 'care' | 'stop'; result: string; points: string[] }>;
+}
+const { title, question, hints = [], branches } = Astro.props;
+---
+
+<figure class="et-chart flow">
+  <figcaption class="et-chart__title">{title}</figcaption>
+  <div class="flow__ask">
+    <p class="flow__question">{question}</p>
+    {hints.length > 0 && <ul class="flow__hints">{hints.map((h) => <li>{h}</li>)}</ul>}
+  </div>
+  <ul class="flow__branches">
+    {branches.map((b) => (
+      <li class:list={['flow__branch', `flow__branch--${b.tone}`]}>
+        <span class="flow__when">{b.when}</span>
+        <strong class="flow__result">{b.result}</strong>
+        <ul class="flow__points">{b.points.map((p) => <li>{p}</li>)}</ul>
+      </li>
+    ))}
+  </ul>
+</figure>
+
+<style>
+  .flow ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .flow__question {
+    margin: 0;
+    font-size: var(--text-h3);
+    font-weight: 700;
+    line-height: 1.4;
+  }
+
+  .flow .flow__hints {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: 0.75rem;
+  }
+
+  .flow__hints li {
+    margin: 0;
+    padding: 0.1rem 0.6rem;
+    border-radius: var(--radius-sm);
+    background: var(--color-teal-light);
+    line-height: 1.6;
+  }
+
+  .flow .flow__branches {
+    display: grid;
+    gap: 1rem;
+    margin-top: 2rem;
+  }
+
+  .flow__branch {
+    --tone: var(--color-verdict-true);
+    position: relative;
+    margin: 0;
+    padding: 1.25rem 1rem 1rem;
+    border-radius: var(--radius-sm);
+    background: color-mix(in oklch, var(--tone) 9%, var(--color-white));
+  }
+
+  .flow__branch--care {
+    --tone: var(--color-verdict-contextual);
+  }
+
+  .flow__branch--stop {
+    --tone: var(--color-verdict-false);
+  }
+
+  /* 從問題接到每條路的連接線 */
+  .flow__branch::before {
+    content: '';
+    position: absolute;
+    left: 1.75rem;
+    top: -1rem;
+    height: 1rem;
+    border-left: 2px solid var(--tone);
+  }
+
+  .flow__when {
+    display: inline-block;
+    margin-top: -2rem;
+    padding: 0 0.75rem;
+    transform: translateY(-1.75rem);
+    margin-bottom: -1.75rem;
+    border-radius: var(--radius-pill);
+    background: var(--tone);
+    color: var(--color-white);
+    font-weight: 700;
+    line-height: 1.7;
+  }
+
+  .flow__result {
+    display: block;
+    font-size: var(--text-h3);
+    line-height: 1.4;
+    color: var(--tone);
+  }
+
+  .flow .flow__points {
+    margin-top: 0.5rem;
+    display: grid;
+    gap: 0.35rem;
+  }
+
+  .flow__points li {
+    margin: 0;
+    line-height: 1.6;
+  }
+
+  @media (min-width: 768px) {
+    .flow .flow__branches {
+      grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+    }
+  }
+</style>

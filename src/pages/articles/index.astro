@@ -78,7 +78,7 @@ const crumbSchema = buildBreadcrumbList([{ label: '首頁', href: '/' }, { label
   {/* 選「全部」時不顯示說明，選了某個分類才顯示該分類的一句說明 */}
   <p id="article-category-description" class="article-category-description" hidden></p>
 
-  <div class="articles-grid" id="articles-grid">
+  <div class="articles-grid lead-grid" id="articles-grid">
     {categorizedArticles.map((a, idx) => (
       <article class="article-card-shell" data-category={a.categorySlug}>
         <ArticleCard
@@ -129,6 +129,8 @@ const crumbSchema = buildBreadcrumbList([{ label: '首頁', href: '/' }, { label
 
   const applyCategory = (category) => {
     let visibleCount = 0;
+    // 「全部」的第一篇放大佔整排，多給一篇才不會最後落單
+    const shown = () => limit + (category === 'all' ? 1 : 0);
 
     for (const tab of tabs) {
       const isSelected = tab.dataset.category === category;
@@ -142,12 +144,12 @@ const crumbSchema = buildBreadcrumbList([{ label: '首頁', href: '/' }, { label
 
     for (const card of cards) {
       const matches = category === 'all' || card.dataset.category === category;
-      card.hidden = !matches || visibleCount >= limit;
+      card.hidden = !matches || visibleCount >= shown();
       if (matches) visibleCount += 1;
     }
 
     if (loadMore) {
-      const rest = visibleCount - limit;
+      const rest = visibleCount - shown();
       loadMore.hidden = rest <= 0;
       loadMore.textContent = `載入更多（還有 ${rest} 篇）`;
     }

@@ -1,4 +1,6 @@
 ---
+import FaqAccordion from '@/components/blocks/FaqAccordion.astro';
+import ReferenceList from '@/components/blocks/ReferenceList.astro';
 import { getCollection, getEntry } from 'astro:content';
 import Article from '@/layouts/Article.astro';
 import VerdictScale from '@/components/charts/VerdictScale.astro';
@@ -230,8 +232,10 @@ const mythFaqSchema = mythFaq && mythFaq.length > 0
       </div>
       <VerdictScale verdict={d.verdict} evidenceLevel={d.evidenceLevel} />
     </div>
-    <div>
-      <ul>{quickItems.map((item) => <li>{item}</li>)}</ul>
+    <div class="quick-answer">
+      {/* 2026-12-22：四五條同樣大小的長句讀不出主次。第一條就是答案，放大；其餘退成補充 */}
+      <p class="quick-answer__lead">{quickItems?.[0]}</p>
+      {quickItems?.length > 1 && <ul>{quickItems.slice(1).map((item) => <li>{item}</li>)}</ul>}
     </div>
   </section>
 
@@ -304,7 +308,7 @@ const mythFaqSchema = mythFaq && mythFaq.length > 0
       )}
     </section>
   )}
-  {mythFaq?.length > 0 && <section class="block"><h2>FAQ</h2>{mythFaq.map((item) => <article><h3>{item.question}</h3><p>{item.answer}</p></article>)}</section>}
+  {mythFaq?.length > 0 && <section class="block"><h2>常見問題</h2><FaqAccordion items={mythFaq} /></section>}
 
   <section class="block share-block">
     <h2>分享這篇文章</h2>
@@ -320,7 +324,12 @@ const mythFaqSchema = mythFaq && mythFaq.length > 0
     </div>
     <p id="share-status" aria-live="polite"></p>
   </section>
-  {refs.length > 0 && <section class="block"><h2>References</h2><ol>{refs.map((r) => <li><strong>{r.title}</strong>{r.sourceType ? `（類型：${r.sourceType}）` : ''}{r.evidenceType ? `（證據類型：${r.evidenceType}）` : ''}<br /><a href={r.url} target="_blank" rel="noopener noreferrer">{r.url}</a></li>)}</ol></section>}
+  {refs.length > 0 && (
+    <section class="block">
+      <h2>參考資料</h2>
+      <ReferenceList references={refs.map((r) => ({ title: r.title, url: r.url, type: r.evidenceType || r.sourceType || 'other' }))} />
+    </section>
+  )}
   {hasRelated && (
     <section class="block myth-related" aria-labelledby="myth-related-title">
       <h2 id="myth-related-title">延伸閱讀</h2>
@@ -375,11 +384,10 @@ document.getElementById('copy-btn')?.addEventListener('click', async () => { awa
 <style>
   /* ---- Base (mobile) ---- */
   .block {
-    background: color-mix(in oklch, var(--color-paper) 55%, white);
-    border: 1px solid var(--color-fog);
-    border-radius: 14px;
-    padding: clamp(1rem, 0.5rem + 2vw, 2.125rem);
-    margin-top: 1rem;
+    max-width: 56rem;
+    margin: 0 auto;
+    padding-block: clamp(2rem, 1.5rem + 2vw, 3rem);
+    border-top: 1px solid var(--color-fog);
     color: var(--color-ink);
     display: flex;
     flex-direction: column;
@@ -446,8 +454,11 @@ document.getElementById('copy-btn')?.addEventListener('click', async () => { awa
 
   /* Quick conclusion — single column on mobile */
   .quick {
-    background: color-mix(in oklch, var(--color-teal) 8%, white);
-    border: 1px solid color-mix(in oklch, var(--color-teal) 24%, var(--color-fog));
+    background: var(--color-white);
+    border: 0;
+    border-radius: var(--radius-card);
+    padding: clamp(1.25rem, 0.9rem + 1.6vw, 2.25rem);
+    margin-bottom: 1rem;
     display: flex;
     flex-direction: column;
     gap: 1rem;
@@ -457,6 +468,25 @@ document.getElementById('copy-btn')?.addEventListener('click', async () => { awa
     display: flex;
     flex-direction: column;
     gap: 0.75rem;
+  }
+
+  .quick-answer {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .block .quick-answer__lead {
+    margin: 0;
+    font-size: var(--text-h3);
+    font-weight: 700;
+    line-height: 1.6;
+  }
+
+  .quick-answer ul {
+    margin: 0;
+    padding-inline-start: 1.25rem;
+    color: var(--color-ink-muted);
   }
 
   .quick-verdict {
@@ -478,10 +508,6 @@ document.getElementById('copy-btn')?.addEventListener('click', async () => { awa
     font-weight: 700;
     line-height: 1.25;
     color: color-mix(in oklch, var(--verdict-color) 80%, var(--color-ink));
-  }
-
-  .flow {
-    background: color-mix(in oklch, var(--color-paper) 78%, white);
   }
 
   .evidence-list {
@@ -642,7 +668,23 @@ document.getElementById('copy-btn')?.addEventListener('click', async () => { awa
   @media (min-width: 768px) {
     .quick {
       display: grid;
-      grid-template-columns: 1fr 1.25fr;
+      grid-template-columns: 1fr 1.4fr;
+      gap: clamp(1.5rem, 3vw, 3rem);
+    }
+
+    /* 桌機：來源的類型與年份退到左欄，右欄只讀發現 */
+    .evidence-item {
+      display: grid;
+      grid-template-columns: 11rem minmax(0, 1fr);
+      gap: 0.4rem 2rem;
+    }
+
+    .evidence-item__meta {
+      grid-row: 1 / span 3;
+    }
+
+    .evidence-item > :not(.evidence-item__meta) {
+      grid-column: 2;
     }
 
     .myth-reasoning-grid {

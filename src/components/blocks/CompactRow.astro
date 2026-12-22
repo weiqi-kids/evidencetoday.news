@@ -1,0 +1,69 @@
+---
+/** 精簡列：小圖＋標題＋一行補充。用在「次要但要能掃到」的清單（專題頁其餘文章、成分），不取代主要卡片。 */
+import { resolveCover } from '@/utils/local-cover';
+
+interface Props {
+  title: string;
+  href: string;
+  note?: string;
+  coverImage?: string;
+}
+
+const { title, href, note, coverImage } = Astro.props;
+const src = resolveCover(coverImage, 'card');
+---
+
+<a href={href} class="row">
+  {src && <img class="row__img" src={src} alt="" loading="lazy" decoding="async" />}
+  <span class="row__text">
+    <span class="row__title">{title}</span>
+    {note && <span class="row__note">{note}</span>}
+  </span>
+</a>
+
+<style>
+  .row {
+    display: grid;
+    grid-template-columns: 6.5rem minmax(0, 1fr);
+    gap: 1rem;
+    align-items: center;
+    padding-block: 0.9rem;
+    border-top: 1px solid var(--color-fog);
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .row__img {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: var(--radius-sm);
+  }
+
+  .row__text {
+    display: grid;
+    gap: 0.25rem;
+    grid-column: -2 / -1;
+  }
+
+  .row__title {
+    font-weight: 700;
+    line-height: 1.45;
+    color: var(--color-ink);
+  }
+
+  .row:hover .row__title {
+    color: var(--color-teal);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .row__note {
+    color: var(--color-ink-muted);
+    line-height: 1.5;
+    display: -webkit-box;
+    -webkit-line-clamp: 1;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+</style>

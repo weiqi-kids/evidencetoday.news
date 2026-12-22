@@ -5,7 +5,7 @@ import { fmtDate } from '@/utils/date';
 import { getDisplayTitle, getNewsCategory, getNewsThumbnail } from '@/utils/news';
 import { getTopTags } from '@/utils/tag-stats';
 import { listSocial } from '@/utils/social-meta.mjs';
-import TrendBubbles from '@/components/charts/TrendBubbles.svelte';
+import TagBars from '@/components/charts/TagBars.astro';
 import NewsCard from '@/components/blocks/NewsCard.astro';
 import JsonLd from '@/components/seo/JsonLd.astro';
 import { buildCollectionPage, buildBreadcrumbList } from '@/utils/schema-org';
@@ -42,12 +42,12 @@ const crumbSchema = buildBreadcrumbList([{ label: '首頁', href: '/' }, { label
       <section class="trend-section" aria-label="熱門健康話題">
         <h2 class="trend-section__title">熱門健康話題</h2>
         <div class="trend-section__chart">
-          <TrendBubbles tags={topTags} client:visible />
+          <TagBars tags={topTags} title="" />
         </div>
       </section>
     )}
 
-    <section id="news-grid" class="news-grid">
+    <section id="news-grid" class="news-grid lead-grid">
       {all.map((n, idx) => {
         const d = n.data;
         const title = getDisplayTitle(d.titleDisplay, d.title);
@@ -72,7 +72,7 @@ const crumbSchema = buildBreadcrumbList([{ label: '首頁', href: '/' }, { label
         );
       })}
     </section>
-    <LoadMore target="news-grid" />
+    <LoadMore target="news-grid" first={25} />
   </main>
 </Base>
 
@@ -118,14 +118,13 @@ const crumbSchema = buildBreadcrumbList([{ label: '首頁', href: '/' }, { label
     }
   }
 
-  /* ---- Trend bubbles ---- */
+  /* ---- 熱門話題長條圖 ---- */
   .trend-section {
     margin-bottom: 2.5rem;
     padding: clamp(1.25rem, 1rem + 1.5vw, 2rem);
     background: white;
     border: 1px solid color-mix(in oklch, var(--color-fog) 80%, transparent);
     border-radius: var(--radius-card);
-    min-height: 22rem;
   }
 
   .trend-section__title {
@@ -136,19 +135,5 @@ const crumbSchema = buildBreadcrumbList([{ label: '首頁', href: '/' }, { label
     margin-bottom: 1rem;
   }
 
-  /* 圖表高度用 clamp，手機 280px、桌機可達 380px；不用 vh 避免被 header 裁切。 */
-  .trend-section__chart {
-    height: clamp(18rem, 38vh, 28rem);
-    padding-block: 0.25rem;
-  }
-
-  .trend-section__chart > :global(astro-island) {
-    display: contents;
-  }
-
   /* 卡片樣式已抽到 src/components/blocks/NewsCard.astro（scoped style）。 */
-
-  @media (max-width: 639px) {
-    .trend-section__chart { height: 17rem; }
-  }
 </style>

@@ -33,9 +33,10 @@ const showUpdated = updStr && updStr !== pubStr;
     color: var(--color-ink-muted);
   }
 
-  .author-meta__item + .author-meta__item::before {
+  /* 分隔點接在前一項後面：換行時不會跑到行首 */
+  .author-meta__item:not(:last-child)::after {
     content: '·';
-    margin-inline-end: 0.5rem;
+    margin-inline-start: 0.5rem;
     color: var(--color-ink-subtle);
   }
 </style>

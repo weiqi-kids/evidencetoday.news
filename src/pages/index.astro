@@ -13,7 +13,7 @@ import NewsItem from '@/components/blocks/NewsItem.astro';
 import NewsCard from '@/components/blocks/NewsCard.astro';
 import SiteStats from '@/components/blocks/SiteStats.astro';
 import HeroParticles from '@/components/charts/HeroParticles.svelte';
-import TrendBubbles from '@/components/charts/TrendBubbles.svelte';
+import TagBars from '@/components/charts/TagBars.astro';
 import { getTopTags } from '@/utils/tag-stats';
 import { STATIC_SOCIAL } from '@/utils/social-meta.mjs';
 import { getCollection } from 'astro:content';
@@ -177,9 +177,10 @@ const pickedFeatured: FeaturedItem[] = [
       cover: a.data.coverImage,
       extra: { author: a.data.author, editorReviewed: a.data.editorReviewed },
     })),
-].slice(0, 3);
+].slice(0, 4);
+// 第 1 篇放 Hero 右側（本週焦點），後 3 篇放「編輯精選」等寬三張
 const primaryFeatured = pickedFeatured[0];
-const secondaryFeatured = pickedFeatured.slice(1, 3);
+const secondaryFeatured = pickedFeatured.slice(1, 4);
 
 /* ------------------------------------------------------------------ */
 /*  Section-specific slices                                            */
@@ -192,7 +193,7 @@ const latestNews = allNews.slice(0, 5);
 /* ------------------------------------------------------------------ */
 /*  Category grid data                                                 */
 /* ------------------------------------------------------------------ */
-const topTags = await getTopTags();
+const topTags = await getTopTags(8);
 
 const categories = [
   {
@@ -286,6 +287,17 @@ const categories = [
           <Button variant="primary" href="/articles/">最新文章 →</Button>
         </div>
       </div>
+      {primaryFeatured && (
+        <a href={primaryFeatured.href} class="hero-focus">
+          {safeCover(primaryFeatured.cover) && (
+            <img class="hero-focus__img" src={safeCover(primaryFeatured.cover)} alt="" loading="eager" decoding="async" />
+          )}
+          <span class="hero-focus__body">
+            <span class="hero-focus__kicker">本週焦點</span>
+            <span class="hero-focus__title">{primaryFeatured.title}</span>
+          </span>
+        </a>
+      )}
     </div>
   </section>
 
@@ -327,6 +339,8 @@ const categories = [
                 href={`/myths/${stripExt(item.id)}/`}
                 verdict={d.verdict as MythVerdict}
                 date={fmtDate(item.date)}
+                coverImage={d.coverImage as string | undefined}
+                coverAlt={d.coverAlt as string | undefined}
                 eager={eager}
               /></div>
             );
@@ -395,7 +409,7 @@ const categories = [
   <!-- ============================================================== -->
   <!--  1.5 編輯精選（圖像導向：主圖 + 側欄清單）                        -->
   <!-- ============================================================== -->
-  {pickedFeatured.length > 0 && (
+  {secondaryFeatured.length > 0 && (
     <section id="editors-pick" class="section-editors-pick">
       <div class="container">
         <div class="section-header">
@@ -403,30 +417,8 @@ const categories = [
           <Button variant="secondary" href="/all/">看全部內容</Button>
         </div>
         <div class="editors-pick">
-          {primaryFeatured && (
-            <a href={primaryFeatured.href} class="ep-main">
-              <span class="ep-main__media">
-                {safeCover(primaryFeatured.cover) ? (
-                  <img class="ep-main__img" src={safeCover(primaryFeatured.cover)} alt={primaryFeatured.title} loading="eager" decoding="async" />
-                ) : (
-                  <span class="ep-main__img ep-main__img--fallback" aria-hidden="true">本日有據</span>
-                )}
-                <span class="ep-kicker">本週焦點</span>
-              </span>
-              <span class="ep-main__body">
-                <span class="ep-type">{typeLabel(primaryFeatured.type)}</span>
-                <span class="ep-main__title">{primaryFeatured.title}</span>
-                <span class="ep-main__desc">{primaryFeatured.description}</span>
-                <span class="ep-meta">
-                  <span>{fmtDate(primaryFeatured.date)}</span>
-                  {primaryFeatured.type === 'article' && primaryFeatured.extra?.editorReviewed && <span>・主編把關</span>}
-                  {primaryFeatured.type === 'myth' && primaryFeatured.extra?.verdict && <span>・判讀：{String(primaryFeatured.extra.verdict)}</span>}
-                </span>
-              </span>
-            </a>
-          )}
           {secondaryFeatured.length > 0 && (
-            <div class="ep-side">
+            <div class="ep-side swipe-row">
               {secondaryFeatured.map((item) => (
                 <a href={item.href} class="ep-side__item">
                   <span class="ep-side__thumb">
@@ -456,7 +448,7 @@ const categories = [
   <section id="myths" class="section-myths">
     <div class="container">
       <h2 class="section-title">迷思破解</h2>
-      <div class="myths-grid">
+      <div class="myths-grid swipe-row">
         {latestMyths.map((m) => (
           <MythCard
             title={m.data.title}
@@ -464,6 +456,8 @@ const categories = [
             href={`/myths/${stripExt(m.id)}/`}
             verdict={m.data.verdict}
             date={fmtDate(m.data.publishDate)}
+            coverImage={m.data.coverImage}
+            coverAlt={m.data.coverAlt}
           />
         ))}
       </div>
@@ -480,7 +474,7 @@ const categories = [
     <div class="container">
       <h2 class="section-title">成分解析</h2>
       <p class="section-subtitle">整理研究常討論的用途、可能機制與安全性。</p>
-      <div class="ingredients-grid">
+      <div class="ingredients-grid swipe-row">
         {latestIngredients.map((i) => (
           <IngredientCard
             title={i.data.title}
@@ -586,7 +580,7 @@ const categories = [
           ))}
         </div>
         <div class="trends-layout__right">
-          <TrendBubbles tags={topTags} client:visible />
+          <TagBars tags={topTags} />
         </div>
       </div>
       <div class="section-footer">
@@ -602,7 +596,7 @@ const categories = [
     <div class="container">
       <h2 class="section-title">探索所有內容</h2>
       <ul class="category-links">
-        {categories.map((cat) => (
+        {categories.filter((cat) => cat.count > 0).map((cat) => (
           <li>
             <a href={cat.href} class="category-link" style={`--cat-color: ${cat.color}`}>
               <span class="category-link__icon" set:html={cat.icon} aria-hidden="true" />
@@ -702,6 +696,78 @@ const categories = [
     gap: 0.75rem;
   }
 
+  /* 本週焦點：手機是一條小圖＋標題，桌機是 Hero 右半的大圖，標題壓在圖上 */
+  .hero-focus {
+    display: grid;
+    grid-template-columns: 6rem 1fr;
+    gap: 1rem;
+    align-items: center;
+    color: var(--color-white);
+    text-decoration: none;
+  }
+
+  .hero-focus__img {
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+    border-radius: var(--radius-sm);
+  }
+
+  .hero-focus__body {
+    display: grid;
+    gap: 0.25rem;
+    min-width: 0;
+  }
+
+  .hero-focus__kicker {
+    font-size: var(--text-meta);
+    font-weight: 700;
+    color: var(--color-on-dark-body);
+  }
+
+  .hero-focus__title {
+    font-size: var(--text-body);
+    font-weight: 700;
+    line-height: 1.5;
+  }
+
+  .hero-focus:hover .hero-focus__title {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  @media (min-width: 1024px) {
+    .hero__inner {
+      grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+      align-items: center;
+      gap: clamp(2rem, 4vw, 4rem);
+    }
+
+    .hero-focus {
+      position: relative;
+      display: block;
+      overflow: hidden;
+      border-radius: var(--radius-card);
+    }
+
+    .hero-focus__img {
+      display: block;
+      aspect-ratio: 16 / 9;
+      border-radius: 0;
+    }
+
+    .hero-focus__body {
+      position: absolute;
+      inset: auto 0 0;
+      padding: 5rem 1.5rem 1.25rem;
+      background: linear-gradient(transparent, var(--color-navy) 75%);
+    }
+
+    .hero-focus__title {
+      font-size: var(--text-h3);
+    }
+  }
+
   /* ==========================================================================
      1.5 編輯精選（圖像導向；mobile-first）
      ========================================================================== */
@@ -716,40 +782,6 @@ const categories = [
     gap: 1.5rem;
   }
 
-  .ep-main {
-    display: flex;
-    flex-direction: column;
-    text-decoration: none;
-    color: inherit;
-    border-radius: var(--radius-card);
-    overflow: hidden;
-    border: 1px solid var(--color-fog);
-    background-color: white;
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
-  }
-
-  .ep-main:hover {
-    transform: translateY(-2px);
-    box-shadow: var(--shadow-card-hover);
-    color: inherit;
-  }
-
-  .ep-main__media {
-    position: relative;
-    display: block;
-    aspect-ratio: 16 / 9;
-    overflow: hidden;
-    background-color: var(--color-paper);
-  }
-
-  .ep-main__img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-  }
-
-  .ep-main__img--fallback,
   .ep-side__img--fallback {
     display: grid;
     place-items: center;
@@ -762,51 +794,12 @@ const categories = [
     letter-spacing: 0.04em;
   }
 
-  .ep-kicker {
-    position: absolute;
-    top: 0.75rem;
-    left: 0.75rem;
-    padding: 0.25rem 0.7rem;
-    border-radius: var(--radius-pill);
-    background-color: var(--color-coral);
-    color: white;
-    font-family: var(--font-ui);
-    font-size: var(--text-badge);
-    font-weight: 700;
-    letter-spacing: 0.04em;
-  }
-
-  .ep-main__body {
-    display: flex;
-    flex-direction: column;
-    gap: 0.6rem;
-    padding: clamp(1.1rem, 0.8rem + 1vw, 1.6rem);
-  }
-
   .ep-type {
     font-family: var(--font-ui);
     font-size: var(--text-badge);
     font-weight: 700;
     letter-spacing: 0.05em;
     color: var(--color-teal);
-  }
-
-  .ep-main__title {
-    font-family: var(--font-serif);
-    font-size: var(--text-h3);
-    font-weight: 700;
-    line-height: 1.35;
-    color: var(--color-ink);
-  }
-
-  .ep-main__desc {
-    font-size: var(--text-meta);
-    line-height: 1.7;
-    color: color-mix(in oklch, var(--color-ink) 70%, transparent);
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
   }
 
   .ep-meta {
@@ -869,8 +862,8 @@ const categories = [
   }
 
   .ep-side__title {
-    font-family: var(--font-serif);
-    font-size: var(--text-body);
+    font-family: var(--font-sans);
+    font-size: var(--text-h3);
     font-weight: 700;
     line-height: 1.4;
     color: var(--color-ink);
@@ -883,18 +876,7 @@ const categories = [
 
   @media (min-width: 640px) {
     .ep-side {
-      grid-template-columns: repeat(2, 1fr);
-    }
-  }
-
-  @media (min-width: 1024px) {
-    .editors-pick {
-      grid-template-columns: 1.3fr 1fr;
-      align-items: start;
-    }
-
-    .ep-side {
-      grid-template-columns: 1fr;
+      grid-template-columns: repeat(3, 1fr);
     }
   }
 
@@ -955,6 +937,8 @@ const categories = [
     display: flex;
     align-items: center;
     gap: 0.75rem;
+    flex-wrap: wrap;
+    row-gap: 0;
     min-height: 3.5rem;
     padding: 0.75rem 1rem;
     border-radius: var(--radius-sm);
@@ -987,7 +971,7 @@ const categories = [
     font-family: var(--font-sans);
     font-size: var(--text-body);
     font-weight: 700;
-    min-width: 0;
+    white-space: nowrap;
   }
 
   .category-link__count {

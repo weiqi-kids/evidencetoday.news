@@ -74,6 +74,8 @@
   --text-h2: clamp(1.625rem, 1.25rem + 1.5vw, 2rem);
   --text-h3: clamp(1.25rem, 1.1rem + 0.75vw, 1.5rem);
   --text-body: 1.125rem;
+  /* 圖表裡的關鍵數字（KeyNumbers） */
+  --text-figure: clamp(2.25rem, 1.75rem + 2.2vw, 3.25rem);
   --text-lead: clamp(1.125rem, 1rem + 0.5vw, 1.25rem);
   --text-meta: 1.125rem;
   --text-caption: 1.125rem;

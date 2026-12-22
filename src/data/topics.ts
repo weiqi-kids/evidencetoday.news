@@ -18,6 +18,16 @@ export interface Topic {
   faq: { question: string; answer: string }[];
 }
 
+/** /topics/ 的分組。每個專題剛好屬於一組；新增專題時要一起加進來（topics.test 會擋漏放）。 */
+export const TOPIC_GROUPS: { name: string; slugs: string[] }[] = [
+  { name: '檢查報告怎麼看', slugs: ['blood-lipids', 'blood-sugar', 'liver-kidney-test'] },
+  { name: '保健成分怎麼選', slugs: ['supplement-guide', 'omega-3', 'lutein', 'calcium-vitamin-d', 'tcm-traditional'] },
+  {
+    name: '日常與身體狀況',
+    slugs: ['sleep', 'gut-health', 'weight-management', 'food-safety', 'womens-health', 'sports-nutrition', 'joint-bone', 'immunity-cold'],
+  },
+];
+
 export const TOPICS: Topic[] = [
   {
     slug: 'omega-3',

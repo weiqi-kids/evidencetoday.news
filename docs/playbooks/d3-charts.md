@@ -107,3 +107,7 @@
 - 首頁 / Hero：[home-hero.md](./home-hero.md)
 - 架構與已實作功能：[../architecture.md](../architecture.md)
 - 既有圖表原始碼：`src/components/charts/`
+
+## 2026-12-22：TrendBubbles 停用
+
+首頁與趨勢頁改用 `TagBars.astro`（見 [home-hero.md](./home-hero.md)）。能用 HTML＋CSS 表達的比較，不要用 d3。

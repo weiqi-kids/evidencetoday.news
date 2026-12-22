@@ -27,3 +27,5 @@
 
 - 照實寫「背景／研究」，**不得浮誇成「執業醫師」等未經證實的執照宣稱**（YMYL 與不實醫療宣稱紅線）。
 - 三處敘述須一致：`src/data/authors.ts` 的 `description`、`src/data/policies/about.md` 主編簡介、作者頁敘述。改一處要同步。
+
+> 2026-12-22：`/about` 文字仍只寫在 `src/data/policies/about.md`（每節包 `<section class="ab">`），排版全在 `src/pages/about.astro`。證據分層的階梯靠 `ol` 的第 1–5 項順序上色，調整順序要一起改 CSS。

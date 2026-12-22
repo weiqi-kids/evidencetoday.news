@@ -89,6 +89,7 @@ const safeCover = resolveCover(coverImage, 'full');
   <div class="article-layout container">
     <Breadcrumb items={breadcrumbItems} />
 
+    <div class:list={['article-hero', { 'article-hero--cover': safeCover }]}>
     <header class="article-header">
       {/* 2026-11-28：類別與題型改成同一行純文字；「主編把關」只留在下方署名列（原本頂部也有一顆，重複）；
           日期列移到標題下方，讓標題在手機第一屏上移。 */}
@@ -114,6 +115,7 @@ const safeCover = resolveCover(coverImage, 'full');
         {coverImageCredit && <figcaption class="article-cover__credit">圖片／{coverImageCredit}</figcaption>}
       </figure>
     )}
+    </div>
 
     <div class:list={['article-grid', `article-grid--${variant}`]}>
       {/* 2026-11-28：目錄改放在正文前的 DOM 位置。手機收成一條可展開的「本文目錄」（原本手機完全看不到目錄），
@@ -127,8 +129,13 @@ const safeCover = resolveCover(coverImage, 'full');
         </aside>
       )}
       <div class="article-content">
-        {citationAnswer && <TldrBox summary={citationAnswer} lead={aiAnswer} />}
-        <div class="prose">
+        {(citationAnswer || aiAnswer) && <TldrBox summary={citationAnswer ?? ''} lead={aiAnswer} />}
+        {/* 只在正文有章節結論句時出現（CSS :has 判斷）；預設全文，讀者自己切換 */}
+        <div class="read-mode" role="group" aria-label="閱讀方式">
+          <button type="button" data-read-mode="full" aria-pressed="true">看全文</button>
+          <button type="button" data-read-mode="brief" aria-pressed="false">只看重點</button>
+        </div>
+        <div class="prose" data-prose>
           <slot />
         </div>
         {faq && faq.length > 0 && (
@@ -170,6 +177,49 @@ const safeCover = resolveCover(coverImage, 'full');
   };
   sync();
   mq.addEventListener('change', sync);
+
+  // 只看重點：每節只留標題與一句結論，各節可單獨展開。記住讀者上次的選擇。
+  const prose = document.querySelector<HTMLElement>('[data-prose]');
+  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-read-mode]');
+  const secs = prose ? [...prose.querySelectorAll<HTMLElement>('.sec')] : [];
+  if (prose && secs.length) {
+    secs.forEach((sec) => {
+      if (!sec.querySelector('.sec__more')?.textContent?.trim()) return;
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'sec__toggle';
+      const label = () => {
+        const open = sec.hasAttribute('data-open');
+        b.textContent = open ? '收起' : '看這段說明';
+        b.setAttribute('aria-expanded', String(open));
+      };
+      b.addEventListener('click', () => {
+        sec.toggleAttribute('data-open');
+        label();
+      });
+      label();
+      sec.insertBefore(b, sec.querySelector('.sec__more'));
+    });
+    const setMode = (mode: string) => {
+      prose.toggleAttribute('data-brief', mode === 'brief');
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.readMode === mode)));
+    };
+    buttons.forEach((b) =>
+      b.addEventListener('click', () => {
+        setMode(b.dataset.readMode ?? 'full');
+        try { localStorage.setItem('read-mode', b.dataset.readMode ?? 'full'); } catch { /* 隱私模式：不記住即可 */ }
+      }),
+    );
+    try { if (localStorage.getItem('read-mode') === 'brief') setMode('brief'); } catch { /* 同上 */ }
+    // 目錄或網址錨點跳到收合的章節時，把該節打開
+    const openTarget = () => {
+      const h = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+      const sec = h?.closest<HTMLElement>('.sec');
+      if (sec && !sec.hasAttribute('data-open')) sec.querySelector<HTMLButtonElement>('.sec__toggle')?.click();
+    };
+    window.addEventListener('hashchange', openTarget);
+    openTarget();
+  }
 </script>
 
 <style>
@@ -177,8 +227,13 @@ const safeCover = resolveCover(coverImage, 'full');
     padding-block: var(--space-page-y);
   }
 
+  .article-hero {
+    padding-block: 1.25rem clamp(1.5rem, 1rem + 2vw, 2.5rem);
+    display: grid;
+    gap: 1.5rem;
+  }
+
   .article-header {
-    padding-block: 1.5rem 2rem;
     display: flex;
     flex-direction: column;
     gap: 0.75rem;
@@ -211,7 +266,37 @@ const safeCover = resolveCover(coverImage, 'full');
 
   /* 詳情頁主視覺封面：固定 16/9、桌機以 max-height 收斂避免過高，object-fit 裁切保比例 */
   .article-cover {
-    margin-block: 0 clamp(1rem, 0.5rem + 1.5vw, 1.75rem);
+    margin: 0;
+  }
+
+  .read-mode {
+    display: none;
+    align-self: start;
+    padding: 0.25rem;
+    border-radius: var(--radius-pill);
+    background: var(--color-teal-light);
+  }
+
+  .article-content:has(.sec) .read-mode {
+    display: inline-flex;
+  }
+
+  .read-mode button {
+    min-height: 2.75rem;
+    padding: 0 1.25rem;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: transparent;
+    color: var(--color-ink);
+    font: inherit;
+    font-size: var(--text-meta);
+    cursor: pointer;
+  }
+
+  .read-mode button[aria-pressed='true'] {
+    background: var(--color-teal);
+    color: var(--color-white);
+    font-weight: 700;
   }
 
   .article-cover img {
@@ -331,18 +416,30 @@ const safeCover = resolveCover(coverImage, 'full');
 
   /* 桌機：正文欄固定在易讀寬度，目錄緊跟在旁（原本 0.7fr／0.3fr 讓兩欄之間空出一大塊） */
   @media (min-width: 1024px) {
-    .article-grid--prose {
-      grid-template-columns: minmax(0, 68ch) minmax(14rem, 17rem);
-      column-gap: clamp(2.5rem, 1rem + 3vw, 4.5rem);
+    /* 標題與封面並排：正文提早一個螢幕出現，也用掉原本標題右邊的空白 */
+    .article-hero--cover {
+      grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+      align-items: center;
+      gap: clamp(2rem, 4vw, 4rem);
     }
 
-    .article-content {
-      grid-column: 1;
+    .article-hero--cover .article-cover img {
+      aspect-ratio: 3 / 2;
+    }
+
+    /* 目錄在左、正文居中：視線落在畫面中間，不再整頁靠左、右半邊空白 */
+    .article-grid--prose {
+      grid-template-columns: minmax(12rem, 16rem) minmax(0, 68ch);
+      column-gap: clamp(2.5rem, 5vw, 6rem);
+    }
+
+    .article-grid--prose .article-content {
+      grid-column: 2;
       grid-row: 1;
     }
 
     .article-sidebar {
-      grid-column: 2;
+      grid-column: 1;
       grid-row: 1;
       position: sticky;
       top: 6rem;

@@ -42,14 +42,8 @@ const featuredVideoIds = [
 ];
 const curatedEntryMap = new Map(curatedVideos.map((entry) => [stripExt(entry.id), entry]));
 const featuredVideos = featuredVideoIds.map((id) => curatedEntryMap.get(id)).filter(Boolean);
-const primaryFeaturedVideo = featuredVideos[0];
-const secondaryFeaturedVideos = featuredVideos.slice(1, 5);
 const getVideoHref = (id: string) => `/videos/${stripExt(id)}/`;
-const getVideoThumbnail = (youtubeId: string) => `https://i.ytimg.com/vi/${youtubeId}/hqdefault.jpg`;
-const getVideoSummary = (entry: { data: { keyPoints?: string[]; tldr: string; description: string } }) => {
-  const keyPointSummary = entry.data.keyPoints?.filter(Boolean).join(' ');
-  return keyPointSummary || entry.data.tldr || entry.data.description;
-};
+const getVideoThumbnail = (youtubeId: string) => `https://i.ytimg.com/vi/${youtubeId}/hq720.jpg`;
 const social = listSocial('videos');
 ---
 
@@ -62,7 +56,7 @@ const social = listSocial('videos');
   seoTitle="短影音｜本日有據 Evidence Today"
   category="video"
   breadcrumbItems={[{ label: '首頁', href: '/' }, { label: '短影音' }]}
-  totalItems={categorizedVideos.length}
+  totalItems={categorizedVideos.length || undefined}
 >
   <section class="videos-hero" aria-labelledby="videos-hero-title">
     <div class="videos-hero__content">
@@ -71,59 +65,25 @@ const social = listSocial('videos');
       <p class="subtitle">所有影片同步來自本日有據 YouTube Shorts。</p>
       <a class="videos-hero__link" href={YOUTUBE_CHANNEL_URL} target="_blank" rel="noopener noreferrer">前往 YouTube 頻道</a>
     </div>
-    <dl class="videos-hero__stats" aria-label="短影音內容統計">
-      <div>
-        <dt>{categorizedVideos.length}</dt>
-        <dd>支短影音</dd>
-      </div>
-      <div>
-        <dt>{visibleCategories.length}</dt>
-        <dd>主題分類</dd>
-      </div>
-      <div>
-        <dt>{curatedVideos.length}</dt>
-        <dd>精選整理</dd>
-      </div>
-    </dl>
+    {categorizedVideos.length > 0 && (
+      <p class="videos-hero__stats">{categorizedVideos.length} 支短影音，分成 {visibleCategories.length} 個主題</p>
+    )}
   </section>
 
-  {primaryFeaturedVideo && (
+  {featuredVideos.length > 0 && (
     <section class="curated" aria-labelledby="curated-videos-title">
-      <div class="curated__header">
-        <p class="curated__eyebrow">YouTube Shorts 精選</p>
-        <h2 id="curated-videos-title">精選短影音整理</h2>
+      <h2 id="curated-videos-title">精選短影音整理</h2>
+      <div class="curated-grid">
+        {featuredVideos.map((entry) => (
+          <a class="curated-card" href={getVideoHref(entry.id)}>
+            <span class="curated-card__thumb">
+              <img src={getVideoThumbnail(entry.data.youtubeId)} alt="" loading="lazy" />
+              <span class="curated-play" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span>
+            </span>
+            <h3>{entry.data.title}</h3>
+          </a>
+        ))}
       </div>
-
-      <a class="curated-feature" href={getVideoHref(primaryFeaturedVideo.id)}>
-        <div class="curated-feature__thumb">
-          <img src={getVideoThumbnail(primaryFeaturedVideo.data.youtubeId)} alt={`${primaryFeaturedVideo.data.title}影片縮圖`} loading="lazy" />
-          <span class="curated-play" aria-hidden="true">▶</span>
-        </div>
-        <div class="curated-feature__body">
-          <span class="curated-feature__label">第一精選・主編本人實錄</span>
-          <h3>{primaryFeaturedVideo.data.title}</h3>
-          <p>{getVideoSummary(primaryFeaturedVideo)}</p>
-          <span class="curated-cta">觀看重點整理 →</span>
-        </div>
-      </a>
-
-      {secondaryFeaturedVideos.length > 0 && (
-        <div class="curated-grid" aria-label="精選短影音整理">
-          {secondaryFeaturedVideos.map((entry) => (
-            <a class="curated-card" href={getVideoHref(entry.id)}>
-              <div class="curated-card__thumb">
-                <img src={getVideoThumbnail(entry.data.youtubeId)} alt={`${entry.data.title}影片縮圖`} loading="lazy" />
-                <span class="curated-play curated-play--small" aria-hidden="true">▶</span>
-              </div>
-              <div class="curated-card__body">
-                <h3>{entry.data.title}</h3>
-                <p>{getVideoSummary(entry)}</p>
-                <span class="curated-cta">觀看整理 →</span>
-              </div>
-            </a>
-          ))}
-        </div>
-      )}
     </section>
   )}
 
@@ -236,299 +196,141 @@ const social = listSocial('videos');
 </script>
 
 <style>
-  .videos-hero,
-  .curated,
   .video-card,
   .video-empty {
     box-shadow: var(--shadow-card);
   }
 
   .videos-hero {
-    position: relative;
     display: grid;
-    gap: clamp(1.5rem, 3vw, 3rem);
-    grid-template-columns: minmax(0, 1.35fr) minmax(16rem, 0.65fr);
-    align-items: stretch;
-    margin-bottom: 1.5rem;
-    padding: clamp(1.25rem, 3vw, 2.25rem);
-    overflow: hidden;
-    border: 1px solid color-mix(in oklch, var(--color-cat-video) 24%, var(--color-fog));
-    border-radius: calc(var(--radius-card) + 0.35rem);
-    background:
-      radial-gradient(circle at top left, color-mix(in oklch, var(--color-cat-video) 20%, transparent), transparent 34%),
-      linear-gradient(135deg, var(--color-white) 0%, color-mix(in oklch, var(--color-cat-video) 8%, var(--color-paper)) 100%);
+    gap: 1rem;
+    margin-bottom: clamp(2rem, 1.5rem + 2vw, 3.5rem);
   }
 
-  .videos-hero::after {
-    content: '';
-    position: absolute;
-    right: -5rem;
-    bottom: -7rem;
-    width: 18rem;
-    height: 18rem;
-    border-radius: 999px;
-    background: color-mix(in oklch, var(--color-coral) 14%, transparent);
-    pointer-events: none;
-  }
-
-  .videos-hero__content,
-  .videos-hero__stats {
-    position: relative;
-    z-index: 1;
+  .videos-hero h2 {
+    font-family: var(--font-serif);
+    font-size: var(--text-h1);
+    line-height: 1.3;
+    margin: 0;
   }
 
   .eyebrow {
     margin-bottom: 0.45rem;
-    font-family: var(--font-ui);
-    font-size: var(--text-meta);
     font-weight: 700;
-    letter-spacing: 0.12em;
-    color: color-mix(in oklch, var(--color-cat-video) 76%, var(--color-ink));
-    text-transform: uppercase;
-  }
-
-  .videos-hero h2 {
-    max-width: 17em;
-    margin: 0;
-    font-size: var(--text-h1);
-    line-height: 1.18;
-    letter-spacing: -0.03em;
+    color: var(--color-cat-video);
   }
 
   .subtitle {
-    max-width: 38rem;
-    margin-top: 0.85rem;
-    color: color-mix(in oklch, var(--color-ink) 76%, transparent);
+    margin: 0.75rem 0 1.25rem;
+    color: var(--color-ink-muted);
   }
 
   .videos-hero__link {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    margin-top: 1.25rem;
-    border: 1px solid color-mix(in oklch, var(--color-cat-video) 42%, var(--color-ink));
+    display: inline-block;
     border-radius: var(--radius-pill);
-    padding: 0.55rem 0.95rem;
-    color: var(--color-ink);
-    background: color-mix(in oklch, white 82%, var(--color-cat-video));
-    font-family: var(--font-ui);
-    font-size: var(--text-meta);
+    padding: 0.6rem 1.25rem;
+    background: var(--color-teal);
+    color: var(--color-white);
     font-weight: 700;
     text-decoration: none;
   }
 
   .videos-hero__link:hover {
-    color: var(--color-ink);
-    border-color: var(--color-cat-video);
-    box-shadow: var(--shadow-card-hover);
+    background: var(--color-teal-hover);
+    color: var(--color-white);
   }
 
   .videos-hero__stats {
-    display: grid;
-    gap: 0.75rem;
-    align-self: stretch;
+    color: var(--color-ink-muted);
   }
 
-  .videos-hero__stats div {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    min-height: 5.25rem;
-    border: 1px solid color-mix(in oklch, var(--color-cat-video) 18%, var(--color-fog));
-    border-radius: var(--radius-card);
-    padding: 1rem;
-    background: color-mix(in oklch, white 84%, transparent);
-    text-align: center;
-    backdrop-filter: blur(8px);
-  }
-
-  .videos-hero__stats dt {
-    font-family: var(--font-serif);
-    font-size: var(--text-h2);
-    font-weight: 700;
-    line-height: 1;
-    color: var(--color-cat-video);
-  }
-
-  .videos-hero__stats dd {
-    margin: 0.35rem 0 0;
-    font-family: var(--font-ui);
-    font-size: var(--text-meta);
-    color: color-mix(in oklch, var(--color-ink) 72%, transparent);
-  }
-
+  /* 影片本身是直式，縮圖就用直式，不再裁成橫的 */
   .curated {
-    display: grid;
-    gap: clamp(1rem, 2vw, 1.5rem);
-    margin-bottom: 1.35rem;
-    border: 1px solid color-mix(in oklch, var(--color-teal) 22%, var(--color-fog));
-    border-radius: var(--radius-card);
-    padding: clamp(1rem, 2.5vw, 1.5rem);
-    background: linear-gradient(135deg, color-mix(in oklch, var(--color-teal) 8%, var(--color-white)), var(--color-white) 64%);
+    margin-bottom: clamp(2.5rem, 2rem + 2vw, 4rem);
   }
 
-  .curated__header {
-    max-width: 44rem;
-  }
-
-  .curated__header h2,
-  .curated-feature h3,
-  .curated-card h3 {
-    margin: 0;
-    color: var(--color-ink);
-  }
-
-  .curated__header p:last-child {
-    margin: 0.45rem 0 0;
-    color: color-mix(in oklch, var(--color-ink) 72%, transparent);
-  }
-
-  .curated__eyebrow,
-  .curated-feature__label {
-    margin: 0 0 0.35rem;
-    color: color-mix(in oklch, var(--color-teal) 72%, var(--color-ink));
-    font-family: var(--font-ui);
-    font-size: var(--text-meta);
-    font-weight: 800;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-  }
-
-  .curated-feature,
-  .curated-card {
-    overflow: hidden;
-    border: 1px solid color-mix(in oklch, var(--color-fog) 84%, white);
-    border-radius: calc(var(--radius-card) - 0.1rem);
-    color: var(--color-ink);
-    background: var(--color-white);
-    text-decoration: none;
-    transition:
-      transform 0.16s ease,
-      box-shadow 0.16s ease,
-      border-color 0.16s ease;
-  }
-
-  .curated-feature:hover,
-  .curated-card:hover {
-    transform: translateY(-3px);
-    border-color: color-mix(in oklch, var(--color-teal) 38%, var(--color-fog));
-    box-shadow: var(--shadow-card-hover);
-  }
-
-  .curated-feature {
-    display: grid;
-    grid-template-columns: minmax(16rem, 0.86fr) minmax(0, 1fr);
-    align-items: stretch;
-  }
-
-  .curated-feature__thumb,
-  .curated-card__thumb {
-    position: relative;
-    overflow: hidden;
-    background: var(--color-fog);
-  }
-
-  .curated-feature__thumb {
-    min-height: 17rem;
-  }
-
-  .curated-card__thumb {
-    aspect-ratio: 16 / 9;
-  }
-
-  .curated-feature__thumb img,
-  .curated-card__thumb img {
-    width: 100%;
-    height: 100%;
-    display: block;
-    object-fit: cover;
-  }
-
-  .curated-play {
-    position: absolute;
-    inset: 50% auto auto 50%;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 3.25rem;
-    height: 3.25rem;
-    border-radius: 999px;
-    color: var(--color-white);
-    background: oklch(0 0 0 / 0.48);
-    font-size: var(--text-h3);
-    transform: translate(-50%, -50%);
-  }
-
-  .curated-play--small {
-    width: 2.5rem;
-    height: 2.5rem;
-    font-size: var(--text-body);
-  }
-
-  .curated-feature__body,
-  .curated-card__body {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-  }
-
-  .curated-feature__body {
-    justify-content: center;
-    padding: clamp(1.15rem, 3vw, 2rem);
-  }
-
-  .curated-feature h3 {
+  .curated h2 {
+    margin: 0 0 1.25rem;
     font-size: var(--text-h2);
-    line-height: 1.25;
-  }
-
-  .curated-feature p,
-  .curated-card p {
-    color: color-mix(in oklch, var(--color-ink) 72%, transparent);
-    line-height: 1.7;
-  }
-
-  .curated-feature p {
-    margin: 0.8rem 0 1rem;
   }
 
   .curated-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: clamp(0.85rem, 2vw, 1.1rem);
+    gap: 1.5rem clamp(1rem, 2vw, 1.5rem);
   }
 
   .curated-card {
-    display: flex;
-    flex-direction: column;
+    color: inherit;
+    text-decoration: none;
   }
 
-  .curated-card__body {
-    flex: 1;
-    padding: 1rem;
+  .curated-card__thumb {
+    position: relative;
+    display: block;
+    aspect-ratio: 9 / 16;
+    overflow: hidden;
+    border-radius: var(--radius-card);
+    background: var(--color-navy);
+  }
+
+  .curated-card__thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: opacity 0.18s ease;
+  }
+
+  .curated-card:hover img {
+    opacity: 0.85;
+  }
+
+  .curated-play {
+    position: absolute;
+    left: 0.9rem;
+    bottom: 0.9rem;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 50%;
+    background: var(--color-white);
+    color: var(--color-ink);
   }
 
   .curated-card h3 {
+    margin: 0.85rem 0 0;
     font-size: var(--text-body);
-    line-height: 1.45;
+    line-height: 1.5;
   }
 
-  .curated-card p {
-    display: -webkit-box;
-    flex: 1;
-    margin: 0.55rem 0 0.85rem;
-    overflow: hidden;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 3;
-  }
-
-  .curated-cta {
-    margin-top: auto;
+  .curated-card:hover h3 {
     color: var(--color-teal);
-    font-family: var(--font-ui);
-    font-size: var(--text-meta);
-    font-weight: 800;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  /* 第一支是主編本人，窄螢幕放大成整排，五支剛好排滿 */
+  .curated-card:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .curated-card:first-child .curated-card__thumb {
+    aspect-ratio: 4 / 5;
+  }
+
+  @media (min-width: 640px) {
+    .curated-grid {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+
+    .curated-card:first-child {
+      grid-column: auto;
+    }
+
+    .curated-card:first-child .curated-card__thumb {
+      aspect-ratio: 9 / 16;
+    }
   }
 
   .video-tabs {
@@ -701,47 +503,11 @@ const social = listSocial('videos');
     margin-left: 0.25rem;
   }
 
-  @media (max-width: 52rem) {
-    .videos-hero {
-      grid-template-columns: 1fr;
-    }
-
-    .videos-hero__stats {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-
-    .curated-feature {
-      grid-template-columns: 1fr;
-    }
-
-    .curated-feature__thumb {
-      min-height: auto;
-      aspect-ratio: 16 / 9;
-    }
-  }
-
   @media (max-width: 34rem) {
-    .videos-hero__stats {
-      grid-template-columns: 1fr;
-    }
-
     .video-card__meta {
       align-items: flex-start;
       flex-direction: column;
       gap: 0.45rem;
-    }
-
-    .curated-feature {
-      grid-template-columns: 1fr;
-    }
-
-    .curated-feature__thumb {
-      min-height: auto;
-      aspect-ratio: 16 / 9;
-    }
-
-    .curated-grid {
-      grid-template-columns: 1fr;
     }
   }
 </style>

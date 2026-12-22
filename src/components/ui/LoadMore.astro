@@ -12,15 +12,17 @@ interface Props {
   /** 列表容器的 id；容器的直接子元素就是一個項目 */
   target: string;
   page?: number;
+  /** 一開始顯示幾個，預設同 page；首篇放大的列表（.lead-grid）傳 page+1 */
+  first?: number;
   /** 按鈕上的量詞，例如「篇」「個」 */
   unit?: string;
 }
 
-const { target, page = 24, unit = '篇' } = Astro.props;
+const { target, page = 24, first = page, unit = '篇' } = Astro.props;
 ---
 
 <div class="load-more-wrap">
-  <button type="button" class="load-more" data-load-more data-target={target} data-page={page} data-unit={unit} hidden>
+  <button type="button" class="load-more" data-load-more data-target={target} data-page={page} data-first={first} data-unit={unit} hidden>
     載入更多
   </button>
 </div>
@@ -32,7 +34,7 @@ const { target, page = 24, unit = '篇' } = Astro.props;
     const items = [...list.children] as HTMLElement[];
     const page = Number(btn.dataset.page) || 24;
     const unit = btn.dataset.unit ?? '篇';
-    let limit = page;
+    let limit = Number(btn.dataset.first) || page;
 
     const render = () => {
       // 用 style.display 而不是 hidden 屬性：卡片元件根節點自己設了 display:flex／block，會蓋掉 [hidden]

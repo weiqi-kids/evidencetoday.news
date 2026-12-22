@@ -300,13 +300,131 @@ img {
 
 .prose th,
 .prose td {
-  padding: 0.5em 0.75em;
+  padding: 0.75em 1em;
   border-bottom: 1px solid var(--color-fog);
   text-align: left;
+  vertical-align: top;
+  line-height: 1.6;
 }
 
-.prose th {
-  font-weight: 600;
+.prose thead th {
+  font-weight: 700;
+  color: var(--color-white);
+  background-color: var(--color-teal);
+  border-bottom: 0;
+}
+
+.prose tbody td:first-child {
+  font-weight: 700;
+}
+
+/* ---- 長文節奏（class 由 src/utils/rehype-article-rhythm.mjs 產生）---- */
+
+.prose .table-wrap {
+  margin-block: 1.75em;
+  overflow-x: auto;
+  border-radius: var(--radius-sm);
+  background-color: var(--color-white);
+}
+
+.prose .table-wrap tr:last-child td {
+  border-bottom: 0;
+}
+
+.prose .table-wrap > table {
+  display: table;
+}
+
+/* 句末來源：讀正文時退後，要查時看得到 */
+.prose .src,
+.prose .src a {
+  color: var(--color-ink-muted);
+  font-weight: 400;
+}
+
+.prose .src a {
+  text-decoration-color: color-mix(in oklch, var(--color-ink) 25%, transparent);
+}
+
+.prose .src a:hover {
+  color: var(--color-teal);
+}
+
+.prose .sec {
+  margin-top: 2.75em;
+  padding-top: 2em;
+  border-top: 1px solid var(--color-fog);
+}
+
+.prose .sec > h2 {
+  margin-top: 0;
+}
+
+.prose .sec__answer {
+  margin-top: 0.6em;
+  font-size: var(--text-h3);
+  line-height: 1.6;
+  color: var(--color-teal);
+}
+
+.prose .sec__more > * + * {
+  margin-top: 1.25em;
+}
+
+.prose .sec__more > h3 {
+  margin-top: 2em;
+}
+
+.prose .sec__more {
+  margin-top: 1.25em;
+}
+
+.prose .sec__toggle {
+  display: none;
+  min-height: 2.75rem;
+  margin-top: 0.5rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-teal);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+.prose[data-brief] .sec {
+  margin-top: 1.25em;
+  padding-top: 1.25em;
+}
+
+.prose[data-brief] .sec__toggle {
+  display: inline-block;
+}
+
+.prose[data-brief] .sec:not([data-open]) .sec__more {
+  display: none;
+}
+
+/* ---- 圖表共用外框（KeyNumbers / DecisionFlow / LevelScale）---- */
+
+.et-chart {
+  margin: 2em 0;
+  padding: clamp(1.25rem, 0.9rem + 1.6vw, 2rem);
+  border-radius: var(--radius-card);
+  background-color: var(--color-white);
+}
+
+.et-chart__title {
+  margin-bottom: 1.25rem;
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--color-ink-muted);
+}
+
+.et-chart__caption {
+  margin: 1rem 0 0;
+  color: var(--color-ink-muted);
 }
 
 /* ============================================================================
@@ -544,9 +662,44 @@ a {
   max-width: 100%;
 }
 
-.prose table {
-  display: block;
-  overflow-x: auto;
+/* 手機：三欄以上的表格改成一列一張小卡，欄名寫在值前面（不再把字擠成一直條） */
+@media not all and (min-width: 768px) {
+  .prose .table-wrap--stack thead {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+
+  .prose .table-wrap--stack :is(table, tbody, tr, td) {
+    display: block;
+  }
+
+  .prose .table-wrap--stack tr {
+    padding: 1rem;
+    border-bottom: 1px solid var(--color-fog);
+  }
+
+  .prose .table-wrap--stack tr:last-child {
+    border-bottom: 0;
+  }
+
+  .prose .table-wrap--stack td {
+    padding: 0.25rem 0;
+    border-bottom: 0;
+  }
+
+  .prose .table-wrap--stack td:first-child {
+    font-size: var(--text-h3);
+    color: var(--color-teal);
+  }
+
+  .prose .table-wrap--stack td:not(:first-child)::before {
+    content: attr(data-label);
+    display: block;
+    color: var(--color-ink-muted);
+  }
 }
 
 /* 2026-11-28：原本這裡有一段首頁 Hero 覆寫（52%／48% 兩欄、用透明字加 ::before 蓋掉原始文案、手機版 badge 與 trust card 調整）。
@@ -556,10 +709,65 @@ a {
 @media (max-width: 640px) {
   .category-grid,
   .latest-grid,
-  .myths-grid,
-  .ingredients-grid,
   .trends-layout,
   .podcast-layout {
     grid-template-columns: 1fr !important;
+  }
+}
+
+/* 手機：同類卡片一排左右滑（露出下一張的邊），不再一張張直排把頁面拉長。≥640 回到各頁自己的格線。
+   選擇器寫兩次 .swipe-row 是為了蓋過元件 scoped 的 grid-template-columns，不用 !important。 */
+@media not all and (min-width: 640px) {
+  body .swipe-row.swipe-row {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: 80%;
+    margin-inline: calc(var(--space-page-x) * -1);
+    padding-inline: var(--space-page-x);
+    padding-bottom: 0.75rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--space-page-x);
+    scrollbar-width: thin;
+  }
+
+  .swipe-row > * {
+    scroll-snap-align: start;
+  }
+}
+
+/* 清單頁：第一篇放大成整排（圖左文右），其餘照原格線。各卡片元件的根節點都是 <a>，外面可能包一層。 */
+@media (min-width: 640px) {
+  .lead-grid > :first-child {
+    grid-column: 1 / -1;
+  }
+
+  .lead-grid > a:first-child,
+  .lead-grid > :first-child > a {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    align-items: center;
+  }
+
+  .lead-grid > :first-child [class$='-card__bar'] {
+    display: none;
+  }
+
+  .lead-grid > :first-child :is(img, .news-card__img-wrap) {
+    height: 100%;
+    aspect-ratio: 16 / 9;
+  }
+
+  .lead-grid > :first-child [class$='-card__body'] {
+    padding: clamp(1.25rem, 3vw, 2.75rem);
+  }
+
+  .lead-grid > :first-child h3[class] {
+    font-size: var(--text-h2);
+    line-height: 1.4;
+  }
+
+  .lead-grid > :first-child p[class] {
+    -webkit-line-clamp: 4;
   }
 }
