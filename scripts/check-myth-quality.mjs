@@ -13,7 +13,7 @@ const MYTH_DIR = 'src/content/myths';
 // （fecal-transplant-cancer-cure-myth、nail-vertical-ridges-disease-myth，皆 08-07 產出後
 // 未經放行、needsEditorialReview: false）正式放行為 published，值才隨之調到 118。
 // 順序永遠是「先改稿的 status，再調這個數字」，反過來就會重演上面兩次。
-const EXPECTED_PUBLISHED_COUNT = 141;   // 2026-11-22：+4（補稿第三批 12/20–12/29），與 status: published 同一個 commit
+const EXPECTED_PUBLISHED_COUNT = 143;   // 2026-12-22：+2（2027-01 第一週批次 1/1、1/3 闢謠），與 status: published 同一個 commit
 const FORBIDDEN = [
   'TODO',
   'source needed',
