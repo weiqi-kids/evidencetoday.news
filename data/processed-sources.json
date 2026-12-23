@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "lastRun": "2026-12-23T06:17:00+08:00",
+  "lastRun": "2026-12-24T06:40:48+08:00",
   "processed": {
     "https://www.nature.com/articles/s41591-026-04239-3": {
       "processedAt": "2026-12-15T06:38:25+08:00",
@@ -1333,6 +1333,98 @@
     "https://www.cdc.gov.tw/Bulletin/Detail/c6Uur9_5S5ZfyzswypcMmA?typeid=9": {
       "processedAt": "2026-12-23T06:17:00+08:00",
       "outputFile": "src/content/news/radar-2026-12-23-06-01.md"
+    },
+    "https://pubmed.ncbi.nlm.nih.gov/43103397/": {
+      "processedAt": "2026-12-24T06:40:48+08:00",
+      "outputFile": "src/content/news/radar-2026-12-24-06-01.md"
+    },
+    "PMID:43103397": {
+      "processedAt": "2026-12-24T06:40:48+08:00",
+      "outputFile": "src/content/news/radar-2026-12-24-06-01.md"
+    },
+    "https://pubmed.ncbi.nlm.nih.gov/37097362/": {
+      "processedAt": "2026-12-24T06:40:48+08:00",
+      "outputFile": "src/content/news/radar-2026-12-24-06-01.md"
+    },
+    "PMID:37097362": {
+      "processedAt": "2026-12-24T06:40:48+08:00",
+      "outputFile": "src/content/news/radar-2026-12-24-06-01.md"
+    },
+    "https://www.nhlbi.nih.gov/health/sleep-deprivation/healthy-sleep-habits": {
+      "processedAt": "2026-12-24T06:40:48+08:00",
+      "outputFile": "src/content/news/radar-2026-12-24-06-01.md"
+    },
+    "https://www.nccih.nih.gov/health/melatonin-what-you-need-to-know": {
+      "processedAt": "2026-12-24T06:40:48+08:00",
+      "outputFile": "src/content/news/radar-2026-12-24-06-01.md"
+    },
+    "https://pubmed.ncbi.nlm.nih.gov/43215971": {
+      "processedAt": "2026-12-24T06:40:48+08:00",
+      "outputFile": null
+    },
+    "PMID:43215971": {
+      "processedAt": "2026-12-24T06:40:48+08:00",
+      "outputFile": null
+    },
+    "https://pubmed.ncbi.nlm.nih.gov/42143317/": {
+      "processedAt": "2026-12-24T06:40:48+08:00",
+      "outputFile": null
+    },
+    "PMID:42143317": {
+      "processedAt": "2026-12-24T06:40:48+08:00",
+      "outputFile": null
+    },
+    "https://who.int/news/item/22-12-2026-ipc-south-sudan-food-insecurity-and-malnutrition--analysis": {
+      "processedAt": "2026-12-24T06:40:48+08:00",
+      "outputFile": null
+    },
+    "https://www.who.int/news-room/events/detail/2026/07/06/default-calendar/forty-ninth-session-of-the-fao-who-codex-alimentarius-commission-adopts-new-standards": {
+      "processedAt": "2026-12-24T06:40:48+08:00",
+      "outputFile": null
+    },
+    "https://www.mohw.gov.tw/cp-2704-86886-1.html": {
+      "processedAt": "2026-12-24T06:40:48+08:00",
+      "outputFile": null
+    },
+    "https://www.cdc.gov.tw/Bulletin/Detail/AXG37sOc0tSeYH5Utn2ndw?typeid=9": {
+      "processedAt": "2026-12-24T06:40:48+08:00",
+      "outputFile": null
+    },
+    "https://www.cdc.gov.tw/Bulletin/Detail/6On9bIw5j_JtIWGywBxNrA?typeid=9": {
+      "processedAt": "2026-12-24T06:40:48+08:00",
+      "outputFile": null
+    },
+    "https://www.cdc.gov.tw/Bulletin/Detail/GWRkQ03fZuKKWwdv191UyQ?typeid=9": {
+      "processedAt": "2026-12-24T06:40:48+08:00",
+      "outputFile": null
+    },
+    "https://www.cdc.gov.tw/Bulletin/Detail/5gJTj70wu9L3psY5kQLUuA?typeid=9": {
+      "processedAt": "2026-12-24T06:40:48+08:00",
+      "outputFile": null
+    },
+    "https://www.nature.com/articles/s41387-025-00399-2": {
+      "processedAt": "2026-12-24T06:40:48+08:00",
+      "outputFile": null
+    },
+    "https://www.sciencedaily.com/releases/2026/12/261217201321.htm": {
+      "processedAt": "2026-12-24T06:40:48+08:00",
+      "outputFile": null
+    },
+    "https://www.sciencedaily.com/releases/2026/07/260716023605.htm": {
+      "processedAt": "2026-12-24T06:40:48+08:00",
+      "outputFile": null
+    },
+    "https://www.sciencedaily.com/releases/2026/12/261222034052.htm": {
+      "processedAt": "2026-12-24T06:40:48+08:00",
+      "outputFile": null
+    },
+    "http://www.sciencedaily.com/releases/2026/10/261023003337.htm": {
+      "processedAt": "2026-12-24T06:40:48+08:00",
+      "outputFile": null
+    },
+    "https://pubmed.ncbi.nlm.nih.gov/43131738/": {
+      "processedAt": "2026-12-24T06:40:48+08:00",
+      "outputFile": null
     }
   }
 }
