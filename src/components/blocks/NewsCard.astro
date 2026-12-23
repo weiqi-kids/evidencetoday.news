@@ -8,6 +8,7 @@
 //
 // props 一律收「已解析好的字串」，解析（getDisplayTitle / getNewsCategory /
 // getNewsThumbnail / fmtDate）留在呼叫端，比照 ArticleCard 的慣例。
+import Title from '@/components/ui/Title.astro';
 import { resolveCover } from '@/utils/local-cover';
 
 interface Props {
@@ -30,7 +31,7 @@ const src = resolveCover(image, 'card') ?? image;
   <div class="story__media"><img class="story__img" src={src} alt="" loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : undefined} decoding="async" /></div>
   <div class="story__body">
     <p class="story__kicker">{category}</p>
-    <h3 class="story__title">{title}</h3>
+    <h3 class="story__title"><Title text={title} /></h3>
     <p class="story__desc">{summary}</p>
     <time class="story__meta">{date}</time>
   </div>

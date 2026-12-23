@@ -154,7 +154,13 @@ const stepVars = stepArt.map((src, i) => (src ? `--step-${i + 1}: url(${src})` :
     border: 2px dashed color-mix(in oklch, var(--color-ink) 35%, transparent);
   }
 
+  /* 沒有特別排版的清單（聯絡方式）：項目符號留在頁面內 */
+  .ab__body > ul {
+    padding-inline-start: 1.25em;
+  }
+
   /* 內容形式 */
+  .ab--forms .ab__body > ul,
   .ab--forms ul {
     list-style: none;
     margin: 1.25rem 0 0;

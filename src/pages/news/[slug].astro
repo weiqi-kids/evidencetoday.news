@@ -1,4 +1,5 @@
 ---
+import Title from '@/components/ui/Title.astro';
 import { getCollection, getEntry } from 'astro:content';
 import Base from '@/layouts/Base.astro';
 import EditButton from '@/components/editor/EditButton.svelte';
@@ -187,7 +188,7 @@ const breadcrumbSchema = {
         </time>
         <div class="news-head__text">
           <span class="news-head__cat">{category}</span>
-          <h1>{displayTitle}</h1>
+          <h1><Title text={displayTitle} /></h1>
           {data.subtitle && <p class="news-head__sub">{data.subtitle}</p>}
           <p class="news-head__byline">本日有據編輯室整理 · 主編 <a href="/authors/luo-yang/" rel="author">羅揚</a> 審定{newsReviewerLabel && (<> · 審閱：<a href="/disclosure/">{newsReviewerLabel}</a></>)}</p>
         </div>

@@ -1,4 +1,5 @@
 ---
+import Title from '@/components/ui/Title.astro';
 import List from '@/layouts/List.astro';
 import { getCollection } from 'astro:content';
 import VerdictBadge from '@/components/ui/VerdictBadge.astro';
@@ -42,7 +43,7 @@ const crumbSchema = buildBreadcrumbList([{ label: '首頁', href: '/' }, { label
       <a href={`/myths/${m.id.replace(/\.[^.]+$/, '')}/`}>
         <img src={resolveCover(m.data.coverImage, 'card') ?? '/og-thumb/myths.webp'} alt={m.data.coverAlt || ''} loading={idx < 4 ? 'eager' : 'lazy'} fetchpriority={idx === 0 ? 'high' : undefined} decoding="async" />
         <div class="myth-item__text">
-          <h2>{m.data.title}</h2>
+          <h2><Title text={m.data.title} /></h2>
           <p>{m.data.cardConclusion || m.data.verdictSummary}</p>
         </div>
         <div class="myth-item__verdict">

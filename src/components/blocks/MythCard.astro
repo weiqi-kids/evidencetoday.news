@@ -1,4 +1,5 @@
 ---
+import Title from '@/components/ui/Title.astro';
 import { resolveCover } from '@/utils/local-cover';
 import VerdictBadge from '../ui/VerdictBadge.astro';
 import type { MythVerdict } from '@/utils/myths/schema';
@@ -27,7 +28,7 @@ const safeCoverImage = resolveCover(coverImage, 'card') ?? '/og-thumb/myths.webp
   <div class="story__media"><img class="story__img" src={safeCoverImage} alt={coverAlt || ''} loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : undefined} decoding="async" /></div>
   <div class="story__body">
     <VerdictBadge verdict={verdict} size="sm" />
-    <h3 class="story__title">{title}</h3>
+    <h3 class="story__title"><Title text={title} /></h3>
     <p class="story__desc">{verdictSummary}</p>
     <p class="story__meta">{date}</p>
   </div>

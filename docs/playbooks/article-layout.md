@@ -265,3 +265,13 @@
 - `.lead-grid`（global.css）：清單第一篇 ≥640 放大成整排（圖左文右）。用它的列表一開始要多顯示一個（`LoadMore` 的 `first={25}`；文章、闢謠頁的篩選程式各自處理），最後才不會落單。
 - `blocks/CompactRow.astro`：小圖＋標題＋一行，給「次要但要能掃到」的清單。
 - `layouts/Policy.astro`：自動從 h2 產生「本頁內容」目錄（≥1024 在左欄）；`variant="wide"` 給自己排版的頁（`/about`）。
+
+## 2026-12-24 編輯版面（與上文衝突時以本節為準）
+
+共用規則見 [`editorial-layout.md`](./editorial-layout.md)。
+
+- **`Article.astro`**：標題、作者資訊與封面在上，正文單欄；目錄 ≥1024 在左欄、手機收合。`under-title`、`inread`、`after-content` 三個 slot 給頁型放自己的內容。
+- **重點摘要**（`TldrBox`）：粗線加宋體首句，沒有底色框。
+- **正文寬度**：<1024 吃滿欄寬，≥1024 才限制行長。
+- **闢謠頁**：頁首襯底色，插圖在左，標題、判定、刻度在右；內文區塊標題在左、內容在右。
+- **延伸閱讀**：正文中段用 `InRead`，文末用 `.stories`。

@@ -1,4 +1,5 @@
 ---
+import Title from '@/components/ui/Title.astro';
 import Base from '@/layouts/Base.astro';
 import Breadcrumb from '@/components/ui/Breadcrumb.astro';
 import AuthorMeta from '@/components/blocks/AuthorMeta.astro';
@@ -48,7 +49,7 @@ const {
       {coverImage && <img src={coverImage} alt={coverAlt || ''} fetchpriority="high" />}
       <div class="media-hero__text">
         <slot name="kicker" />
-        <h1>{heading}</h1>
+        <h1><Title text={heading} /></h1>
         <slot name="summary" />
         <AuthorMeta publishDate={publishDate} updatedDate={updatedDate} />
         <slot name="player" />

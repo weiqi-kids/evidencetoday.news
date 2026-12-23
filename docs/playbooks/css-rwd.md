@@ -109,3 +109,7 @@ pnpm build          # 零錯誤才算通過
 | `src/styles/variables.css` | oklch design tokens、字體與字級階梯（唯一可寫顏色的地方） |
 | `src/styles/global.css` | typography 變數 + reset + prose + container + RWD fixes |
 | `scripts/check-design.mjs` | 六條規則的守門實作 |
+
+## 8. 共用版面 class（2026-12-24）
+
+`.story`、`.stories`、`.stories-rows`、`.sec-head`、`.tabs`、`.load-more` 的用途與平板規則見 [`editorial-layout.md`](./editorial-layout.md)。先用這些，不要在頁面裡重寫一套格線。

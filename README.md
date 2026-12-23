@@ -112,6 +112,7 @@ pnpm check:google    # Google 資料存取權限自檢
 | 任務 | 看哪份 |
 |---|---|
 | CSS / RWD 規範、設計規範 v2 六條 | [docs/playbooks/css-rwd.md](./docs/playbooks/css-rwd.md) |
+| 全站版面語言、共用 class、標題換行、短影音元件 | [docs/playbooks/editorial-layout.md](./docs/playbooks/editorial-layout.md) |
 | 改 design tokens（顏色 / 字體 / 間距） | [docs/playbooks/design-tokens.md](./docs/playbooks/design-tokens.md) |
 | 改文章 / 闢謠 / 成分解析排版（Article.astro variant） | [docs/playbooks/article-layout.md](./docs/playbooks/article-layout.md) |
 | 改導覽列 TopNav | [docs/playbooks/topnav.md](./docs/playbooks/topnav.md) |

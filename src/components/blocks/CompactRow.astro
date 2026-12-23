@@ -1,5 +1,6 @@
 ---
 /** 精簡列：小圖＋標題＋一行補充。用在「次要但要能掃到」的清單（專題頁其餘文章、成分），不取代主要卡片。 */
+import Title from '@/components/ui/Title.astro';
 import { resolveCover } from '@/utils/local-cover';
 
 interface Props {
@@ -16,7 +17,7 @@ const src = resolveCover(coverImage, 'card');
 <a href={href} class="row">
   {src && <img class="row__img" src={src} alt="" loading="lazy" decoding="async" />}
   <span class="row__text">
-    <span class="row__title">{title}</span>
+    <span class="row__title"><Title text={title} /></span>
     {note && <span class="row__note">{note}</span>}
   </span>
 </a>

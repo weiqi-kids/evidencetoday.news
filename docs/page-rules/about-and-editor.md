@@ -29,3 +29,5 @@
 - 三處敘述須一致：`src/data/authors.ts` 的 `description`、`src/data/policies/about.md` 主編簡介、作者頁敘述。改一處要同步。
 
 > 2026-12-22：`/about` 文字仍只寫在 `src/data/policies/about.md`（每節包 `<section class="ab">`），排版全在 `src/pages/about.astro`。證據分層的階梯靠 `ol` 的第 1–5 項順序上色，調整順序要一起改 CSS。
+
+> 2026-12-24：主編頁順序為肖像與基本資料 → 為什麼做本日有據 → 代表文章（三組，照片左右交錯）→ Podcast → 短影音 → 專業背景。文字沿用原稿。共用規則見 [`../playbooks/editorial-layout.md`](../playbooks/editorial-layout.md)。

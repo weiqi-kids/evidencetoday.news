@@ -1,4 +1,5 @@
 ---
+import Title from '@/components/ui/Title.astro';
 import List from '@/layouts/List.astro';
 import { resolveCover } from '@/utils/local-cover';
 import { getCollection } from 'astro:content';
@@ -69,7 +70,7 @@ const crumbSchema = buildBreadcrumbList([{ label: '首頁', href: '/' }, { label
           <img src={n.image} alt={n.alt} loading={idx < 3 ? 'eager' : 'lazy'} fetchpriority={idx === 0 ? 'high' : undefined} decoding="async" />
           <div>
             <span class="timeline__cat">{n.category}</span>
-            <h2>{n.title}</h2>
+            <h2><Title text={n.title} /></h2>
             <p>{n.summary}</p>
           </div>
         </a>
@@ -235,12 +236,18 @@ const crumbSchema = buildBreadcrumbList([{ label: '首頁', href: '/' }, { label
     }
 
     .timeline li:first-child h2 {
-      font-size: var(--text-h1);
+      font-size: var(--text-h2);
       line-height: 1.35;
     }
 
     .timeline li:first-child p {
       -webkit-line-clamp: 5;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .timeline li:first-child h2 {
+      font-size: var(--text-h1);
     }
   }
 </style>

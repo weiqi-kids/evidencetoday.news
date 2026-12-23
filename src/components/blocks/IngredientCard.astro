@@ -1,4 +1,5 @@
 ---
+import Title from '@/components/ui/Title.astro';
 import { resolveCover } from '@/utils/local-cover';
 
 interface Props {
@@ -37,7 +38,7 @@ const mappedEvidence = uniqueEvidence
   <div class="story__media"><img class="story__img" src={src} alt={coverAlt || ''} loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : undefined} decoding="async" /></div>
   <div class="story__body">
     <p class="story__kicker">{titleEn?.split(/[(（]/)[0].trim() || '成分解析'}</p>
-    <h3 class="story__title">{title}</h3>
+    <h3 class="story__title"><Title text={title} /></h3>
     <p class="story__desc">{description}</p>
     {mappedEvidence.length > 0 && <p class="story__meta">證據：{mappedEvidence.slice(0, 2).join('、')}</p>}
   </div>

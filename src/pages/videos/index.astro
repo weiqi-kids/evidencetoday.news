@@ -106,10 +106,19 @@ const social = listSocial('videos');
 
   .shelf-head h2 {
     font-family: var(--font-serif);
-    padding-inline-end: 8rem;
   }
 
-  @media (min-width: 1024px) {
+  /* 手機：那一類只有一支時，封面在左、標題在右 */
+  @media not all and (min-width: 640px) {
+    .shelf-small :global(.short:only-child) {
+      grid-column: 1 / span 2;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 1rem;
+      align-items: center;
+    }
+  }
+
+  @media (min-width: 640px) {
     .shelves {
       grid-template-columns: repeat(5, minmax(0, 1fr));
       column-gap: clamp(1rem, 0.75rem + 1vw, 1.75rem);
@@ -127,8 +136,11 @@ const social = listSocial('videos');
       grid-auto-columns: calc((100% - (var(--n) - 1) * clamp(1rem, 0.75rem + 1vw, 1.75rem)) / var(--n));
     }
 
-    .shelf-small h2 {
-      padding-inline-end: 0;
+  }
+
+  @media (min-width: 1024px) {
+    .shelves > :not(.shelf-small) h2 {
+      padding-inline-end: 8rem;
     }
   }
 </style>

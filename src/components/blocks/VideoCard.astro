@@ -1,4 +1,5 @@
 ---
+import Title from '@/components/ui/Title.astro';
 interface Props {
   title: string;
   tldr: string;
@@ -23,7 +24,7 @@ const thumbnailUrl = `https://i.ytimg.com/vi/${youtubeId}/hq720.jpg`;
   </div>
   <div class="story__body">
     <p class="story__kicker">短影音</p>
-    <h3 class="story__title">{title}</h3>
+    <h3 class="story__title"><Title text={title} /></h3>
     {!compact && <p class="story__desc">{tldr}</p>}
   </div>
 </a>

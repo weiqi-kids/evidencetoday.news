@@ -1,4 +1,5 @@
 ---
+import Title from '@/components/ui/Title.astro';
 import List from '@/layouts/List.astro';
 import { getCollection } from 'astro:content';
 import { getPublishedPodcasts, podcastTitle, stripPodcastSlug } from '@/utils/podcasts';
@@ -32,7 +33,7 @@ const crumbSchema = buildBreadcrumbList([{ label: '首頁', href: '/' }, { label
       {latest.data.coverImage && <img src={latest.data.coverImage} alt={latest.data.coverAlt || ''} fetchpriority="high" />}
       <span class="latest__text">
         <span class="latest__ep">EP{latest.data.episodeNumber}</span>
-        <h2>{podcastTitle(latest.data.title)}</h2>
+        <h2><Title text={podcastTitle(latest.data.title)} /></h2>
         <p>{latest.data.summary || latest.data.description}</p>
         <span class="latest__meta">{fmtDate(latest.data.publishDate)}　{latest.data.duration}</span>
         <span class="latest__go">收聽這一集</span>
@@ -49,7 +50,7 @@ const crumbSchema = buildBreadcrumbList([{ label: '首頁', href: '/' }, { label
             <a href={`/podcasts/${stripPodcastSlug(p.id)}/`}>
               <span class="episodes__no">EP{p.data.episodeNumber}</span>
               <span class="episodes__text">
-                <h3>{podcastTitle(p.data.title)}</h3>
+                <h3><Title text={podcastTitle(p.data.title)} /></h3>
                 <p>{p.data.summary || p.data.description}</p>
                 <span class="latest__meta">{fmtDate(p.data.publishDate)}　{p.data.duration}</span>
               </span>

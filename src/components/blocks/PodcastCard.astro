@@ -1,4 +1,5 @@
 ---
+import Title from '@/components/ui/Title.astro';
 import { podcastTitle } from '@/utils/podcasts';
 
 interface Props {
@@ -21,7 +22,7 @@ const dateLabel = publishDate ? publishDate.toLocaleDateString('zh-TW') : '';
   <div class="story__media"><img class="story__img" src={coverImage || '/og-thumb/podcasts.webp'} alt={coverAlt || ''} loading="lazy" decoding="async" /></div>
   <div class="story__body">
     <p class="story__kicker">Podcast EP{episodeNumber}</p>
-    <h3 class="story__title">{podcastTitle(title)}</h3>
+    <h3 class="story__title"><Title text={podcastTitle(title)} /></h3>
     <p class="story__desc">{description}</p>
     <p class="story__meta">{duration}{dateLabel && `　${dateLabel}`}</p>
   </div>

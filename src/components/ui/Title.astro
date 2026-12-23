@@ -1,0 +1,9 @@
+---
+/** 標題文字：在詞與詞之間放 <wbr>，搭配 global.css 的 :has(> wbr) 讓換行落在詞界。 */
+import { splitPhrases } from '@/utils/phrase';
+
+const { text } = Astro.props as { text: string };
+const parts = splitPhrases(text);
+---
+{/* 帶連字號的詞（5-羥基色胺酸、ASC-US）瀏覽器會在「-」後面斷行，包起來不讓它斷 */}
+{parts.map((p, i) => <>{i > 0 && <wbr />}{p.includes('-') ? <span class="nowrap">{p}</span> : p}</>)}

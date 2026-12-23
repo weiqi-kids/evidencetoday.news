@@ -197,3 +197,9 @@
 - 要真正減少 news 產出，改的是**產稿端**：`data/news-automation-config.json` 的 `scoreThreshold` / `soloArticleMinScore`、`ops/draft-cron.sh` 的門檻，以及主機 `/etc/cron.d/evidencetoday` 的執行日（不在 repo 內）。⚠️ 只調門檻卻不改 cron 執行日 ＝ 每天照樣付全額 token 跑選題卻多數空手而回，是最差組合；兩者要一起改。
 
 > 2026-12-22：TrendBubbles 已換成 `TagBars.astro`，本檔關於泡泡裁切的規則不再適用。
+
+## 2026-12-24：列表頁改日期軸
+
+- `/news/` 是日期在左、標題與摘要在中、照片在右的單欄清單，最新一則放大；同一天只印一次日期。
+- `NewsCard` 只用在多種內容混排的地方（標籤頁、相關內容），`/news/` 不用它。
+- 單篇頁首的日期放大，其餘順序不變。共用規則見 [`editorial-layout.md`](./editorial-layout.md)。

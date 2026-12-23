@@ -1,4 +1,5 @@
 ---
+import Title from '@/components/ui/Title.astro';
 import Base from '@/layouts/Base.astro';
 import Breadcrumb from '@/components/ui/Breadcrumb.astro';
 import JsonLd from '@/components/seo/JsonLd.astro';
@@ -158,7 +159,7 @@ const breadcrumbSchema = {
         <a class="topic-lead" href={`/articles/${stripExt(leadArticle.id)}/`}>
           {resolveCover(leadArticle.data.coverImage) && <img src={resolveCover(leadArticle.data.coverImage, 'full')} alt={leadArticle.data.coverAlt || ''} loading="lazy" />}
           <span class="topic-lead__body">
-            <h3>{leadArticle.data.title}</h3>
+            <h3><Title text={leadArticle.data.title} /></h3>
             <p>{leadArticle.data.description}</p>
             <span class="topic-lead__meta">{leadArticle.data.author}　{fmtDate(leadArticle.data.publishDate)}</span>
           </span>
@@ -197,7 +198,7 @@ const breadcrumbSchema = {
           {myths.map((m) => (
             <li>
               <a href={`/myths/${stripExt(m.id)}/`}>
-                <span>{m.data.title}</span>
+                <span><Title text={m.data.title} /></span>
                 <VerdictBadge verdict={m.data.verdict} size="sm" />
               </a>
             </li>
@@ -213,7 +214,7 @@ const breadcrumbSchema = {
           {ingredients.map((i) => (
             <a href={`/ingredients/${stripExt(i.id)}/`}>
               <img src={resolveCover(i.data.coverImage, 'card') ?? '/og-thumb/ingredients.webp'} alt={i.data.coverAlt || ''} loading="lazy" decoding="async" />
-              <h3>{i.data.title}</h3>
+              <h3><Title text={i.data.title} /></h3>
             </a>
           ))}
         </div>
@@ -594,6 +595,16 @@ const breadcrumbSchema = {
       max-height: calc(100vh - 8rem);
       overflow-y: auto;
       scrollbar-width: thin;
+    }
+  }
+
+  @media (min-width: 640px) and (not (min-width: 1024px)) {
+    .topic-tldr ol {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .topic-lead h3 {
+      font-size: var(--text-h3);
     }
   }
 </style>

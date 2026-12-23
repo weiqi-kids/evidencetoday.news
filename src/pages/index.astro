@@ -1,4 +1,5 @@
 ---
+import Title from '@/components/ui/Title.astro';
 import { resolveCover } from '@/utils/local-cover';
 import Base from '@/layouts/Base.astro';
 import ArticleCard from '@/components/blocks/ArticleCard.astro';
@@ -101,7 +102,7 @@ const topicGroups = TOPIC_GROUPS.map((g) => ({
         <a class="lead__main" href={`/articles/${stripExt(lead.id)}/`}>
           <img class="lead__img" src={resolveCover(lead.data.coverImage, 'full')} alt={lead.data.coverAlt || ''} fetchpriority="high" />
           <div class="lead__text">
-            <h2 class="lead__title">{lead.data.title}</h2>
+            <h2 class="lead__title"><Title text={lead.data.title} /></h2>
           </div>
           <div class="lead__deck">
             <p>{lead.data.description}</p>
@@ -112,7 +113,7 @@ const topicGroups = TOPIC_GROUPS.map((g) => ({
           {leadSide.map((a) => (
             <a class="mini" href={`/articles/${stripExt(a.id)}/`}>
               <img src={resolveCover(a.data.coverImage, 'card')} alt="" decoding="async" />
-              <h3>{a.data.title}</h3>
+              <h3><Title text={a.data.title} /></h3>
             </a>
           ))}
         </div>
@@ -128,7 +129,7 @@ const topicGroups = TOPIC_GROUPS.map((g) => ({
         <div class="myths__grid">
           <a class="myth-lead" href={`/myths/${stripExt(mythLead.id)}/`}>
             <img src={resolveCover(mythLead.data.coverImage, 'full')} alt={mythLead.data.coverAlt || ''} loading="lazy" decoding="async" />
-            <h3>{mythLead.data.title}</h3>
+            <h3><Title text={mythLead.data.title} /></h3>
             <VerdictBadge verdict={mythLead.data.verdict} size="lg" />
             <p>{mythLead.data.cardConclusion || mythLead.data.verdictSummary}</p>
           </a>
@@ -136,7 +137,7 @@ const topicGroups = TOPIC_GROUPS.map((g) => ({
             {mythList.map((m) => (
               <li>
                 <a href={`/myths/${stripExt(m.id)}/`}>
-                  <span class="ledger__claim">{m.data.title}</span>
+                  <span class="ledger__claim"><Title text={m.data.title} /></span>
                   <VerdictBadge verdict={m.data.verdict} size="sm" />
                 </a>
               </li>
@@ -155,7 +156,7 @@ const topicGroups = TOPIC_GROUPS.map((g) => ({
         <div class="articles">
           <a class="articles__lead" href={`/articles/${stripExt(articleLead.id)}/`}>
             <img src={resolveCover(articleLead.data.coverImage, 'full')} alt={articleLead.data.coverAlt || ''} loading="lazy" decoding="async" />
-            <h3>{articleLead.data.title}</h3>
+            <h3><Title text={articleLead.data.title} /></h3>
             <p>{articleLead.data.description}</p>
           </a>
           {articleSide.map((a) => (
@@ -174,7 +175,7 @@ const topicGroups = TOPIC_GROUPS.map((g) => ({
             <li>
               <a href={`/ingredients/${stripExt(i.id)}/`}>
                 <img src={resolveCover(i.data.coverImage, 'card')} alt={i.data.coverAlt || ''} loading="lazy" decoding="async" />
-                <h3>{i.data.title}</h3>
+                <h3><Title text={i.data.title} /></h3>
                 {i.data.titleEn && <span lang="en">{i.data.titleEn.split(/[(（]/)[0]}</span>}
               </a>
             </li>
@@ -192,14 +193,14 @@ const topicGroups = TOPIC_GROUPS.map((g) => ({
             {newsRest.map((n) => (
               <li>
                 <time datetime={fmtDate(n.data.publishDate)}>{monthDay(n.data.publishDate)}</time>
-                <a href={`/news/${stripExt(n.id)}/`}>{newsTitle(n)}</a>
+                <a href={`/news/${stripExt(n.id)}/`}><Title text={newsTitle(n)} /></a>
               </li>
             ))}
           </ol>
           <a class="news__lead" href={`/news/${stripExt(newsLead.id)}/`}>
             <img src={newsImage(newsLead)} alt={newsLead.data.coverAlt || ''} loading="lazy" decoding="async" />
             <time datetime={fmtDate(newsLead.data.publishDate)}>{monthDay(newsLead.data.publishDate)}</time>
-            <h3>{newsTitle(newsLead)}</h3>
+            <h3><Title text={newsTitle(newsLead)} /></h3>
             <p>{newsLead.data.summary}</p>
           </a>
         </div>
@@ -706,6 +707,19 @@ const topicGroups = TOPIC_GROUPS.map((g) => ({
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
+    /* 平板三組排成兩個加一個橫的，第三組左圖右文 */
+    .topic-set:nth-child(3):last-child {
+      display: grid;
+      grid-column: 1 / -1;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: auto 1fr;
+      column-gap: 2.5rem;
+    }
+
+    .topic-set:nth-child(3):last-child img {
+      grid-row: 1 / span 2;
+    }
+
     .cast {
       grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
       gap: clamp(1.75rem, 4vw, 4rem);
@@ -832,6 +846,11 @@ const topicGroups = TOPIC_GROUPS.map((g) => ({
     .topics__groups {
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: clamp(1.75rem, 3vw, 3rem);
+    }
+
+    .topic-set:nth-child(3):last-child {
+      display: block;
+      grid-column: auto;
     }
   }
 </style>

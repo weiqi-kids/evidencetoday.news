@@ -124,3 +124,9 @@ myths 是週更且供給面比題庫式窄，門檻獨立設得比每日型的 n
 - 生成流程、畫風規範與禁止事項見 [`docs/playbooks/editor-images.md`](../playbooks/editor-images.md)「七、AI 生成編輯插畫」
 
 > 2026-12-22：單篇改版（去卡片框、快速結論第一條放大、FAQ 與參考資料改用共用元件）見 [`../playbooks/article-layout.md`](../playbooks/article-layout.md)「2026-12-22」。
+
+## 2026-12-24：列表與單篇版面
+
+- `/myths/` 是一欄到底的清單：判定、說法、一句結論，配插圖；不用卡片格線。搜尋與篩選的交集邏輯不變。
+- 判定用「符號＋文字」，顏色走 `--verdict-color`，沒有底色膠囊。
+- 單篇頁首見 [`../playbooks/article-layout.md`](../playbooks/article-layout.md)，共用規則見 [`../playbooks/editorial-layout.md`](../playbooks/editorial-layout.md)。

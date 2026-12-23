@@ -1,4 +1,5 @@
 ---
+import Title from '@/components/ui/Title.astro';
 import { getCollection, getEntry } from 'astro:content';
 import Base from '@/layouts/Base.astro';
 import EditButton from '@/components/editor/EditButton.svelte';
@@ -108,7 +109,7 @@ const hasRelatedContent = [relatedArticles, relatedMyths, relatedIngredients, re
     <div class="video-cols">
       <header class="video-head">
         <p class="video-kicker">短影音</p>
-        <h1>{data.title}</h1>
+        <h1><Title text={data.title} /></h1>
         <p>{data.description}</p>
         <p class="video-meta">發布 {fmtDate(data.publishDate)}{modifiedDate(data) > data.publishDate ? `　更新 ${fmtDate(modifiedDate(data))}` : ''}</p>
       </header>

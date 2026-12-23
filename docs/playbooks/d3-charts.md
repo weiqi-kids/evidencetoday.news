@@ -110,4 +110,6 @@
 
 ## 2026-12-22：TrendBubbles 停用
 
-首頁與趨勢頁改用 `TagBars.astro`（見 [home-hero.md](./home-hero.md)）。能用 HTML＋CSS 表達的比較，不要用 d3。
+首頁與趨勢頁都不放 d3 圖表。能用 HTML＋CSS 表達的比較，不要用 d3。
+
+> 2026-12-24：首頁不再放粒子背景與標籤長條圖。

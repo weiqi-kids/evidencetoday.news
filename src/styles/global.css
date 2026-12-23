@@ -260,6 +260,24 @@ img {
   border-top: 1px solid var(--color-fog);
 }
 
+.prose :is(h2, h3) {
+  text-wrap: balance;
+}
+
+.prose :is(p, li) {
+  text-wrap: pretty;
+}
+
+/* 章節之間已經有 h2 的細線，稿子裡的 --- 不再疊一條 */
+.prose hr:has(+ h2),
+.prose hr:has(+ .sec),
+.prose hr:has(+ .inread),
+.prose hr:has(+ hr),
+.prose .sec hr:last-child,
+.prose .sec__more hr:last-child {
+  display: none;
+}
+
 .prose a {
   color: var(--color-teal);
   font-weight: 500;
@@ -769,6 +787,32 @@ a {
   font-size: var(--text-h2);
 }
 
+/* 正文區裡放卡片時，不吃 .prose 的段距與連結色 */
+.prose .sec-head h2,
+.prose .story :is(h3, p) {
+  margin-top: 0;
+}
+
+.prose .story {
+  color: var(--color-ink);
+  font-weight: 400;
+}
+
+.prose .story img {
+  margin-block: 0;
+}
+
+/* 帶連字號的詞組不從「-」後面斷開 */
+.nowrap {
+  white-space: nowrap;
+}
+
+/* 標題只在詞與詞之間換行（見 components/ui/Title.astro） */
+:is(h1, h2, h3, a, span):has(> wbr) {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
 .sec-head a {
   font-weight: 700;
   text-underline-offset: 0.25em;
@@ -838,6 +882,12 @@ a {
   }
 }
 
+@media not all and (min-width: 1024px) {
+  .prose {
+    max-width: none;
+  }
+}
+
 @media (min-width: 640px) {
   .stories {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -847,6 +897,22 @@ a {
   .stories-rows > .story {
     grid-template-columns: minmax(0, 1fr) clamp(8rem, 16vw, 11rem);
     gap: 1.5rem;
+  }
+}
+
+@media (min-width: 640px) and (not (min-width: 1024px)) {
+  /* 平板兩欄、則數是單數時，最後一則改成左圖右文拉滿 */
+  .stories > .story:last-child:nth-child(2n + 5) {
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    align-items: center;
+  }
+}
+
+@media (min-width: 640px) {
+  /* 剛好三則就一排三個，不要兩個加一個 */
+  .stories:has(> .story:nth-child(3):last-child) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 

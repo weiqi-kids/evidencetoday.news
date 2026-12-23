@@ -284,7 +284,7 @@ const crumbSchema = buildBreadcrumbList([{ label: '首頁', href: '/' }, { label
     }
 
     .article-card-shell:nth-child(9n + 1 of :not([hidden])) :global(.story__title) {
-      font-size: var(--text-h1);
+      font-size: var(--text-h2);
       line-height: 1.35;
       text-wrap: balance;
     }
@@ -295,6 +295,10 @@ const crumbSchema = buildBreadcrumbList([{ label: '首頁', href: '/' }, { label
   }
 
   @media (min-width: 1024px) {
+    .article-card-shell:nth-child(9n + 1 of :not([hidden])) :global(.story__title) {
+      font-size: var(--text-h1);
+    }
+
     .articles-grid {
       grid-template-columns: repeat(4, minmax(0, 1fr));
     }

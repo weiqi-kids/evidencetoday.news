@@ -34,10 +34,9 @@
 - `duration` 用 `parseDurationToIso()` 轉 ISO 8601（同時支援 `MM:SS` 與 `HH:MM:SS`）。
 - **不得填不存在或無法公開存取的 MP3 URL。**
 
-## 版面
+## 版面（2026-12-24）
 
-- 首頁 Podcast 區塊要避免欄位擠壓：`section-podcast` / `podcast-layout` / 左右欄都要可縮（`min-width: 0`），CTA 不可覆蓋卡片點擊區。
-- 卡片 footer：左側 duration/date、右側 `收聽本集 →`；`收聽本集 →` 需有足夠對比、可見 underline 與 focus/hover 狀態。
-- 右上角 EP 標籤維持可讀對比，可用小型 pill badge，但**不要搶過標題層級**。
-
-> 2026-12-22：最新一集只出現在頁首，下方「更早的集數」不再重複列出。
+- 頻道頁：最新一集放大在最上面，下方「更早的集數」不重複列出最新一集。
+- 單集頁：封面在左，集數、標題、說明、播放器在右；下面左「本集重點」、右「內容摘要」。
+- 標題用 `podcastTitle()` 去掉「EP｜節目名」前綴，集數另外顯示。
+- 共用規則見 [`../playbooks/editorial-layout.md`](../playbooks/editorial-layout.md)。

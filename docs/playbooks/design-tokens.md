@@ -53,6 +53,7 @@
 
 ```
 --text-h1: clamp(2rem, 1.5rem + 2vw, 3rem)
+--text-display: clamp(2.125rem, 1.35rem + 3vw, 3.75rem)   # 只給頭條與單篇大標
 --text-h2: clamp(1.625rem, 1.25rem + 1.5vw, 2rem)
 --text-h3: clamp(1.25rem, 1.1rem + 0.75vw, 1.5rem)
 --text-body: 1.125rem
@@ -68,6 +69,10 @@
 `scripts/check-design.mjs` 的 `checkLadder()` 掃 `variables.css` 強制，違規即 build fail。
 不得用 token 值「開小門」繞過 18px 下限（例：`clamp(0.75rem, …)` 的最小值 12px 會被擋）。
 `--text-meta/caption/badge` 三者現同為 18px（原 12–14px），差異靠字重/顏色而非字級。
+
+### 圓角與線（2026-12-24）
+
+`--radius-card`、`--radius-sm` 為 0（全站直角），`--radius-pill` 只給圓形圖示。分組用 `--rule-strong`（區塊開頭）與 `--rule-thin`（項目之間）。
 
 ### Spacing scale
 

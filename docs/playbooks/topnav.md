@@ -64,6 +64,11 @@
 - `global.css` 兩處 `.topnav__brand .topnav__brand-zh` 守衛同步改成 `var(--text-wordmark)`，三處必須同值（守衛帶 `!important`，不同值會蓋掉元件）。
 - 因此「brand-zh 與 nav link 同 family + size + weight」只剩 family 與 weight 一致；字級刻意不同。
 
+## 手機選單（2026-12-24）
+
+- 展開後是兩欄宋體連結，項目之間用細線；漢堡鍵展開時換成叉號。
+- 按鈕的 `aria-label` 隨狀態在「開啟選單／關閉選單」切換；按 Esc 關閉並把焦點還給按鈕。
+
 ## 可維護性格式規範（TopNav.astro）
 
 - `TopNav.astro` 的 HTML / `<script>` / `<style>` 必須保持可讀的多行縮排格式。

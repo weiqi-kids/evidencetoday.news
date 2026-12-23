@@ -1,4 +1,5 @@
 ---
+import Title from '@/components/ui/Title.astro';
 /**
  * 短影音一排：直式封面，手機用手指左右滑，桌機滑動或按左右鍵。
  * 點封面才載入 YouTube 播放器（2026-12 以前列表頁一次塞 65 個播放器，手機要等很久、一半是黑的）。
@@ -26,7 +27,7 @@ const { items, label } = Astro.props;
             <svg class="short__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>
           </button>
         </div>
-        <h3 class="short__title">{v.title}</h3>
+        <h3 class="short__title"><Title text={v.title} /></h3>
         {v.href && <a class="short__more" href={v.href}>看重點整理</a>}
       </li>
     ))}

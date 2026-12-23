@@ -1,4 +1,5 @@
 ---
+import Title from '@/components/ui/Title.astro';
 import Base from '@/layouts/Base.astro';
 import Breadcrumb from '@/components/ui/Breadcrumb.astro';
 import JsonLd from '@/components/seo/JsonLd.astro';
@@ -31,7 +32,7 @@ const topicCards = TOPICS.map((topic) => ({
     [articles.filter((e) => matchesTopic(topic, e.data)).length, '篇文章'],
     [myths.filter((e) => matchesTopic(topic, { title: e.data.title, tags: [...e.data.tags, ...e.data.topicTags] })).length, '則闢謠'],
     [ingredients.filter((e) => matchesTopic(topic, e.data)).length, '個成分'],
-  ].filter(([n]) => n).map(([n, unit]) => `${n} ${unit}`).join('、'),
+  ].filter(([n]) => n).map(([n, unit]) => `${n} ${unit}`),
 }));
 const groups = TOPIC_GROUPS.map((g) => ({ name: g.name, cards: g.slugs.flatMap((slug) => topicCards.filter((c) => c.topic.slug === slug)) }));
 
@@ -86,9 +87,9 @@ const breadcrumbSchema = {
           <a class="topic-main" href={`/topics/${first.topic.slug}/`}>
             <img src={first.cover.src} alt={first.cover.alt} loading="lazy" decoding="async" />
             <span class="topic-text">
-              <h3>{first.topic.name}</h3>
+              <h3><Title text={first.topic.name} /></h3>
               <p>{first.topic.intro}</p>
-              <span class="topic-counts">{first.counts}</span>
+              <span class="topic-counts">{first.counts.map((c) => <span>{c}</span>)}</span>
             </span>
           </a>
         )}
@@ -97,9 +98,9 @@ const breadcrumbSchema = {
             <a class="topic-row" href={`/topics/${topic.slug}/`}>
               <img src={cover.src} alt={cover.alt} loading="lazy" decoding="async" />
               <span class="topic-text">
-                <h3>{topic.name}</h3>
+                <h3><Title text={topic.name} /></h3>
                 {rest.length < 5 && <p>{topic.intro}</p>}
-                <span class="topic-counts">{counts}</span>
+                <span class="topic-counts">{counts.map((c) => <span>{c}</span>)}</span>
               </span>
             </a>
           ))}
@@ -173,6 +174,9 @@ const breadcrumbSchema = {
   }
 
   .topic-counts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.9rem;
     font-size: var(--text-meta);
     color: var(--color-ink-muted);
   }
@@ -229,10 +233,6 @@ const breadcrumbSchema = {
       order: 1;
     }
 
-    .topic-row p {
-      display: block;
-    }
-
     .topic-row:first-child {
       padding-top: 0;
       border-top: 0;
@@ -258,6 +258,12 @@ const breadcrumbSchema = {
     .topic-group:has(.topic-row:nth-child(6)) .topic-row {
       padding-block: 1rem;
       border-top: var(--rule-thin);
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .topic-row p {
+      display: block;
     }
   }
 </style>
