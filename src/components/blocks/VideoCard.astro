@@ -13,82 +13,30 @@ interface Props {
 
 const { title, tldr, href, youtubeId, compact = false } = Astro.props;
 
-const thumbnailUrl = `https://img.youtube.com/vi/${youtubeId}/maxresdefault.jpg`;
+const thumbnailUrl = `https://i.ytimg.com/vi/${youtubeId}/hq720.jpg`;
 ---
 
-<a href={href} class="video-card">
-  <div class="video-card__thumb" style={`background-image: url('${thumbnailUrl}')`}>
-    <div class="video-card__overlay">
-      <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="white" stroke="none" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
-    </div>
+<a href={href} class="story story--video">
+  <div class="story__media">
+    <img class="story__img" src={thumbnailUrl} alt="" loading="lazy" decoding="async" />
+    <svg class="play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>
   </div>
-  <div class="video-card__body">
-    <h3 class="video-card__title">{title}</h3>
-    {!compact && <p class="video-card__tldr">{tldr}</p>}
+  <div class="story__body">
+    <p class="story__kicker">短影音</p>
+    <h3 class="story__title">{title}</h3>
+    {!compact && <p class="story__desc">{tldr}</p>}
   </div>
 </a>
 
 <style>
-  .video-card {
-    display: block;
-    background-color: white;
-    border: 1px solid var(--color-fog);
-    border-radius: var(--radius-card);
-    overflow: hidden;
-    text-decoration: none;
-    color: inherit;
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
-  }
-
-  .video-card:hover {
-    transform: translateY(-2px);
-    box-shadow: var(--shadow-card-hover);
-  }
-
-  .video-card__thumb {
-    position: relative;
-    aspect-ratio: 16 / 9;
-    background-size: cover;
-    background-position: center;
-    background-color: var(--color-fog);
-  }
-
-  .video-card__overlay {
+  .play {
     position: absolute;
-    inset: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background-color: oklch(0 0 0 / 0.35);
-    transition: background-color 0.2s ease;
-  }
-
-  .video-card:hover .video-card__overlay {
-    background-color: oklch(0 0 0 / 0.5);
-  }
-
-  .video-card__body {
-    padding: 1.25rem;
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-  }
-
-  .video-card__title {
-    font-family: var(--font-sans);
-    font-size: var(--text-h3);
-    font-weight: 600;
-    color: var(--color-ink);
-    line-height: 1.35;
-  }
-
-  .video-card__tldr {
-    font-size: var(--text-meta);
-    color: color-mix(in oklch, var(--color-ink) 70%, transparent);
-    line-height: 1.6;
-    display: -webkit-box;
-    -webkit-line-clamp: 1;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
+    inset-inline-start: 0.75rem;
+    bottom: 0.75rem;
+    width: 2.5rem;
+    padding: 0.5rem;
+    border-radius: var(--radius-pill);
+    background: var(--color-white);
+    fill: var(--color-ink);
   }
 </style>

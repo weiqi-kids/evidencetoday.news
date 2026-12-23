@@ -1,56 +1,30 @@
 ---
 import { resolveCover } from '@/utils/local-cover';
 import Base from '@/layouts/Base.astro';
-import Button from '@/components/ui/Button.astro';
 import ArticleCard from '@/components/blocks/ArticleCard.astro';
-import MythCard from '@/components/blocks/MythCard.astro';
-import IngredientCard from '@/components/blocks/IngredientCard.astro';
-import PodcastCard from '@/components/blocks/PodcastCard.astro';
-import VideoCard from '@/components/blocks/VideoCard.astro';
-// NewsItem = 橫向媒體列，只用在單欄全寬的「健康議題雷達」側欄（見下方 trends-layout__left）。
-// NewsCard = 直式卡片，用在多欄格線的「最新內容」區。兩者不可互換。
-import NewsItem from '@/components/blocks/NewsItem.astro';
-import NewsCard from '@/components/blocks/NewsCard.astro';
 import SiteStats from '@/components/blocks/SiteStats.astro';
-import HeroParticles from '@/components/charts/HeroParticles.svelte';
-import TagBars from '@/components/charts/TagBars.astro';
-import { getTopTags } from '@/utils/tag-stats';
+import Shorts from '@/components/blocks/Shorts.astro';
+import VerdictBadge from '@/components/ui/VerdictBadge.astro';
 import { STATIC_SOCIAL } from '@/utils/social-meta.mjs';
 import { getCollection } from 'astro:content';
 import { fmtDate } from '@/utils/date';
-import { getPublishedPodcasts, stripPodcastSlug } from '@/utils/podcasts';
+import { getPublishedPodcasts, podcastTitle, stripPodcastSlug } from '@/utils/podcasts';
 import { getPublishedArticles } from '@/utils/articles';
 import { isPublicEntry } from '@/utils/visibility';
-import { TOPICS } from '@/data/topics';
-import { getNewsThumbnail, getDisplayTitle, getNewsCategory } from '@/utils/news';
-import { resolveTopicCover } from '@/utils/topic-cover';
-import shortsData from '@/data/youtube-shorts.json';
-import { videoItemsSchema } from '@/lib/youtube';
-import type { MythVerdict } from '@/utils/myths/schema';
+import { TOPICS, TOPIC_GROUPS } from '@/data/topics';
+import { pageArt } from '@/utils/page-art';
+import { getNewsThumbnail, getDisplayTitle } from '@/utils/news';
+import { listShorts } from '@/utils/videos';
 
-function stripExt(id: string): string {
-  return id.replace(/\.[^.]+$/, '');
-}
+const stripExt = (id: string) => id.replace(/\.[^.]+$/, '');
 
-// 封面解析（外連有本地副本就用本地檔、本地路徑須存在；缺圖回 undefined 讓呼叫端退回品牌佔位）。
-// 主精選用大圖、側欄小卡用卡片小圖；細節見 src/utils/local-cover.ts。
-const safeCover = (cover?: string, variant: 'full' | 'card' = 'full') => resolveCover(cover, variant);
-
-/* ------------------------------------------------------------------ */
-/*  Fetch all non-draft content                                        */
-/* ------------------------------------------------------------------ */
+/* ---------- 已公開內容 ---------- */
 const allArticles = await getPublishedArticles();
-
 const allMyths = (await getCollection('myths', (e) => isPublicEntry(e.data)))
   .sort((a, b) => b.data.publishDate.getTime() - a.data.publishDate.getTime());
-
 const allIngredients = (await getCollection('ingredients', (e) => isPublicEntry(e.data)))
   .sort((a, b) => b.data.publishDate.getTime() - a.data.publishDate.getTime());
-
 const allPodcasts = getPublishedPodcasts(await getCollection('podcasts'));
-
-const allVideos = videoItemsSchema.safeParse(shortsData).success ? videoItemsSchema.parse(shortsData) : [];
-
 const allNews = (await getCollection('news', (e) => isPublicEntry(e.data)))
   .sort((a, b) => b.data.publishDate.getTime() - a.data.publishDate.getTime());
 
@@ -62,1289 +36,802 @@ const countClickableRefs = (entries: { data: { references?: { url?: string }[] }
     0,
   );
 const siteStats = [
-  { value: allArticles.length, label: '篇文章', note: '買、吃、帶回台灣之前的判斷', href: '/articles/', tone: 'article' as const },
-  { value: allMyths.length, label: '則闢謠', note: '流傳說法逐條對照研究', href: '/myths/', tone: 'myth' as const },
-  { value: allIngredients.length, label: '個成分解析', note: '劑量、證據強度與台灣法規', href: '/ingredients/', tone: 'ingredient' as const },
+  { value: allArticles.length, label: '篇文章', note: '保健品、藥物與飲食', href: '/articles/', tone: 'article' as const },
+  { value: allMyths.length, label: '則闢謠', note: '流傳說法對照研究', href: '/myths/', tone: 'myth' as const },
+  { value: allIngredients.length, label: '個成分解析', note: '劑量、證據與台灣法規', href: '/ingredients/', tone: 'ingredient' as const },
   {
     value: countClickableRefs(allArticles) + countClickableRefs(allMyths) + countClickableRefs(allIngredients) + countClickableRefs(allNews),
     label: '筆可點開的來源',
-    note: '研究、法規與官方公告原文',
+    note: '研究、法規與官方公告',
     tone: 'source' as const,
   },
 ];
 
-// 健康專題卡片縮圖：從各主題自動歸入的文章／成分解析取代表封面（缺圖退回品牌佔位）。
-// 首頁只放前 6 個專題（其餘到 /topics/），封面去重：同一篇內容常比對到多個專題。
-const usedTopicCovers = new Set<string>();
-const topicCards = TOPICS.slice(0, 6).map((topic) => ({
-  topic,
-  cover: resolveTopicCover(topic, [allArticles, allIngredients], usedTopicCovers),
-}));
-
-/* ------------------------------------------------------------------ */
-/*  Featured items for Hero (featured: true)                           */
-/* ------------------------------------------------------------------ */
-type FeaturedItem = {
-  type: 'article' | 'myth' | 'ingredient' | 'podcast' | 'video';
-  slug: string;
-  title: string;
-  description: string;
-  date: Date;
-  href: string;
-  cover?: string;
-  extra?: Record<string, unknown>;
-};
-
-const featuredItems: FeaturedItem[] = [
-  ...allArticles.filter((a) => a.data.featured).map((a) => ({
-    type: 'article' as const,
-    slug: a.id,
-    title: a.data.title,
-    description: a.data.description,
-    date: a.data.publishDate,
-    href: `/articles/${stripExt(a.id)}/`,
-    cover: a.data.coverImage,
-    extra: { author: a.data.author, editorReviewed: a.data.editorReviewed },
-  })),
-  ...allMyths.filter((m) => m.data.featured).map((m) => ({
-    type: 'myth' as const,
-    slug: m.id,
-    title: m.data.title,
-    description: m.data.verdictSummary,
-    date: m.data.publishDate,
-    href: `/myths/${stripExt(m.id)}/`,
-    cover: m.data.coverImage,
-    extra: { verdict: m.data.verdict },
-  })),
-  ...allIngredients.filter((i) => i.data.featured).map((i) => ({
-    type: 'ingredient' as const,
-    slug: i.id,
-    title: i.data.title,
-    description: i.data.description,
-    date: i.data.publishDate,
-    href: `/ingredients/${stripExt(i.id)}/`,
-    cover: i.data.coverImage,
-  })),
-  ...allPodcasts.filter((p) => p.data.featured).map((p) => ({
-    type: 'podcast' as const,
-    slug: p.id,
-    title: p.data.title,
-    description: p.data.description,
-    date: p.data.publishDate,
-    href: `/podcasts/${stripPodcastSlug(p.id)}/`,
-    cover: p.data.coverImage,
-    extra: { episodeNumber: p.data.episodeNumber, duration: p.data.duration },
-  })),
-].sort((a, b) => b.date.getTime() - a.date.getTime());
-
-const typeLabel = (t: FeaturedItem['type']) =>
-  t === 'article' ? '文章' : t === 'myth' ? '闢謠' : t === 'ingredient' ? '成分解析' : t === 'podcast' ? 'Podcast' : '短影音';
-// 編輯精選只收 90 天內標了 featured 的內容；不足 3 筆時，用「最新內容」沒擺到的近期文章補滿。
-// 原因：featured 是人工標記，久沒人更新時首頁會一直掛著半年前的稿（2026-11 時是 3 月的維生素 E）。
+/* ---------- 挑稿：同一則內容在首頁只出現一次 ----------
+   頭條先取 90 天內標了 featured 的文章，沒有就取最新一篇有封面的文章；
+   後面每一區都從 used 沒用過的往下排，不會同一則在兩區各出現一次。 */
 const FEATURED_FRESH_MS = 90 * 24 * 60 * 60 * 1000;
-const freshFeatured = featuredItems.filter((f) => Date.now() - f.date.getTime() <= FEATURED_FRESH_MS);
-
-/* ------------------------------------------------------------------ */
-/*  Latest 4 items across ALL collections for "Latest Content"         */
-/* ------------------------------------------------------------------ */
-type LatestItem = {
-  collection: 'articles' | 'myths' | 'ingredients' | 'podcasts' | 'videos' | 'news';
-  id: string;
-  date: Date;
-  data: Record<string, unknown>;
+const used = new Set<string>();
+const take = <T extends { id: string; collection: string }>(list: T[], n: number, ok: (e: T) => boolean = () => true): T[] => {
+  const out = list.filter((e) => !used.has(`${e.collection}/${e.id}`) && ok(e)).slice(0, n);
+  out.forEach((e) => used.add(`${e.collection}/${e.id}`));
+  return out;
 };
+const hasCover = (e: { data: { coverImage?: string } }) => Boolean(resolveCover(e.data.coverImage));
 
-const latestAll: LatestItem[] = [
-  ...allArticles.map((a) => ({ collection: 'articles' as const, id: a.id, date: a.data.publishDate, data: a.data as unknown as Record<string, unknown> })),
-  ...allMyths.map((m) => ({ collection: 'myths' as const, id: m.id, date: m.data.publishDate, data: m.data as unknown as Record<string, unknown> })),
-  ...allIngredients.map((i) => ({ collection: 'ingredients' as const, id: i.id, date: i.data.publishDate, data: i.data as unknown as Record<string, unknown> })),
-  ...allPodcasts.map((p) => ({ collection: 'podcasts' as const, id: p.id, date: p.data.publishDate, data: p.data as unknown as Record<string, unknown> })),
-  ...allNews.map((n) => ({ collection: 'news' as const, id: n.id, date: n.data.publishDate, data: n.data as unknown as Record<string, unknown> })),
-].sort((a, b) => b.date.getTime() - a.date.getTime()).slice(0, 8);
-
-const latestIds = new Set(latestAll.map((x) => x.id));
-const pickedFeatured: FeaturedItem[] = [
-  ...freshFeatured,
-  ...allArticles
-    .filter((a) => !latestIds.has(a.id) && !freshFeatured.some((f) => f.slug === a.id) && safeCover(a.data.coverImage))
-    .map((a) => ({
-      type: 'article' as const,
-      slug: a.id,
-      title: a.data.title,
-      description: a.data.description,
-      date: a.data.publishDate,
-      href: `/articles/${stripExt(a.id)}/`,
-      cover: a.data.coverImage,
-      extra: { author: a.data.author, editorReviewed: a.data.editorReviewed },
-    })),
-].slice(0, 4);
-// 第 1 篇放 Hero 右側（本週焦點），後 3 篇放「編輯精選」等寬三張
-const primaryFeatured = pickedFeatured[0];
-const secondaryFeatured = pickedFeatured.slice(1, 4);
-
-/* ------------------------------------------------------------------ */
-/*  Section-specific slices                                            */
-/* ------------------------------------------------------------------ */
-const latestMyths = allMyths.slice(0, 3);
-const latestIngredients = allIngredients.slice(0, 4);
-const latestPodcasts = allPodcasts.slice(0, 2);
-const latestNews = allNews.slice(0, 5);
-
-/* ------------------------------------------------------------------ */
-/*  Category grid data                                                 */
-/* ------------------------------------------------------------------ */
-const topTags = await getTopTags(8);
-
-const categories = [
-  {
-    key: 'article',
-    en: 'Article',
-    zh: '文章',
-    desc: '整理健康議題、研究脈絡與日常判斷，依主題標示可查證來源。',
-    count: allArticles.length,
-    href: '/articles/',
-    color: 'var(--color-cat-article)',
-    image: '/og-thumb/articles.webp',
-    icon: `<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>`,
-  },
-  {
-    key: 'myth',
-    en: 'Myth',
-    zh: '闢謠',
-    desc: '破解常見健康迷思，用證據說清楚真相。',
-    count: allMyths.length,
-    href: '/myths/',
-    color: 'var(--color-cat-myth)',
-    image: '/og-thumb/myths.webp',
-    icon: `<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><circle cx="12" cy="12" r="10"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`,
-  },
-  {
-    key: 'ingredient',
-    en: 'Ingredient',
-    zh: '成分解析',
-    desc: '整理營養素、食物成分與研究常討論的用途、可能機制與安全性。',
-    count: allIngredients.length,
-    href: '/ingredients/',
-    color: 'var(--color-cat-ingredient)',
-    image: '/og-thumb/ingredients.webp',
-    icon: `<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v7.527a2 2 0 0 1-.211.896L4.72 20.55a1 1 0 0 0 .9 1.45h12.76a1 1 0 0 0 .9-1.45l-5.069-10.127A2 2 0 0 1 14 9.527V2"/><path d="M8.5 2h7"/></svg>`,
-  },
-  {
-    key: 'podcast',
-    en: 'Podcast',
-    zh: 'Podcast',
-    desc: '用耳朵吸收健康知識，通勤路上也能學。',
-    count: allPodcasts.length,
-    href: '/podcasts/',
-    color: 'var(--color-cat-podcast)',
-    image: '/og-thumb/podcasts.webp',
-    icon: `<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>`,
-  },
-  {
-    key: 'video',
-    en: 'Video',
-    zh: '短影音',
-    desc: '三到十分鐘的影片，快速掌握一個健康主題。',
-    count: allVideos.length,
-    href: '/videos/',
-    color: 'var(--color-cat-video)',
-    image: '/og-thumb/videos.webp',
-    icon: `<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>`,
-  },
-  {
-    key: 'news',
-    en: 'News',
-    zh: '趨勢',
-    desc: '每週健康新聞雷達，追蹤最新研究動態。',
-    count: allNews.length,
-    href: '/news/',
-    color: 'var(--color-cat-news)',
-    image: '/og-thumb/news.webp',
-    icon: `<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>`,
-  },
+const [lead] = [
+  ...take(allArticles, 1, (a) => Boolean(a.data.featured) && hasCover(a) && Date.now() - a.data.publishDate.getTime() <= FEATURED_FRESH_MS),
+  ...(used.size ? [] : take(allArticles, 1, hasCover)),
 ];
+const leadSide = take(allArticles, 3, hasCover);
+const [mythLead] = take(allMyths, 1, hasCover);
+const mythList = take(allMyths, 7);
+const news = take(allNews, 9);
+const [newsLead, ...newsRest] = news;
+const [articleLead] = take(allArticles, 1, hasCover);
+const articleSide = take(allArticles, 4, hasCover);
+const ingredients = take(allIngredients, 6, hasCover);
+const [podcast, ...morePodcasts] = allPodcasts;
+const shorts = listShorts().slice(0, 12);
+
+const newsTitle = (n: (typeof allNews)[number]) => getDisplayTitle(n.data.titleDisplay, n.data.title);
+const newsImage = (n: (typeof allNews)[number]) => {
+  const d = n.data;
+  const src = getNewsThumbnail(d.thumbnail, d.heroImage, d.tags, d.category, { title: d.title, titleDisplay: d.titleDisplay, subtitle: d.subtitle, summary: d.summary });
+  return resolveCover(src, 'full') ?? src;
+};
+const monthDay = (d: Date) => fmtDate(d).slice(5).split('-').map(Number).join('/');
+
+// 專題索引：每組配一張該組的插畫
+const topicGroups = TOPIC_GROUPS.map((g) => ({
+  name: g.name,
+  art: g.slugs.map((slug) => pageArt(`topic-${slug}`)).find(Boolean),
+  topics: g.slugs.flatMap((slug) => TOPICS.filter((t) => t.slug === slug)),
+}));
 ---
 
 <Base title={STATIC_SOCIAL.home.title} description={STATIC_SOCIAL.home.description} ogTitle={STATIC_SOCIAL.home.title} ogDescription={STATIC_SOCIAL.home.description} ogImage={STATIC_SOCIAL.home.ogPath}>
-  <!-- 站台實體圖（Organization + WebSite）由 Base layout 全站輸出，首頁不另重複。 -->
+  {/* 站台實體圖（Organization + WebSite）由 Base layout 全站輸出，首頁不另重複。 */}
+  <h1 class="sr-only">本日有據 Evidence Today：健康文章、闢謠與成分解析</h1>
 
-  <!-- ============================================================== -->
-  <!--  1. Hero                                                        -->
-  <!-- ============================================================== -->
-  <section id="hero" class="hero">
-    <div class="hero__dot-grid"></div>
-    <HeroParticles client:media="(min-width: 768px)" />
-    <div class="hero__inner container">
-      <div class="hero__left">
-        <h1 class="hero__title">
-          <span class="hero__title-line">把健康議題講得有根據</span>
-          <span class="hero__title-line">也講得讓人看得懂</span>
-        </h1>
-        <p class="hero__subtitle">
-          從研究結果到生活判斷，本日有據把健康資訊整理成清楚、可查、能理解的內容。
-        </p>
-        <div class="hero__buttons">
-          <Button variant="primary" href="/articles/">最新文章 →</Button>
-        </div>
-      </div>
-      {primaryFeatured && (
-        <a href={primaryFeatured.href} class="hero-focus">
-          {safeCover(primaryFeatured.cover) && (
-            <img class="hero-focus__img" src={safeCover(primaryFeatured.cover)} alt="" loading="eager" decoding="async" />
-          )}
-          <span class="hero-focus__body">
-            <span class="hero-focus__kicker">本週焦點</span>
-            <span class="hero-focus__title">{primaryFeatured.title}</span>
-          </span>
+  <div class="home container">
+    {/* 1. 頭條：滿版照片，標題壓在照片左下 */}
+    {lead && (
+      <section class="lead" aria-label="頭條">
+        <a class="lead__main" href={`/articles/${stripExt(lead.id)}/`}>
+          <img class="lead__img" src={resolveCover(lead.data.coverImage, 'full')} alt={lead.data.coverAlt || ''} fetchpriority="high" />
+          <div class="lead__text">
+            <h2 class="lead__title">{lead.data.title}</h2>
+          </div>
+          <div class="lead__deck">
+            <p>{lead.data.description}</p>
+            <p class="lead__date">{fmtDate(lead.data.publishDate)}</p>
+          </div>
         </a>
-      )}
-    </div>
-  </section>
-
-  <!-- ============================================================== -->
-  <!--  3. Latest Content                                              -->
-  <!-- ============================================================== -->
-  <section id="latest" class="section-latest">
-    <div class="container">
-      <div class="section-header">
-        <h2 class="section-title">最新內容</h2>
-        <Button variant="secondary" href="/all/">看全部內容</Button>
-      </div>
-      <div class="latest-grid">
-        {latestAll.map((item, idx) => {
-          const d = item.data;
-          // 手機版首頁的最大內容是這區第一張卡片的圖：前兩張立即載入（見 ArticleCard 的 eager 註解）
-          const eager = idx < 2;
-          if (item.collection === 'articles') {
-            return (
-              <div class="latest-item"><ArticleCard
-                title={d.title as string}
-                description={d.description as string}
-                href={`/articles/${stripExt(item.id)}/`}
-                category="article"
-                coverImage={d.coverImage as string | undefined}
-                coverAlt={d.coverAlt as string | undefined}
-                author={d.author as string}
-                date={fmtDate(item.date)}
-                editorReviewed={d.editorReviewed as boolean}
-                eager={eager}
-              /></div>
-            );
-          }
-          if (item.collection === 'myths') {
-            return (
-              <div class="latest-item"><MythCard
-                title={d.title as string}
-                verdictSummary={d.verdictSummary as string}
-                href={`/myths/${stripExt(item.id)}/`}
-                verdict={d.verdict as MythVerdict}
-                date={fmtDate(item.date)}
-                coverImage={d.coverImage as string | undefined}
-                coverAlt={d.coverAlt as string | undefined}
-                eager={eager}
-              /></div>
-            );
-          }
-          if (item.collection === 'ingredients') {
-            return (
-              <div class="latest-item"><IngredientCard
-                title={d.title as string}
-                description={d.description as string}
-                href={`/ingredients/${stripExt(item.id)}/`}
-                uses={d.uses as Array<{ evidenceLevel: string }>}
-                coverImage={d.coverImage as string | undefined}
-                coverAlt={d.coverAlt as string | undefined}
-                eager={eager}
-              /></div>
-            );
-          }
-          if (item.collection === 'podcasts') {
-            return (
-              <div class="latest-item"><PodcastCard
-                title={d.title as string}
-                description={d.description as string}
-                href={`/podcasts/${stripPodcastSlug(item.id)}/`}
-                episodeNumber={d.episodeNumber as number}
-                duration={d.duration as string}
-                publishDate={item.date}
-                coverImage={d.coverImage as string | undefined}
-                coverAlt={d.coverAlt as string | undefined}
-              /></div>
-            );
-          }
-          if (item.collection === 'videos') {
-            return (
-              <div class="latest-item"><VideoCard
-                title={d.title as string}
-                tldr={d.tldr as string}
-                href={`/videos/${stripExt(item.id)}/`}
-                youtubeId={d.youtubeId as string}
-              /></div>
-            );
-          }
-          if (item.collection === 'news') {
-            return (
-              <div class="latest-item"><NewsCard
-                title={getDisplayTitle(d.titleDisplay as string | undefined, d.title as string)}
-                summary={d.summary as string}
-                href={`/news/${stripExt(item.id)}/`}
-                image={getNewsThumbnail(d.thumbnail as string | undefined, d.heroImage as string | undefined, (d.tags as string[]) ?? [], d.category as string | undefined, { title: d.title as string, titleDisplay: d.titleDisplay as string | undefined, subtitle: d.subtitle as string | undefined, summary: d.summary as string | undefined })}
-                category={getNewsCategory((d.tags as string[]) ?? [], d.category as string | undefined)}
-                date={fmtDate(item.date)}
-                eager={eager}
-              /></div>
-            );
-          }
-          return null;
-        })}
-      </div>
-    </div>
-  </section>
-
-  <!-- ============================================================== -->
-  <!--  1.2 本日有據至今（數字條，build 時計算）                          -->
-  <!-- ============================================================== -->
-  <SiteStats stats={siteStats} />
-
-  <!-- ============================================================== -->
-  <!--  1.5 編輯精選（圖像導向：主圖 + 側欄清單）                        -->
-  <!-- ============================================================== -->
-  {secondaryFeatured.length > 0 && (
-    <section id="editors-pick" class="section-editors-pick">
-      <div class="container">
-        <div class="section-header">
-          <h2 class="section-title">編輯精選</h2>
-          <Button variant="secondary" href="/all/">看全部內容</Button>
+        <div class="lead__side">
+          {leadSide.map((a) => (
+            <a class="mini" href={`/articles/${stripExt(a.id)}/`}>
+              <img src={resolveCover(a.data.coverImage, 'card')} alt="" decoding="async" />
+              <h3>{a.data.title}</h3>
+            </a>
+          ))}
         </div>
-        <div class="editors-pick">
-          {secondaryFeatured.length > 0 && (
-            <div class="ep-side swipe-row">
-              {secondaryFeatured.map((item) => (
-                <a href={item.href} class="ep-side__item">
-                  <span class="ep-side__thumb">
-                    {safeCover(item.cover) ? (
-                      <img class="ep-side__img" src={safeCover(item.cover, 'card')} alt={item.title} loading="lazy" decoding="async" />
-                    ) : (
-                      <span class="ep-side__img ep-side__img--fallback" aria-hidden="true">本日有據</span>
-                    )}
-                  </span>
-                  <span class="ep-side__body">
-                    <span class="ep-type">{typeLabel(item.type)}</span>
-                    <span class="ep-side__title">{item.title}</span>
-                    <span class="ep-meta">{fmtDate(item.date)}</span>
-                  </span>
+      </section>
+    )}
+  </div>
+
+  {/* 2. 闢謠：左邊一張大插畫，右邊「說法 → 判定」對照 */}
+  {mythLead && (
+    <section class="myths" aria-labelledby="home-myths">
+      <div class="container">
+        <div class="sec-head"><h2 id="home-myths">闢謠</h2><a href="/myths/">全部 {allMyths.length} 則</a></div>
+        <div class="myths__grid">
+          <a class="myth-lead" href={`/myths/${stripExt(mythLead.id)}/`}>
+            <img src={resolveCover(mythLead.data.coverImage, 'full')} alt={mythLead.data.coverAlt || ''} loading="lazy" decoding="async" />
+            <h3>{mythLead.data.title}</h3>
+            <VerdictBadge verdict={mythLead.data.verdict} size="lg" />
+            <p>{mythLead.data.cardConclusion || mythLead.data.verdictSummary}</p>
+          </a>
+          <ul class="ledger">
+            {mythList.map((m) => (
+              <li>
+                <a href={`/myths/${stripExt(m.id)}/`}>
+                  <span class="ledger__claim">{m.data.title}</span>
+                  <VerdictBadge verdict={m.data.verdict} size="sm" />
                 </a>
-              ))}
-            </div>
-          )}
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
     </section>
   )}
 
-  <!-- ============================================================== -->
-  <!--  5. Myth Block                                                  -->
-  <!-- ============================================================== -->
-  <section id="myths" class="section-myths">
-    <div class="container">
-      <h2 class="section-title">迷思破解</h2>
-      <div class="myths-grid swipe-row">
-        {latestMyths.map((m) => (
-          <MythCard
-            title={m.data.title}
-            verdictSummary={m.data.verdictSummary}
-            href={`/myths/${stripExt(m.id)}/`}
-            verdict={m.data.verdict}
-            date={fmtDate(m.data.publishDate)}
-            coverImage={m.data.coverImage}
-            coverAlt={m.data.coverAlt}
-          />
-        ))}
-      </div>
-      <div class="section-footer">
-        <Button variant="secondary" href="/myths/">看全部闢謠</Button>
-      </div>
-    </div>
-  </section>
+  <div class="home container">
+    {/* 3. 文章：大篇在中間，左右各兩篇 */}
+    {articleLead && (
+      <section aria-labelledby="home-articles">
+        <div class="sec-head"><h2 id="home-articles">文章</h2><a href="/articles/">全部 {allArticles.length} 篇</a></div>
+        <div class="articles">
+          <a class="articles__lead" href={`/articles/${stripExt(articleLead.id)}/`}>
+            <img src={resolveCover(articleLead.data.coverImage, 'full')} alt={articleLead.data.coverAlt || ''} loading="lazy" decoding="async" />
+            <h3>{articleLead.data.title}</h3>
+            <p>{articleLead.data.description}</p>
+          </a>
+          {articleSide.map((a) => (
+            <ArticleCard title={a.data.title} description={a.data.description} href={`/articles/${stripExt(a.id)}/`} category="article" coverImage={a.data.coverImage} coverAlt={a.data.coverAlt} author={a.data.author} date={fmtDate(a.data.publishDate)} />
+          ))}
+        </div>
+      </section>
+    )}
 
-  <!-- ============================================================== -->
-  <!--  6. Ingredient Block                                            -->
-  <!-- ============================================================== -->
-  <section id="ingredients" class="section-ingredients">
-    <div class="container">
-      <h2 class="section-title">成分解析</h2>
-      <p class="section-subtitle">整理研究常討論的用途、可能機制與安全性。</p>
-      <div class="ingredients-grid swipe-row">
-        {latestIngredients.map((i) => (
-          <IngredientCard
-            title={i.data.title}
-            description={i.data.description}
-            href={`/ingredients/${stripExt(i.id)}/`}
-            uses={i.data.uses}
-            coverImage={i.data.coverImage}
-            coverAlt={i.data.coverAlt}
-          />
-        ))}
-      </div>
-      <div class="section-footer">
-        <Button variant="secondary" href="/ingredients/">看全部成分解析</Button>
-      </div>
-    </div>
-  </section>
+    {/* 4. 成分：圖鑑，直幅照片配中英文名 */}
+    {ingredients.length > 0 && (
+      <section aria-labelledby="home-ingredients">
+        <div class="sec-head"><h2 id="home-ingredients">成分解析</h2><a href="/ingredients/">全部 {allIngredients.length} 個成分</a></div>
+        <ul class="plates">
+          {ingredients.map((i) => (
+            <li>
+              <a href={`/ingredients/${stripExt(i.id)}/`}>
+                <img src={resolveCover(i.data.coverImage, 'card')} alt={i.data.coverAlt || ''} loading="lazy" decoding="async" />
+                <h3>{i.data.title}</h3>
+                {i.data.titleEn && <span lang="en">{i.data.titleEn.split(/[(（]/)[0]}</span>}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
 
-  <!-- ============================================================== -->
-  <!--  2.5 Health Topics                                             -->
-  <!-- ============================================================== -->
-  <section id="topics" class="section-topics">
-    <div class="container">
-      <div class="section-header">
-        <h2 class="section-title">健康專題</h2>
-        <Button variant="secondary" href="/topics/">看全部專題</Button>
-      </div>
-      <p class="section-subtitle">依議題整理文章、闢謠與成分解析。</p>
-      <ul class="topics-home-list">
-        {topicCards.map(({ topic, cover }) => (
-          <li>
-            <a href={`/topics/${topic.slug}/`} class="topic-home-row">
-              <img class="topic-home-row__image" src={cover.src} alt="" aria-hidden="true" loading="lazy" />
-              <span class="topic-home-row__body">
-                <span class="topic-home-row__name">{topic.name}</span>
-                <span class="topic-home-row__intro">{topic.intro}</span>
-              </span>
-            </a>
-          </li>
-        ))}
-      </ul>
-    </div>
-  </section>
+    {/* 5. 趨勢：照日期排，只有最新一則有照片 */}
+    {newsLead && (
+      <section aria-labelledby="home-news">
+        <div class="sec-head"><h2 id="home-news">趨勢</h2><a href="/news/">全部趨勢</a></div>
+        <div class="news">
+          <ol class="news__list">
+            {newsRest.map((n) => (
+              <li>
+                <time datetime={fmtDate(n.data.publishDate)}>{monthDay(n.data.publishDate)}</time>
+                <a href={`/news/${stripExt(n.id)}/`}>{newsTitle(n)}</a>
+              </li>
+            ))}
+          </ol>
+          <a class="news__lead" href={`/news/${stripExt(newsLead.id)}/`}>
+            <img src={newsImage(newsLead)} alt={newsLead.data.coverAlt || ''} loading="lazy" decoding="async" />
+            <time datetime={fmtDate(newsLead.data.publishDate)}>{monthDay(newsLead.data.publishDate)}</time>
+            <h3>{newsTitle(newsLead)}</h3>
+            <p>{newsLead.data.summary}</p>
+          </a>
+        </div>
+      </section>
+    )}
 
-  <!-- ============================================================== -->
-  <!--  4. Podcast Block                                               -->
-  <!-- ============================================================== -->
-  <section id="podcasts" class="section-podcast">
+    {/* 6. 短影音：直式封面左右滑，點了才播 */}
+    {shorts.length > 0 && (
+      <section aria-labelledby="home-shorts">
+        <div class="sec-head"><h2 id="home-shorts">短影音</h2><a class="shorts-all" href="/videos/">全部短影音</a></div>
+        <Shorts items={shorts} label="最新" />
+      </section>
+    )}
+  </div>
+
+  {/* 7. 專題：文字索引，三組各配一張插畫 */}
+  <section class="topics" aria-labelledby="home-topics">
     <div class="container">
-      <div class="podcast-layout">
-        <div class="podcast-layout__left">
-          <h2 class="podcast-layout__title">把健康知識，整理成日常能用的養生觀。</h2>
-          <p class="podcast-layout__desc">
-            《喜聞樂健》以每集約 15 分鐘的篇幅，從一個健康問題切入，整理健康知識、保養觀念與判斷方式。希望讓健康資訊不只是知道，還能在日常生活中更容易理解與使用。
-          </p>
-          <Button class="podcast-layout__cta" variant="cta" href={latestPodcasts.length > 0 ? `/podcasts/${stripPodcastSlug(latestPodcasts[0].id)}/` : '/podcasts/'}>
-            播放最新單集
-          </Button>
-          <div class="podcast-layout__tags">
-            <span class="podcast-tag">#實證醫學</span>
-            <span class="podcast-tag">#營養科學</span>
-            <span class="podcast-tag">#保健食品</span>
-            <span class="podcast-tag">#迷思破解</span>
+      <div class="sec-head"><h2 id="home-topics">健康專題</h2><a href="/topics/">全部專題</a></div>
+      <div class="topics__groups">
+        {topicGroups.map((g) => (
+          <div class="topic-set">
+            {g.art && <img src={g.art} alt="" width="1280" height="720" loading="lazy" decoding="async" />}
+            <h3>{g.name}</h3>
+            <ul>{g.topics.map((t) => <li><a href={`/topics/${t.slug}/`}>{t.name}</a></li>)}</ul>
           </div>
-        </div>
-        <div class="podcast-layout__right">
-          {latestPodcasts.map((p) => (
-            <PodcastCard
-              title={p.data.title}
-              description={p.data.description}
-              href={`/podcasts/${stripPodcastSlug(p.id)}/`}
-              episodeNumber={p.data.episodeNumber}
-              duration={p.data.duration}
-              publishDate={p.data.publishDate}
-              coverImage={p.data.coverImage}
-              coverAlt={p.data.coverAlt}
-            />
-          ))}
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============================================================== -->
-  <!--  7. Trends Block                                                -->
-  <!-- ============================================================== -->
-  <section id="trends" class="section-trends">
-    <div class="container">
-      <h2 class="section-title">健康議題雷達</h2>
-      <div class="trends-layout">
-        <div class="trends-layout__left">
-          {latestNews.map((n) => (
-            <NewsItem
-              title={n.data.title}
-              source={n.data.source}
-              date={fmtDate(n.data.publishDate)}
-              summary={n.data.summary}
-              href={`/news/${stripExt(n.id)}/`}
-              sourceUrl={n.data.sourceUrl}
-              tags={n.data.tags}
-              image={getNewsThumbnail(n.data.thumbnail, n.data.heroImage, n.data.tags ?? [], n.data.category, { title: n.data.title, titleDisplay: n.data.titleDisplay, subtitle: n.data.subtitle, summary: n.data.summary })}
-              imageAlt={n.data.coverAlt}
-            />
-          ))}
-        </div>
-        <div class="trends-layout__right">
-          <TagBars tags={topTags} />
-        </div>
-      </div>
-      <div class="section-footer">
-        <a href="/news/" class="trends-link">查看完整趨勢 →</a>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============================================================== -->
-  <!--  2. Category Grid                                               -->
-  <!-- ============================================================== -->
-  <section id="categories" class="section-categories">
-    <div class="container">
-      <h2 class="section-title">探索所有內容</h2>
-      <ul class="category-links">
-        {categories.filter((cat) => cat.count > 0).map((cat) => (
-          <li>
-            <a href={cat.href} class="category-link" style={`--cat-color: ${cat.color}`}>
-              <span class="category-link__icon" set:html={cat.icon} aria-hidden="true" />
-              <span class="category-link__name">{cat.zh}</span>
-              <span class="category-link__count">{cat.count} 篇</span>
-            </a>
-          </li>
         ))}
-      </ul>
-    </div>
-  </section>
-
-  <!-- ============================================================== -->
-  <!--  編輯原則（原 Hero trust cards，2026-11-28 移到頁尾前）            -->
-  <!-- ============================================================== -->
-  <section id="principles" class="section-principles" aria-labelledby="principles-title">
-    <div class="container">
-      <h2 id="principles-title" class="section-title">我們怎麼做</h2>
-      <div class="principles">
-        <div class="principle">
-          <h3 class="principle__title">來源透明</h3>
-          <p class="principle__text">盡量附上研究、新聞來源與資料脈絡</p>
-        </div>
-        <div class="principle">
-          <h3 class="principle__title">白話解讀</h3>
-          <p class="principle__text">把艱深健康資訊整理成一般人能理解的判斷</p>
-        </div>
-        <div class="principle">
-          <h3 class="principle__title">編輯獨立</h3>
-          <p class="principle__text">目前不接受付費置入；如有商業合作，將明確揭露</p>
-        </div>
       </div>
-      <p class="principles__more"><a href="/authors/luo-yang/">認識主編羅揚 →</a></p>
     </div>
   </section>
 
+  <div class="home container">
+    {/* 8. Podcast：方形封面配最新一集 */}
+    {podcast && (
+      <section class="cast" aria-labelledby="home-cast">
+        {podcast.data.coverImage && <img src={podcast.data.coverImage} alt={podcast.data.coverAlt || ''} loading="lazy" decoding="async" />}
+        <div class="cast__text">
+          <h2 id="home-cast">Podcast《喜聞樂健》</h2>
+          <p class="cast__ep">EP{podcast.data.episodeNumber}　{podcast.data.duration}</p>
+          <h3><a href={`/podcasts/${stripPodcastSlug(podcast.id)}/`}>{podcastTitle(podcast.data.title)}</a></h3>
+          <p>{podcast.data.summary || podcast.data.description}</p>
+          <ul>
+            {morePodcasts.slice(0, 3).map((p) => <li><a href={`/podcasts/${stripPodcastSlug(p.id)}/`}>EP{p.data.episodeNumber}　{podcastTitle(p.data.title)}</a></li>)}
+          </ul>
+        </div>
+      </section>
+    )}
+
+    {/* 9. 查證方式與累積篇數 */}
+    <section class="method" aria-labelledby="home-method">
+      <div class="method__text">
+        <h2 id="home-method">內容怎麼查證</h2>
+        <p>每篇附上研究、法規或官方公告的來源連結，可以自己點開原文核對。目前不接受付費置入；如有商業合作，會明確揭露。</p>
+        <p class="method__links"><a href="/editorial-policy/">編輯政策</a><a href="/authors/luo-yang/">主編羅揚</a><a href="/contact/">回報錯誤</a></p>
+      </div>
+      <SiteStats stats={siteStats} />
+    </section>
+  </div>
 </Base>
 
 <style>
-  /* ==========================================================================
-     1. Hero
-     ========================================================================== */
-
-  .hero {
-    position: relative;
-    background: linear-gradient(135deg, var(--color-teal), var(--color-navy));
-    /* 2026-11-28 收斂：首頁第一屏要看得到「最新內容」，標語區只留標題、一句說明、一顆按鈕 */
-    padding: clamp(2rem, 1.25rem + 3vw, 3.75rem) 0;
-    overflow: hidden;
+  .home {
+    display: grid;
+    gap: clamp(3.5rem, 2.5rem + 4vw, 6.5rem);
+    padding-block: 0 clamp(3.5rem, 2.5rem + 4vw, 6.5rem);
   }
 
-  .hero__dot-grid {
-    position: absolute;
-    inset: 0;
-    background-image: radial-gradient(circle at 1px 1px, oklch(1 0 0 / 0.15) 1px, transparent 0);
-    background-size: 22px 22px;
-    pointer-events: none;
+  .home a,
+  .myths a,
+  .topics a {
+    color: var(--color-ink);
   }
 
-  .hero__inner {
-    position: relative;
-    z-index: 1;
+  .home img,
+  .myths img,
+  .topics img {
+    display: block;
+    width: 100%;
+    object-fit: cover;
+    background-color: var(--color-fog);
+  }
+
+  :is(.lead__main, .mini, .myth-lead, .articles__lead, .plates a, .news__lead) {
+    text-decoration: none;
+  }
+
+  :is(.lead__main, .mini, .myth-lead, .articles__lead, .plates a, .news__lead):hover :is(h2, h3) {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.16em;
+  }
+
+  .home h3,
+  .myth-lead h3 {
+    font-family: var(--font-serif);
+    font-weight: 700;
+    line-height: 1.45;
+  }
+
+  /* ---------- 1. 頭條 ---------- */
+  .lead {
+    display: grid;
+    gap: 2rem;
+  }
+
+  .lead__main {
+    display: grid;
+  }
+
+  .lead .lead__img {
+    aspect-ratio: 4 / 3;
+    margin-inline: calc(var(--space-page-x) * -1);
+    width: calc(100% + var(--space-page-x) * 2);
+    max-width: none;
+  }
+
+  .lead__title {
+    padding-top: 1.1rem;
+    font-family: var(--font-serif);
+    font-size: var(--text-display);
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+  }
+
+  .lead__deck {
+    display: grid;
+    gap: 0.6rem;
+    padding-top: 0.75rem;
+    color: var(--color-ink-muted);
+    line-height: 1.75;
+  }
+
+  .lead__date {
+    color: var(--color-ink-subtle);
+  }
+
+  .lead__side {
+    display: grid;
+  }
+
+  .mini {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 7rem;
+    gap: 1rem;
+    padding-block: 1.1rem;
+    border-top: var(--rule-thin);
+  }
+
+  .mini img {
+    grid-column: 2;
+    grid-row: 1;
+    aspect-ratio: 3 / 2;
+  }
+
+  .mini h3 {
+    grid-column: 1;
+    grid-row: 1;
+    font-size: var(--text-lead);
+  }
+
+  /* ---------- 2. 闢謠 ---------- */
+  .myths {
+    margin-bottom: clamp(3.5rem, 2.5rem + 4vw, 6.5rem);
+    padding-block: clamp(2.5rem, 2rem + 2vw, 4rem);
+    background: color-mix(in oklch, var(--color-cat-myth) 9%, var(--color-paper));
+  }
+
+  .myths__grid {
     display: grid;
     gap: 1.5rem;
   }
 
-  .hero__left {
-    display: flex;
-    flex-direction: column;
-    gap: 1.25rem;
-    max-width: 52rem;
-  }
-
-  .hero__title {
-    font-family: var(--font-serif);
-    font-size: var(--text-h1);
-    font-weight: 700;
-    color: white;
-    line-height: 1.25;
-    letter-spacing: -0.01em;
-  }
-
-  .hero__title-line {
-    display: block;
-  }
-
-  .hero__subtitle {
-    font-size: var(--text-body);
-    color: oklch(1 0 0 / 0.85);
-    line-height: 1.78;
-    max-width: 38rem;
-  }
-
-  .hero__buttons {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem;
-  }
-
-  /* 本週焦點：手機是一條小圖＋標題，桌機是 Hero 右半的大圖，標題壓在圖上 */
-  .hero-focus {
+  .myth-lead {
     display: grid;
-    grid-template-columns: 6rem 1fr;
-    gap: 1rem;
-    align-items: center;
-    color: var(--color-white);
+    align-content: start;
+    gap: 0.6rem;
+  }
+
+  .myth-lead img {
+    aspect-ratio: 16 / 9;
+    margin-bottom: 0.4rem;
+  }
+
+  .myth-lead h3 {
+    font-size: var(--text-h2);
+  }
+
+  .myth-lead p {
+    color: var(--color-ink-muted);
+    line-height: 1.75;
+  }
+
+  .ledger {
+    list-style: none;
+  }
+
+  .ledger a {
+    display: grid;
+    gap: 0.25rem;
+    padding-block: 1.1rem;
+    border-top: 1px solid color-mix(in oklch, var(--color-cat-myth) 28%, var(--color-paper));
     text-decoration: none;
   }
 
-  .hero-focus__img {
-    width: 100%;
-    aspect-ratio: 1;
-    object-fit: cover;
-    border-radius: var(--radius-sm);
-  }
-
-  .hero-focus__body {
-    display: grid;
-    gap: 0.25rem;
-    min-width: 0;
-  }
-
-  .hero-focus__kicker {
-    font-size: var(--text-meta);
-    font-weight: 700;
-    color: var(--color-on-dark-body);
-  }
-
-  .hero-focus__title {
-    font-size: var(--text-body);
+  .ledger__claim {
+    font-family: var(--font-serif);
+    font-size: var(--text-lead);
     font-weight: 700;
     line-height: 1.5;
   }
 
-  .hero-focus:hover .hero-focus__title {
+  .ledger a:hover .ledger__claim {
     text-decoration: underline;
-    text-underline-offset: 0.2em;
+    text-underline-offset: 0.18em;
   }
 
-  @media (min-width: 1024px) {
-    .hero__inner {
-      grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
-      align-items: center;
-      gap: clamp(2rem, 4vw, 4rem);
-    }
-
-    .hero-focus {
-      position: relative;
-      display: block;
-      overflow: hidden;
-      border-radius: var(--radius-card);
-    }
-
-    .hero-focus__img {
-      display: block;
-      aspect-ratio: 16 / 9;
-      border-radius: 0;
-    }
-
-    .hero-focus__body {
-      position: absolute;
-      inset: auto 0 0;
-      padding: 5rem 1.5rem 1.25rem;
-      background: linear-gradient(transparent, var(--color-navy) 75%);
-    }
-
-    .hero-focus__title {
-      font-size: var(--text-h3);
-    }
-  }
-
-  /* ==========================================================================
-     1.5 編輯精選（圖像導向；mobile-first）
-     ========================================================================== */
-
-  .section-editors-pick {
-    padding: var(--space-section-gap) 0 0;
-  }
-
-  .editors-pick {
+  /* ---------- 3. 文章 ---------- */
+  .articles {
     display: grid;
-    grid-template-columns: 1fr;
-    gap: 1.5rem;
-  }
-
-  .ep-side__img--fallback {
-    display: grid;
-    place-items: center;
-    background: linear-gradient(160deg,
-      color-mix(in oklch, var(--color-teal) 16%, white),
-      color-mix(in oklch, var(--color-fog) 45%, white));
-    color: color-mix(in oklch, var(--color-ink) 55%, transparent);
-    font-family: var(--font-ui);
-    font-size: var(--text-meta);
-    letter-spacing: 0.04em;
-  }
-
-  .ep-type {
-    font-family: var(--font-ui);
-    font-size: var(--text-badge);
-    font-weight: 700;
-    letter-spacing: 0.05em;
-    color: var(--color-teal);
-  }
-
-  .ep-meta {
-    font-family: var(--font-ui);
-    font-size: var(--text-badge);
-    color: color-mix(in oklch, var(--color-ink) 55%, transparent);
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.15rem;
-    align-items: center;
-  }
-
-  .ep-side {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 1rem;
-  }
-
-  .ep-side__item {
-    display: flex;
-    flex-direction: column;
-    text-decoration: none;
-    color: inherit;
-    border-radius: var(--radius-card);
-    overflow: hidden;
-    border: 1px solid var(--color-fog);
-    background-color: white;
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
-  }
-
-  .ep-side__item:hover {
-    transform: translateY(-2px);
-    box-shadow: var(--shadow-card-hover);
-  }
-
-  .ep-side__item:hover .ep-side__title {
-    color: var(--color-teal);
-  }
-
-  .ep-side__thumb {
-    display: block;
-    aspect-ratio: 16 / 9;
-    overflow: hidden;
-    background-color: var(--color-paper);
-  }
-
-  .ep-side__img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-  }
-
-  .ep-side__body {
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 0.3rem;
-    padding: 0.9rem 1rem 1.1rem;
-  }
-
-  .ep-side__title {
-    font-family: var(--font-sans);
-    font-size: var(--text-h3);
-    font-weight: 700;
-    line-height: 1.4;
-    color: var(--color-ink);
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-    transition: color 0.15s ease;
-  }
-
-  @media (min-width: 640px) {
-    .ep-side {
-      grid-template-columns: repeat(3, 1fr);
-    }
-  }
-
-  /* ==========================================================================
-     2. Category Grid
-     ========================================================================== */
-
-  .section-categories {
-    padding: var(--space-section-gap) 0;
-  }
-
-  .section-title {
-    font-family: var(--font-sans);
-    font-size: var(--text-h2);
-    font-weight: 700;
-    color: var(--color-ink);
-    margin-bottom: 1.5rem;
-  }
-
-  .section-subtitle {
-    font-size: var(--text-body);
-    color: color-mix(in oklch, var(--color-ink) 70%, transparent);
-    line-height: 1.78;
-    margin-top: -1rem;
-    margin-bottom: 1.5rem;
-  }
-
-  .section-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 1rem;
-    margin-bottom: 1.5rem;
-  }
-
-  .section-header .section-title {
-    margin-bottom: 0;
-  }
-
-  .section-footer {
-    display: flex;
-    justify-content: center;
-    margin-top: 2rem;
-  }
-
-  /* 探索所有內容：2026-11-28 從 6 張大圖卡收成一排分類連結（圖示＋名稱＋篇數） */
-  .category-links {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-card-gap);
-  }
-
-  .category-link {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    flex-wrap: wrap;
-    row-gap: 0;
-    min-height: 3.5rem;
-    padding: 0.75rem 1rem;
-    border-radius: var(--radius-sm);
-    border: 1px solid var(--color-fog);
-    background-color: var(--color-white);
-    color: var(--color-ink);
-    text-decoration: none;
-    transition: border-color 180ms cubic-bezier(0.22, 1, 0.36, 1), background-color 180ms cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  .category-link:hover {
-    border-color: var(--cat-color);
-    background-color: color-mix(in oklch, var(--cat-color) 6%, var(--color-white));
-    color: var(--color-ink);
-  }
-
-  .category-link__icon {
-    display: flex;
-    flex: 0 0 auto;
-    color: var(--cat-color);
-  }
-
-  .category-link__icon :global(svg) {
-    display: block;
-    width: 1.375rem;
-    height: 1.375rem;
-  }
-
-  .category-link__name {
-    font-family: var(--font-sans);
-    font-size: var(--text-body);
-    font-weight: 700;
-    white-space: nowrap;
-  }
-
-  .category-link__count {
-    margin-left: auto;
-    font-family: var(--font-ui);
-    font-size: var(--text-meta);
-    font-variant-numeric: tabular-nums;
-    color: var(--color-ink-muted);
-    white-space: nowrap;
-  }
-
-  @media (min-width: 768px) {
-    .category-links {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-  }
-
-  @media (min-width: 1280px) {
-    .category-links {
-      grid-template-columns: repeat(6, minmax(0, 1fr));
-    }
-
-    .category-link {
-      flex-wrap: wrap;
-      row-gap: 0.25rem;
-    }
-
-    .category-link__count {
-      margin-left: 0;
-      flex-basis: 100%;
-    }
-  }
-
-  /* ==========================================================================
-     2.5 Health Topics（2026-11-28 改成精簡列：小縮圖＋名稱＋一句簡介，首頁只放 6 個）
-     ========================================================================== */
-
-  .section-topics {
-    padding: var(--space-section-gap) 0;
-  }
-
-  .topics-home-list {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 0 var(--space-card-gap);
-  }
-
-  .topic-home-row {
-    display: grid;
-    grid-template-columns: 5.5rem 1fr;
-    align-items: center;
-    gap: 1rem;
-    padding: 1rem 0;
-    border-bottom: 1px solid var(--color-fog);
-    color: inherit;
-    text-decoration: none;
-  }
-
-  .topic-home-row__image {
-    width: 5.5rem;
-    aspect-ratio: 1 / 1;
-    object-fit: cover;
-    border-radius: var(--radius-sm);
-    background-color: color-mix(in oklch, var(--color-fog) 60%, var(--color-white));
-  }
-
-  .topic-home-row__body {
-    display: flex;
-    flex-direction: column;
-    gap: 0.25rem;
-    min-width: 0;
-  }
-
-  .topic-home-row__name {
-    font-family: var(--font-sans);
-    font-size: var(--text-body);
-    font-weight: 700;
-    color: var(--color-ink);
-    transition: color 180ms cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  .topic-home-row:hover .topic-home-row__name {
-    color: var(--color-teal);
-  }
-
-  .topic-home-row__intro {
-    font-size: var(--text-meta);
-    line-height: 1.6;
-    color: var(--color-ink-muted);
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-  }
-
-  @media (min-width: 768px) {
-    .topics-home-list {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-
-  @media (min-width: 1280px) {
-    .topics-home-list {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-  }
-
-  /* ==========================================================================
-     3. Latest Content
-     ========================================================================== */
-
-  .section-latest {
-    padding: var(--space-section-gap) 0;
-    background-color: var(--color-paper);
-  }
-
-  .latest-grid {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: var(--space-card-gap);
-  }
-
-  /* 手機單欄時只顯示前 4 筆（8 筆直排會把後面的區塊推得太遠）；≥640 兩欄起顯示全部 8 筆 */
-  .latest-item {
-    display: grid;
-    min-width: 0;
-  }
-
-  .latest-item:nth-child(n + 5) {
-    display: none;
-  }
-
-  @media (min-width: 640px) {
-    .latest-grid {
-      grid-template-columns: repeat(2, 1fr);
-    }
-
-    .latest-item:nth-child(n + 5) {
-      display: grid;
-    }
-  }
-
-  @media (min-width: 1024px) {
-    .latest-grid {
-      grid-template-columns: repeat(4, 1fr);
-    }
-  }
-
-  /* ==========================================================================
-     4. Podcast Block
-     ========================================================================== */
-
-   .section-podcast {
-    overflow-x: clip;
-    background-color: var(--color-navy);
-    padding: var(--space-section-gap) 0;
-  }
-
-  .podcast-layout {
-    display: grid;
-    min-width: 0;
-    grid-template-columns: 1fr;
-    gap: 2.5rem;
-    align-items: center;
-  }
-
-  @media (min-width: 1024px) {
-    .podcast-layout {
-      grid-template-columns: 1fr 1fr;
-    }
-  }
-
-  .podcast-layout__left {
-    min-width: 0;
-    max-width: 44rem;
-    display: flex;
-    flex-direction: column;
     gap: 1.25rem;
   }
 
-  .podcast-layout__title {
-    overflow-wrap: anywhere;
-    word-break: normal;
-    font-family: var(--font-serif);
+  .articles__lead {
+    display: grid;
+    align-content: start;
+    gap: 0.75rem;
+  }
+
+  .articles__lead img {
+    aspect-ratio: 3 / 2;
+  }
+
+  .articles__lead h3 {
     font-size: var(--text-h2);
-    font-weight: 700;
-    color: var(--color-on-dark-heading);
-    line-height: 1.35;
+    line-height: 1.4;
   }
 
-  .podcast-layout__desc {
-    max-width: 42rem;
-    font-size: var(--text-body);
-    color: var(--color-on-dark-body);
-    line-height: 1.78;
+  .articles__lead p {
+    color: var(--color-ink-muted);
+    line-height: 1.75;
   }
 
-  .podcast-layout__cta {
-    width: fit-content;
-    max-width: 100%;
-    position: relative;
-    z-index: 1;
-  }
-
-  .podcast-layout__tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-  }
-
-  .podcast-tag {
-    display: inline-flex;
-    padding: 0.25rem 0.65rem;
-    border-radius: var(--radius-pill);
-    background-color: oklch(1 0 0 / 0.1);
-    color: var(--color-on-dark-meta);
-    font-family: var(--font-ui);
-    font-size: var(--text-badge);
-    font-weight: 500;
-  }
-
-  .podcast-layout__right {
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
+  /* ---------- 4. 成分圖鑑 ---------- */
+  .plates {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 58%;
     gap: 1rem;
+    margin-inline: calc(var(--space-page-x) * -1);
+    padding-inline: var(--space-page-x);
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: var(--space-page-x);
+    scrollbar-width: none;
+    list-style: none;
   }
 
-  /* ==========================================================================
-     5. Myth Block
-     ========================================================================== */
-
-  .section-myths {
-    padding: var(--space-section-gap) 0;
-    background-color: var(--color-paper);
+  .plates li {
+    scroll-snap-align: start;
   }
 
-  .myths-grid {
+  .plates a {
     display: grid;
-    grid-template-columns: 1fr;
-    gap: var(--space-card-gap);
+    gap: 0.15rem;
   }
 
-  @media (min-width: 640px) {
-    .myths-grid {
-      grid-template-columns: repeat(2, 1fr);
-    }
+  .plates img {
+    aspect-ratio: 4 / 5;
+    margin-bottom: 0.75rem;
   }
 
-  @media (min-width: 1024px) {
-    .myths-grid {
-      grid-template-columns: repeat(3, 1fr);
-    }
+  .plates h3 {
+    font-size: var(--text-h3);
+    line-height: 1.4;
   }
 
-  /* ==========================================================================
-     6. Ingredient Block
-     ========================================================================== */
-
-  .section-ingredients {
-    padding: var(--space-section-gap) 0;
-    background-color: white;
-  }
-
-  .ingredients-grid {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: var(--space-card-gap);
-  }
-
-  @media (min-width: 640px) {
-    .ingredients-grid {
-      grid-template-columns: repeat(2, 1fr);
-    }
-  }
-
-  @media (min-width: 1024px) {
-    .ingredients-grid {
-      grid-template-columns: repeat(4, 1fr);
-    }
-  }
-
-  /* ==========================================================================
-     7. Trends Block
-     ========================================================================== */
-
-  .section-trends {
-    padding: var(--space-section-gap) 0;
-    background-color: color-mix(in oklch, var(--color-fog) 20%, white);
-  }
-
-  .trends-layout {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 2.5rem;
-    align-items: start;
-  }
-
-  .trends-layout__left {
-    display: flex;
-    flex-direction: column;
-  }
-
-  .trends-layout__right {
-    position: static;
-  }
-
-  .trends-link {
-    font-family: var(--font-ui);
-    font-size: var(--text-body);
-    font-weight: 600;
-    color: var(--color-teal);
-    text-decoration: none;
-  }
-
-  .trends-link:hover {
-    text-decoration: underline;
-    text-underline-offset: 0.15em;
-  }
-
-  @media (min-width: 768px) {
-    .trends-layout {
-      grid-template-columns: 1fr 1fr;
-    }
-
-    .trends-layout__right {
-      position: sticky;
-      top: 2rem;
-    }
-  }
-
-  /* ==========================================================================
-     編輯原則（原 Hero trust cards，2026-11-28 移到頁尾前；純文字三欄，不做卡片）
-     ========================================================================== */
-
-  .section-principles {
-    padding: var(--space-section-gap) 0;
-    border-top: 1px solid var(--color-fog);
-  }
-
-  .principles {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 1.5rem;
-  }
-
-  .principle__title {
-    font-family: var(--font-sans);
-    font-size: var(--text-body);
-    font-weight: 700;
-    color: var(--color-teal);
-    margin-bottom: 0.25rem;
-  }
-
-  .principle__text {
-    font-size: var(--text-body);
-    line-height: 1.7;
+  .plates span {
     color: var(--color-ink-muted);
   }
 
-  .principles__more {
-    margin-top: 1.5rem;
-    font-family: var(--font-ui);
+  /* ---------- 5. 趨勢 ---------- */
+  .news {
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  .news time {
+    font-family: var(--font-serif);
+    font-size: var(--text-h3);
+    font-weight: 700;
+    line-height: 1.3;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-cat-news);
+  }
+
+  .news__lead {
+    display: grid;
+    align-content: start;
+    gap: 0.5rem;
+    order: -1;
+  }
+
+  .news__lead img {
+    aspect-ratio: 16 / 9;
+    margin-bottom: 0.4rem;
+  }
+
+  .news__lead h3 {
+    font-size: var(--text-h2);
+    line-height: 1.4;
+  }
+
+  .news__lead p {
+    color: var(--color-ink-muted);
+    line-height: 1.75;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .news__list {
+    list-style: none;
+  }
+
+  .news__list li {
+    display: grid;
+    grid-template-columns: 4.25rem minmax(0, 1fr);
+    align-items: baseline;
+    padding-block: 1rem;
+    border-top: var(--rule-thin);
+  }
+
+  .news__list a {
+    font-weight: 700;
+    line-height: 1.55;
+    text-decoration: none;
+  }
+
+  .news__list a:hover {
+    text-decoration: underline;
+  }
+
+  /* ---------- 7. 專題 ---------- */
+  .topics {
+    margin-bottom: clamp(3.5rem, 2.5rem + 4vw, 6.5rem);
+  }
+
+  .topics__groups {
+    display: grid;
+    gap: 2.5rem;
+  }
+
+  .topic-set img {
+    aspect-ratio: 16 / 9;
+    margin-bottom: 1rem;
+  }
+
+  .topic-set h3 {
+    margin-bottom: 0.4rem;
+    font-size: var(--text-body);
+    font-weight: 700;
+    color: var(--color-ink-muted);
+  }
+
+  .topic-set ul {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.35rem 1rem;
+    list-style: none;
+  }
+
+  .topic-set a {
+    font-family: var(--font-serif);
+    font-size: var(--text-lead);
+    font-weight: 700;
+    line-height: 1.6;
+    text-decoration: none;
+  }
+
+  .topic-set a:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+  }
+
+  /* ---------- 8. Podcast ---------- */
+  .cast {
+    display: grid;
+    gap: 1.25rem;
+    padding-top: 1.5rem;
+    border-top: var(--rule-strong);
+  }
+
+  .cast > img {
+    aspect-ratio: 1;
+  }
+
+  .cast__text {
+    display: grid;
+    align-content: center;
+    gap: 0.75rem;
+  }
+
+  .cast h2 {
+    font-size: var(--text-lead);
+    color: var(--color-cat-podcast);
+  }
+
+  .cast__ep {
+    color: var(--color-ink-muted);
+  }
+
+  .cast h3 {
+    font-size: var(--text-h2);
+    line-height: 1.4;
+  }
+
+  .cast h3 a {
+    text-decoration: none;
+  }
+
+  .cast h3 a:hover {
+    text-decoration: underline;
+  }
+
+  .cast__text > p {
+    line-height: 1.75;
+  }
+
+  .cast ul {
+    margin-top: 0.5rem;
+    border-top: var(--rule-thin);
+    list-style: none;
+  }
+
+  .cast li {
+    padding-top: 0.9rem;
+    line-height: 1.55;
+  }
+
+  /* ---------- 9. 查證方式 ---------- */
+  .method {
+    display: grid;
+    gap: 2rem;
+    padding-top: 1.5rem;
+    border-top: var(--rule-strong);
+  }
+
+  .method__text {
+    display: grid;
+    align-content: start;
+    gap: 0.9rem;
+    line-height: 1.8;
+  }
+
+  .method h2 {
+    font-family: var(--font-serif);
+  }
+
+  .method__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.5rem;
     font-weight: 700;
   }
 
-  @media (min-width: 768px) {
-    .principles {
+  @media (min-width: 640px) {
+    .lead__side {
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 2rem;
+      gap: clamp(1.25rem, 2.5vw, 2.25rem);
+      padding-top: 1.5rem;
+      border-top: var(--rule-thin);
+    }
+
+    .mini {
+      grid-template-columns: minmax(0, 1fr);
+      align-content: start;
+      gap: 0.75rem;
+      padding: 0;
+      border: 0;
+    }
+
+    .mini img,
+    .mini h3 {
+      grid-column: 1;
+      grid-row: auto;
+    }
+
+    .articles {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 2rem clamp(1.5rem, 1rem + 2vw, 2.75rem);
+    }
+
+    .articles__lead {
+      grid-column: 1 / -1;
+    }
+
+    .plates {
+      grid-auto-columns: 30%;
+      gap: 1.5rem;
+    }
+
+    .topics__groups {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .cast {
+      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+      gap: clamp(1.75rem, 4vw, 4rem);
+    }
+  }
+
+  @media not all and (min-width: 640px) {
+    .articles > :global(.story) {
+      grid-template-columns: minmax(0, 1fr) 7rem;
+      gap: 1rem;
+      padding-top: 1.1rem;
+      border-top: var(--rule-thin);
+    }
+
+    .articles :global(.story__media) {
+      grid-column: 2;
+      grid-row: 1;
+      align-self: start;
+    }
+
+    .articles :global(.story__body) {
+      grid-column: 1;
+      grid-row: 1;
+    }
+
+    .articles :global(.story__title) {
+      font-size: var(--text-lead);
+    }
+
+    .articles :global(.story__desc) {
+      display: none;
+    }
+  }
+
+  @media (min-width: 768px) {
+    .myths__grid {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: clamp(2rem, 4vw, 4rem);
+    }
+
+    .ledger li:first-child a {
+      padding-top: 0;
+      border-top: 0;
+    }
+
+    .news {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+      gap: clamp(2rem, 4vw, 4rem);
+    }
+
+    .news__lead {
+      order: 0;
+    }
+
+    .news__list li:first-child {
+      padding-top: 0;
+      border-top: 0;
+    }
+
+    .method {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+      gap: clamp(2rem, 5vw, 5rem);
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .lead__main {
+      grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+      column-gap: clamp(2rem, 4vw, 4rem);
+    }
+
+    .lead .lead__img {
+      grid-column: 1 / -1;
+      aspect-ratio: 2.2 / 1;
+      margin-inline: 0;
+      width: 100%;
+    }
+
+    /* 標題塊用紙色底往上壓進照片左下角 */
+    .lead__text {
+      position: relative;
+      margin: clamp(-9rem, -8vw, -5rem) 0 0 -2px;
+      padding: clamp(1.25rem, 2vw, 2rem) clamp(1.5rem, 3vw, 3rem) 0 2px;
+      background: var(--color-paper);
+    }
+
+    .lead__title {
+      padding-top: 0;
+      text-wrap: balance;
+    }
+
+    .lead__deck {
+      align-content: start;
+      padding-top: 1.5rem;
+    }
+
+    .articles {
+      grid-template-columns: minmax(0, 3fr) minmax(0, 6fr) minmax(0, 3fr);
+      gap: 2.25rem clamp(1.5rem, 2.5vw, 2.5rem);
+    }
+
+    .articles__lead {
+      grid-column: 2;
+      grid-row: 1 / span 2;
+    }
+
+    .articles__lead img {
+      aspect-ratio: 1;
+    }
+
+    .plates {
+      grid-auto-flow: row;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 1.25rem;
+      margin-inline: 0;
+      padding-inline: 0;
+      overflow: visible;
+    }
+
+    .shorts-all {
+      margin-inline-end: 7.5rem;
+    }
+
+    .topics__groups {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: clamp(1.75rem, 3vw, 3rem);
     }
   }
 </style>

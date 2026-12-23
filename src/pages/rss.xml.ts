@@ -1,5 +1,6 @@
 import { getCollection } from 'astro:content';
 import { stripPodcastSlug } from '@/utils/podcasts';
+import { modifiedDate } from '@/utils/date';
 import { isPublicEntry } from '@/utils/visibility';
 
 const SITE_URL = 'https://evidencetoday.news';
@@ -51,28 +52,28 @@ export async function GET() {
       .filter((entry) => isPublicEntry(entry.data) && entry.data.title && isValidDate(entry.data.publishDate))
       .map((entry) => {
         const path = `/articles/${stripExt(entry.id)}/`;
-        const pubDate = entry.data.updatedDate ?? entry.data.publishDate;
+        const pubDate = modifiedDate(entry.data);
         return { title: entry.data.title, description: ensureDescription(entry.data.description), link: `${SITE_URL}${path}`, guid: `${SITE_URL}${path}`, pubDate, category: '文章' };
       }),
     ...myths
       .filter((entry) => isPublicEntry(entry.data) && entry.data.title && isValidDate(entry.data.publishDate))
       .map((entry) => {
         const path = `/myths/${stripExt(entry.id)}/`;
-        const pubDate = entry.data.updatedDate ?? entry.data.publishDate;
+        const pubDate = modifiedDate(entry.data);
         return { title: entry.data.title, description: ensureDescription(entry.data.verdictSummary || entry.data.description), link: `${SITE_URL}${path}`, guid: `${SITE_URL}${path}`, pubDate, category: '闢謠' };
       }),
     ...ingredients
       .filter((entry) => isPublicEntry(entry.data) && entry.data.title && isValidDate(entry.data.publishDate))
       .map((entry) => {
         const path = `/ingredients/${stripExt(entry.id)}/`;
-        const pubDate = entry.data.updatedDate ?? entry.data.publishDate;
+        const pubDate = modifiedDate(entry.data);
         return { title: entry.data.title, description: ensureDescription(entry.data.description), link: `${SITE_URL}${path}`, guid: `${SITE_URL}${path}`, pubDate, category: '成分解析' };
       }),
     ...podcasts
       .filter((entry) => isPublicEntry(entry.data) && entry.data.title && isValidDate(entry.data.publishDate))
       .map((entry) => {
         const path = `/podcasts/${stripPodcastSlug(entry.id)}/`;
-        const pubDate = entry.data.updatedDate ?? entry.data.publishDate;
+        const pubDate = modifiedDate(entry.data);
         return { title: entry.data.title, description: ensureDescription(entry.data.summary || entry.data.description), link: `${SITE_URL}${path}`, guid: `${SITE_URL}${path}`, pubDate, category: 'Podcast' };
       }),
     ...news
@@ -86,7 +87,7 @@ export async function GET() {
       .filter((entry) => isPublicEntry(entry.data) && entry.data.title && isValidDate(entry.data.publishDate))
       .map((entry) => {
         const path = `/videos/${stripExt(entry.id)}/`;
-        const pubDate = entry.data.updatedDate ?? entry.data.publishDate;
+        const pubDate = modifiedDate(entry.data);
         return { title: entry.data.title, description: ensureDescription(entry.data.description), link: `${SITE_URL}${path}`, guid: `${SITE_URL}${path}`, pubDate, category: '短影音' };
       }),
 

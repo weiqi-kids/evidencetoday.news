@@ -309,9 +309,8 @@ img {
 
 .prose thead th {
   font-weight: 700;
-  color: var(--color-white);
-  background-color: var(--color-teal);
-  border-bottom: 0;
+  color: var(--color-ink);
+  border-bottom: 1px solid var(--color-ink);
 }
 
 .prose tbody td:first-child {
@@ -323,8 +322,8 @@ img {
 .prose .table-wrap {
   margin-block: 1.75em;
   overflow-x: auto;
-  border-radius: var(--radius-sm);
-  background-color: var(--color-white);
+  border-top: var(--rule-strong);
+  border-bottom: var(--rule-thin);
 }
 
 .prose .table-wrap tr:last-child td {
@@ -409,10 +408,10 @@ img {
 /* ---- 圖表共用外框（KeyNumbers / DecisionFlow / LevelScale）---- */
 
 .et-chart {
-  margin: 2em 0;
-  padding: clamp(1.25rem, 0.9rem + 1.6vw, 2rem);
-  border-radius: var(--radius-card);
-  background-color: var(--color-white);
+  margin: 2.5em 0;
+  padding: 1.25rem 0 1.5rem;
+  border-top: var(--rule-strong);
+  border-bottom: var(--rule-thin);
 }
 
 .et-chart__title {
@@ -594,66 +593,10 @@ a {
   }
 }
 
-.hero {
-  overflow-x: hidden !important;
-}
-
-.hero__inner,
-.hero__left,
-.hero__right,
-.hero__focus,
-.hero__focus-primary,
-.hero__focus-secondary,
-.hero__focus-secondary-list,
-.podcast-layout,
-.podcast-layout__left,
-.podcast-layout__right,
-.trends-layout,
-.trends-layout__left,
-.trends-layout__right,
-.category-card,
-.latest-grid > *,
-.myths-grid > *,
-.ingredients-grid > *,
-.videos-grid > *,
-.articles-grid > * {
-  min-width: 0 !important;
-}
-
-.hero__title {
-  max-width: 100%;
-  overflow-wrap: break-word;
-}
-
-.hero__title-line {
-  display: block;
-}
-
-.hero__buttons,
-.podcast-layout__tags,
-.section-header,
 .video-tabs,
 .article-tabs {
   max-width: 100%;
   flex-wrap: wrap;
-}
-
-.hero__buttons a,
-.hero__buttons button,
-.podcast-layout__cta,
-.trends-link {
-  max-width: 100%;
-  white-space: normal;
-}
-
-.hero__focus-title,
-.hero__focus-secondary-title,
-.category-card__title,
-.video-card h3,
-.article-card h3,
-.news-item h3,
-.podcast-layout__title {
-  overflow-wrap: anywhere;
 }
 
 .prose,
@@ -702,19 +645,6 @@ a {
   }
 }
 
-/* 2026-11-28：原本這裡有一段首頁 Hero 覆寫（52%／48% 兩欄、用透明字加 ::before 蓋掉原始文案、手機版 badge 與 trust card 調整）。
-   透明字蓋文案違反 docs/playbooks/home-hero.md（讀者看到的和搜尋引擎、螢幕閱讀器讀到的是兩段不同文字），
-   Hero 也已收斂成單欄標題＋一句說明＋一顆按鈕，整段移除；要顯示的文案直接寫在 src/pages/index.astro。 */
-
-@media (max-width: 640px) {
-  .category-grid,
-  .latest-grid,
-  .trends-layout,
-  .podcast-layout {
-    grid-template-columns: 1fr !important;
-  }
-}
-
 /* 手機：同類卡片一排左右滑（露出下一張的邊），不再一張張直排把頁面拉長。≥640 回到各頁自己的格線。
    選擇器寫兩次 .swipe-row 是為了蓋過元件 scoped 的 grid-template-columns，不用 !important。 */
 @media not all and (min-width: 640px) {
@@ -736,38 +666,271 @@ a {
   }
 }
 
-/* 清單頁：第一篇放大成整排（圖左文右），其餘照原格線。各卡片元件的根節點都是 <a>，外面可能包一層。 */
-@media (min-width: 640px) {
-  .lead-grid > :first-child {
-    grid-column: 1 / -1;
+/* ============================================================================
+   內容單元 .story（2026-12 編輯風改版）
+   文章、闢謠、成分、趨勢、短影音、Podcast 的卡片元件共用這一套：照片與標題直接放在紙色底上，
+   不加白底、外框、圓角與陰影，靠留白和細線分隔。
+   排法由外層容器決定，元件本身不管自己排在哪裡：
+   - .stories       手機第一則大圖、其餘小圖列；≥640 兩欄、≥1024 三欄
+   - .stories-rows  一律小圖列（圖在右）
+   - .swipe-row     手機左右滑
+   ========================================================================== */
+
+.story {
+  --cat: var(--color-teal);
+  display: grid;
+  align-content: start;
+  gap: 0.9rem;
+  min-width: 0;
+  color: var(--color-ink);
+  text-decoration: none;
+}
+
+.story--article { --cat: var(--color-cat-article); }
+.story--myth { --cat: var(--color-cat-myth); }
+.story--ingredient { --cat: var(--color-cat-ingredient); }
+.story--podcast { --cat: var(--color-cat-podcast); }
+.story--video { --cat: var(--color-cat-video); }
+.story--news { --cat: var(--color-cat-news); }
+
+.story:hover {
+  color: var(--color-ink);
+}
+
+.story__media {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--color-fog);
+}
+
+.story__img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+}
+
+.story__body {
+  display: grid;
+  align-content: start;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+.story__kicker {
+  font-size: var(--text-meta);
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--cat);
+}
+
+.story__title {
+  font-family: var(--font-serif);
+  font-size: var(--text-h3);
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.story:hover .story__title {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.18em;
+}
+
+.story__desc {
+  line-height: 1.7;
+  color: var(--color-ink-muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.story__meta {
+  font-size: var(--text-meta);
+  line-height: 1.5;
+  color: var(--color-ink-subtle);
+}
+
+/* 區塊標題：上方粗線＋標題＋右邊「全部」連結 */
+.sec-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 1.5rem;
+  padding-top: 0.9rem;
+  margin-bottom: clamp(1.25rem, 1rem + 1vw, 2rem);
+  border-top: var(--rule-strong);
+}
+
+.sec-head h2 {
+  font-family: var(--font-serif);
+  font-size: var(--text-h2);
+}
+
+.sec-head a {
+  font-weight: 700;
+  text-underline-offset: 0.25em;
+}
+
+.stories {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.stories-rows {
+  display: grid;
+}
+
+.stories-rows > .story {
+  grid-template-columns: minmax(0, 1fr) 7rem;
+  gap: 1rem;
+  padding-block: 1.1rem;
+  border-top: var(--rule-thin);
+}
+
+.stories-rows > .story > .story__media {
+  grid-column: 2;
+  grid-row: 1;
+  align-self: start;
+}
+
+.stories-rows > .story > .story__body {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.stories-rows .story__title {
+  font-size: var(--text-lead);
+}
+
+.stories-rows .story__desc {
+  display: none;
+}
+
+@media not all and (min-width: 640px) {
+  /* 手機：第一則大圖，後面改成標題在左、小圖在右的列，不是一張接一張的大圖 */
+  .stories:not(.swipe-row) > .story:not(:first-child) {
+    grid-template-columns: minmax(0, 1fr) 7rem;
+    gap: 1rem;
+    padding-top: 1.25rem;
+    border-top: var(--rule-thin);
   }
 
-  .lead-grid > a:first-child,
-  .lead-grid > :first-child > a {
-    display: grid;
-    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
-    align-items: center;
+  .stories:not(.swipe-row) > .story:not(:first-child) > .story__media {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: start;
   }
 
-  .lead-grid > :first-child [class$='-card__bar'] {
+  .stories:not(.swipe-row) > .story:not(:first-child) > .story__body {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .stories:not(.swipe-row) > .story:not(:first-child) .story__title {
+    font-size: var(--text-lead);
+  }
+
+  .stories:not(.swipe-row) > .story:not(:first-child) .story__desc {
     display: none;
   }
+}
 
-  .lead-grid > :first-child :is(img, .news-card__img-wrap) {
-    height: 100%;
-    aspect-ratio: 16 / 9;
+@media (min-width: 640px) {
+  .stories {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(2rem, 1.5rem + 2vw, 3rem) clamp(1.5rem, 1rem + 2vw, 2.75rem);
   }
 
-  .lead-grid > :first-child [class$='-card__body'] {
-    padding: clamp(1.25rem, 3vw, 2.75rem);
+  .stories-rows > .story {
+    grid-template-columns: minmax(0, 1fr) clamp(8rem, 16vw, 11rem);
+    gap: 1.5rem;
   }
+}
 
-  .lead-grid > :first-child h3[class] {
-    font-size: var(--text-h2);
-    line-height: 1.4;
+@media (min-width: 1024px) {
+  .stories {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
+}
 
-  .lead-grid > :first-child p[class] {
-    -webkit-line-clamp: 4;
+/* 列表頁共用：分類切換列與「載入更多」 */
+.tabs {
+  display: flex;
+  gap: 0 1.75rem;
+  margin-bottom: clamp(1.5rem, 1rem + 1.5vw, 2.5rem);
+  border-bottom: var(--rule-thin);
+}
+
+.tabs :is(a, button) {
+  flex: none;
+  min-height: 2.75rem;
+  padding: 0.4rem 0 0.55rem;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: none;
+  color: var(--color-ink-muted);
+  font: inherit;
+  font-size: var(--text-meta);
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.tabs :is(a, button) span {
+  color: var(--color-ink-subtle);
+}
+
+.tabs :is(a, button):hover {
+  color: var(--color-ink);
+}
+
+.tabs [aria-selected='true'] {
+  border-bottom-color: var(--color-ink);
+  color: var(--color-ink);
+  font-weight: 700;
+}
+
+@media not all and (min-width: 1024px) {
+  .tabs {
+    margin-inline: calc(var(--space-page-x) * -1);
+    padding-inline: var(--space-page-x);
+    overflow-x: auto;
+    scrollbar-width: none;
   }
+}
+
+@media (min-width: 1024px) {
+  .tabs {
+    flex-wrap: wrap;
+  }
+}
+
+.load-more-wrap {
+  margin-top: clamp(2rem, 1.5rem + 2vw, 3rem);
+}
+
+.load-more {
+  display: block;
+  width: 100%;
+  min-height: 3.5rem;
+  border: 0;
+  border-block: 1px solid var(--color-ink);
+  background: none;
+  color: var(--color-ink);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 180ms ease, color 180ms ease;
+}
+
+.load-more[hidden] {
+  display: none;
+}
+
+.load-more:hover {
+  background-color: var(--color-ink);
+  color: var(--color-paper);
 }

@@ -8,7 +8,7 @@ import ArticleCard from '@/components/blocks/ArticleCard.astro';
 import MythCard from '@/components/blocks/MythCard.astro';
 import IngredientCard from '@/components/blocks/IngredientCard.astro';
 import VideoCard from '@/components/blocks/VideoCard.astro';
-import { fmtDate } from '@/utils/date';
+import { fmtDate, modifiedDate } from '@/utils/date';
 import { getPublishedPodcasts, parseDurationToIso, stripPodcastSlug } from '@/utils/podcasts';
 import { contentSocial } from '@/utils/social-meta.mjs';
 
@@ -54,7 +54,7 @@ const podcastEpisodeSchema = compactJsonLd({
   description: data.summary ?? data.description,
   url: `https://evidencetoday.news/podcasts/${slug}/`,
   datePublished: data.publishDate.toISOString(),
-  dateModified: (data.updatedDate ?? data.publishDate).toISOString(),
+  dateModified: modifiedDate(data).toISOString(),
   episodeNumber: data.episodeNumber,
   duration: isoDuration,
   inLanguage: 'zh-Hant-TW',

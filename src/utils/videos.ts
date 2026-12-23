@@ -1,4 +1,6 @@
-import type { VideoItem } from '@/lib/youtube';
+import { videoItemsSchema, type VideoItem } from '@/lib/youtube';
+import shortsData from '@/data/youtube-shorts.json';
+import { cleanVideoTitle } from '@/utils/video-title';
 import { ARTICLE_CATEGORIES, type ArticleCategorySlug } from '@/utils/article-categories';
 
 export type VideoCategorySlug = ArticleCategorySlug;
@@ -251,4 +253,14 @@ export function categorizeVideos(videos: VideoItem[]): CategorizedVideoItem[] {
       categoryLabel,
     };
   });
+}
+
+/** 站上要列出的短影音：標題清過、同名重傳的只留最新一支（資料已由新到舊排序）。 */
+export function listShorts(): CategorizedVideoItem[] {
+  const parsed = videoItemsSchema.safeParse(shortsData);
+  if (!parsed.success) return [];
+  const seen = new Set<string>();
+  return categorizeVideos(parsed.data)
+    .map((v) => ({ ...v, title: cleanVideoTitle(v.title) }))
+    .filter((v) => (seen.has(v.title) ? false : (seen.add(v.title), true)));
 }

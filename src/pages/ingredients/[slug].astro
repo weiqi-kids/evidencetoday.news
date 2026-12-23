@@ -9,7 +9,7 @@ import ArticleCard from '@/components/blocks/ArticleCard.astro';
 import MythCard from '@/components/blocks/MythCard.astro';
 import VideoCard from '@/components/blocks/VideoCard.astro';
 import PodcastCard from '@/components/blocks/PodcastCard.astro';
-import { fmtDate } from '@/utils/date';
+import { fmtDate, modifiedDate } from '@/utils/date';
 import { stripPodcastSlug } from '@/utils/podcasts';
 import { contentSocial } from '@/utils/social-meta.mjs';
 import ReadingEngagement from '@/components/blocks/ReadingEngagement.svelte';
@@ -128,7 +128,7 @@ const ingredientArticleSchema = {
   inLanguage: 'zh-Hant-TW',
   ...(data.coverImage ? { image: new URL(data.coverImage, 'https://evidencetoday.news').href } : {}),
   datePublished: data.publishDate.toISOString(),
-  dateModified: data.updatedDate.toISOString(),
+  dateModified: modifiedDate(data).toISOString(),
   lastReviewed: data.updatedDate.toISOString(),
   medicalAudience: { '@type': 'MedicalAudience', audienceType: 'Patient' },
   // 成分解析由編輯部彙整，作者維持機構級；但掛了獨立醫療審閱者時，reviewedBy 升級為

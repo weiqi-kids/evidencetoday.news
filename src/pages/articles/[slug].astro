@@ -8,7 +8,7 @@ import MythCard from '@/components/blocks/MythCard.astro';
 import IngredientCard from '@/components/blocks/IngredientCard.astro';
 import VideoCard from '@/components/blocks/VideoCard.astro';
 import PodcastCard from '@/components/blocks/PodcastCard.astro';
-import { fmtDate } from '@/utils/date';
+import { fmtDate, modifiedDate } from '@/utils/date';
 import { stripPodcastSlug } from '@/utils/podcasts';
 import { getArticleQueryPatternLabel } from '@/utils/article-query-patterns';
 import { contentSocial } from '@/utils/social-meta.mjs';
@@ -105,7 +105,7 @@ const articleSchema = {
   ...(reviewedBy ? { reviewedBy, lastReviewed: data.updatedDate.toISOString() } : {}),
   medicalAudience: { '@type': 'MedicalAudience', audienceType: 'Patient' },
   datePublished: data.publishDate.toISOString(),
-  dateModified: data.updatedDate.toISOString(),
+  dateModified: modifiedDate(data).toISOString(),
   publisher: PUBLISHER_REF,
   isPartOf: WEBSITE_REF,
   ...(citations ? { citation: citations } : {}),

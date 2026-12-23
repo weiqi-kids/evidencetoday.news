@@ -1,7 +1,6 @@
 ---
 import { resolveCover } from '@/utils/local-cover';
 import VerdictBadge from '../ui/VerdictBadge.astro';
-import CategoryTag from '../ui/CategoryTag.astro';
 import type { MythVerdict } from '@/utils/myths/schema';
 
 interface Props {
@@ -23,86 +22,13 @@ const { title, verdictSummary, href, verdict, date, coverImage, coverAlt, eager 
 const safeCoverImage = resolveCover(coverImage, 'card') ?? '/og-thumb/myths.webp';
 ---
 
-<a href={href} class="myth-card">
-  <img class="myth-card__image" src={safeCoverImage} alt={coverAlt || ''} aria-hidden={coverAlt ? undefined : 'true'} loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : undefined} />
-  <div class="myth-card__bar"></div>
-  <div class="myth-card__body">
-    <div class="myth-card__top">
-      <CategoryTag category="myth" />
-      <VerdictBadge verdict={verdict} size="sm" />
-    </div>
-    <h3 class="myth-card__title">{title}</h3>
-    <p class="myth-card__desc">{verdictSummary}</p>
-    <div class="myth-card__meta">
-      <span>{date}</span>
-    </div>
+{/* 判定放在標題前面、用判定色，掃過去就知道答案 */}
+<a href={href} class="story story--myth">
+  <div class="story__media"><img class="story__img" src={safeCoverImage} alt={coverAlt || ''} loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : undefined} decoding="async" /></div>
+  <div class="story__body">
+    <VerdictBadge verdict={verdict} size="sm" />
+    <h3 class="story__title">{title}</h3>
+    <p class="story__desc">{verdictSummary}</p>
+    <p class="story__meta">{date}</p>
   </div>
 </a>
-
-<style>
-  .myth-card {
-    display: block;
-    background-color: white;
-    border: 1px solid var(--color-fog);
-    border-radius: var(--radius-card);
-    overflow: hidden;
-    text-decoration: none;
-    color: inherit;
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
-  }
-
-  .myth-card:hover {
-    transform: translateY(-2px);
-    box-shadow: var(--shadow-card-hover);
-  }
-
-  .myth-card__image {
-    width: 100%;
-    aspect-ratio: 16 / 9;
-    object-fit: cover;
-    display: block;
-  }
-
-  .myth-card__bar {
-    height: 6px;
-    background-color: var(--color-cat-myth);
-  }
-
-  .myth-card__body {
-    padding: 1.25rem;
-    display: flex;
-    flex-direction: column;
-    gap: 0.625rem;
-  }
-
-  .myth-card__top {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.5rem 0.75rem;
-  }
-
-  .myth-card__title {
-    font-family: var(--font-sans);
-    font-size: var(--text-h3);
-    font-weight: 700;
-    color: var(--color-ink);
-    line-height: 1.35;
-  }
-
-  .myth-card__desc {
-    font-size: var(--text-meta);
-    color: color-mix(in oklch, var(--color-ink) 70%, transparent);
-    line-height: 1.6;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-  }
-
-  .myth-card__meta {
-    font-family: var(--font-ui);
-    font-size: var(--text-meta);
-    color: var(--color-ink-muted);
-  }
-</style>

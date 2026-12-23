@@ -99,7 +99,8 @@ const year = new Date().getFullYear();
 
 <style>
   .footer {
-    background-color: var(--color-navy);
+    background-color: color-mix(in oklch, var(--color-ink) 6%, var(--color-paper));
+    border-top: var(--rule-strong);
     padding: var(--space-section-gap) 0 2rem;
     margin-top: var(--space-section-gap);
   }
@@ -141,7 +142,7 @@ const year = new Date().getFullYear();
     font-family: var(--font-serif);
     font-size: var(--text-h3);
     font-weight: 700;
-    color: var(--color-on-dark-heading);
+    color: var(--color-ink);
   }
 
   .footer__logo-en {
@@ -150,13 +151,13 @@ const year = new Date().getFullYear();
     font-weight: 600;
     letter-spacing: 0.06em;
     text-transform: uppercase;
-    color: var(--color-on-dark-meta);
+    color: var(--color-ink-muted);
   }
 
   .footer__tagline {
     font-family: var(--font-sans);
     font-size: var(--text-body);
-    color: var(--color-on-dark-body);
+    color: var(--color-ink);
     line-height: 1.6;
     max-width: 22ch;
   }
@@ -178,7 +179,7 @@ const year = new Date().getFullYear();
     font-family: var(--font-ui);
     font-size: var(--text-lead);
     font-weight: 700;
-    color: var(--color-on-dark-heading);
+    color: var(--color-ink);
     text-transform: none;
     margin-bottom: 0.75rem;
   }
@@ -195,18 +196,18 @@ const year = new Date().getFullYear();
   .footer__col a {
     font-family: var(--font-ui);
     font-size: var(--text-body);
-    color: var(--color-on-dark-body);
+    color: var(--color-ink);
     text-decoration: none;
     transition: color 0.15s ease;
   }
 
   .footer__col a:hover {
-    color: var(--color-on-dark-link);
+    color: var(--color-teal);
   }
 
   /* Bottom section */
   .footer__bottom {
-    border-top: 1px solid color-mix(in oklch, var(--color-on-dark-meta) 20%, transparent);
+    border-top: var(--rule-thin);
     padding-top: 1.5rem;
     display: flex;
     flex-direction: column;
@@ -216,13 +217,13 @@ const year = new Date().getFullYear();
   .footer__copyright {
     font-family: var(--font-ui);
     font-size: var(--text-body);
-    color: var(--color-on-dark-meta);
+    color: var(--color-ink-muted);
   }
 
   .footer__disclaimer {
     font-family: var(--font-sans);
     font-size: var(--text-body);
-    color: var(--color-on-dark-meta);
+    color: var(--color-ink-muted);
     line-height: 1.6;
   }
 

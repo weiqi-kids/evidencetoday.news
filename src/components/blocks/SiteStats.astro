@@ -25,9 +25,7 @@ const { stats } = Astro.props;
 const fmt = (n: number) => n.toLocaleString('en-US');
 ---
 
-<section id="site-stats" class="site-stats" aria-labelledby="site-stats-title">
-  <div class="container">
-    <h2 id="site-stats-title" class="site-stats__title">本日有據至今</h2>
+<div id="site-stats" class="site-stats">
     <ul class="site-stats__grid" role="list">
       {stats.map((s) => {
         const Tag = s.href ? 'a' : 'div';
@@ -42,8 +40,7 @@ const fmt = (n: number) => n.toLocaleString('en-US');
         );
       })}
     </ul>
-  </div>
-</section>
+</div>
 
 <script>
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -109,60 +106,29 @@ const fmt = (n: number) => n.toLocaleString('en-US');
 </script>
 
 <style>
+  /* 2026-12：拿掉四張白卡，改成細線分隔的數字，放在首頁「內容怎麼查證」旁邊 */
   .site-stats {
-    padding: var(--space-section-gap) 0 0;
-  }
-
-  .site-stats__title {
-    font-family: var(--font-ui);
-    font-size: var(--text-h3);
-    font-weight: 700;
-    color: var(--color-navy);
-    margin-bottom: 1rem;
-  }
-
-  /* mobile-first：手機 2 欄、≥1024 4 欄 */
-  .site-stats__grid {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-card-gap);
-  }
-
-  @media (min-width: 1024px) {
-    .site-stats__grid {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-    }
-  }
-
-  .site-stats__item {
     min-width: 0;
   }
 
+  .site-stats__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem clamp(1.25rem, 3vw, 2.5rem);
+    list-style: none;
+  }
+
   .site-stats__card {
-    height: 100%;
-    box-sizing: border-box;
-    display: flex;
-    flex-direction: column;
-    gap: 0.35rem;
-    padding: 1.25rem 1.25rem 1.35rem;
-    border-radius: var(--radius-card);
-    background-color: var(--color-white);
-    box-shadow: var(--shadow-card);
+    display: grid;
+    gap: 0.2rem;
+    padding-top: 0.75rem;
+    border-top: var(--rule-thin);
     color: var(--color-ink);
     text-decoration: none;
-    transition: box-shadow 0.2s ease;
   }
 
-  a.site-stats__card:hover {
-    box-shadow: var(--shadow-card-hover);
-  }
-
-  a.site-stats__card:focus-visible {
-    outline: 3px solid var(--color-coral);
-    outline-offset: 3px;
+  a.site-stats__card:hover .site-stats__label {
+    text-decoration: underline;
   }
 
   .site-stats__card--article .site-stats__num { color: var(--color-cat-article); }
@@ -173,7 +139,7 @@ const fmt = (n: number) => n.toLocaleString('en-US');
   .site-stats__num {
     display: flex;
     align-items: flex-start;
-    font-family: var(--font-ui);
+    font-family: var(--font-serif);
     font-size: var(--text-h1);
     font-weight: 700;
     line-height: 1.15;

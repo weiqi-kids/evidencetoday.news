@@ -30,7 +30,7 @@ const classes = `btn btn--${variant}${className ? ` ${className}` : ''}`;
     min-height: 44px;
     padding: 0.75rem 1.25rem;
     border: 2px solid transparent;
-    border-radius: var(--radius-pill);
+    border-radius: 0;
     font-family: var(--font-ui);
     font-size: var(--text-meta);
     font-weight: 600;
@@ -71,12 +71,13 @@ const classes = `btn btn--${variant}${className ? ` ${className}` : ''}`;
   /* Secondary */
   .btn--secondary {
     background-color: transparent;
-    color: var(--color-teal);
-    border-color: var(--color-teal);
+    color: var(--color-ink);
+    border-color: var(--color-ink);
   }
 
   .btn--secondary:hover {
-    background-color: var(--color-teal-subtle);
+    background-color: var(--color-ink);
+    color: var(--color-paper);
   }
 
   /* CTA */

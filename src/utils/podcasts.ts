@@ -64,3 +64,7 @@ export function getPublishedPodcasts(entries: PodcastEntry[]): PodcastEntry[] {
 
   return [...byEpisode.values()].sort((a, b) => getPodcastSortDate(b).getTime() - getPodcastSortDate(a).getTime());
 }
+
+/** 節目平台上的標題帶「EP2｜喜聞樂健｜」前綴；站上集數和節目名已另外標示，標題只留這一集的主題。 */
+export const podcastTitle = (title: string): string =>
+  title.replace(/^EP\s*\d+\s*[｜|]\s*(喜聞樂健\s*[｜|]\s*)?/i, '').trim() || title;

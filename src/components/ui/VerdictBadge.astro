@@ -6,51 +6,23 @@ const meta = VERDICT_META[verdict];
 ---
 <span class={`verdict verdict--${meta.tone} verdict--${size}${className ? ` ${className}` : ''}`} aria-label={`判讀結果：${displayVerdict(verdict)}，${meta.description}`}><span aria-hidden="true">{meta.icon}</span>{size==='sm'?meta.shortLabel:displayVerdict(verdict)}</span>
 <style>
+/* 2026-12：從底色膠囊改成判定色粗體字，圖示輔助色盲讀者；不畫底、不畫框 */
 .verdict {
   display: inline-flex;
-  gap: .35rem;
+  gap: .4rem;
   align-items: center;
-  border-radius: 999px;
+  width: fit-content;
   font-weight: 700;
-  border: 1px solid transparent;
+  line-height: 1.5;
 }
 
-.verdict--sm { padding: .2rem .6rem; font-size: var(--text-badge); }
-.verdict--lg { padding: .45rem .9rem; }
+.verdict--sm { font-size: var(--text-badge); }
+.verdict--lg { font-size: var(--text-h3); }
 
-.verdict--positive {
-  background: color-mix(in oklch, var(--color-verdict-true) 14%, var(--color-paper));
-  color: color-mix(in oklch, var(--color-verdict-true) 80%, var(--color-ink));
-  border-color: color-mix(in oklch, var(--color-verdict-true) 26%, var(--color-fog));
-}
-
-.verdict--negative {
-  background: color-mix(in oklch, var(--color-verdict-false) 12%, var(--color-paper));
-  color: color-mix(in oklch, var(--color-verdict-false) 82%, var(--color-ink));
-  border-color: color-mix(in oklch, var(--color-verdict-false) 26%, var(--color-fog));
-}
-
-.verdict--neutral {
-  background: color-mix(in oklch, var(--color-verdict-insufficient) 12%, var(--color-paper));
-  color: color-mix(in oklch, var(--color-verdict-insufficient) 76%, var(--color-ink));
-  border-color: color-mix(in oklch, var(--color-verdict-insufficient) 24%, var(--color-fog));
-}
-
-.verdict--context {
-  background: color-mix(in oklch, var(--color-verdict-contextual) 14%, var(--color-paper));
-  color: color-mix(in oklch, var(--color-verdict-contextual) 78%, var(--color-ink));
-  border-color: color-mix(in oklch, var(--color-verdict-contextual) 26%, var(--color-fog));
-}
-
-.verdict--caution {
-  background: color-mix(in oklch, var(--color-cat-myth) 10%, var(--color-paper));
-  color: color-mix(in oklch, var(--color-cat-myth) 78%, var(--color-ink));
-  border-color: color-mix(in oklch, var(--color-cat-myth) 24%, var(--color-fog));
-}
-
-.verdict--warning {
-  background: color-mix(in oklch, var(--color-coral) 10%, var(--color-paper));
-  color: color-mix(in oklch, var(--color-coral) 80%, var(--color-ink));
-  border-color: color-mix(in oklch, var(--color-coral) 24%, var(--color-fog));
-}
+.verdict--positive { color: var(--color-verdict-true); }
+.verdict--negative { color: var(--color-verdict-false); }
+.verdict--neutral { color: var(--color-verdict-insufficient); }
+.verdict--context { color: var(--color-verdict-contextual); }
+.verdict--caution { color: var(--color-cat-myth); }
+.verdict--warning { color: var(--color-coral); }
 </style>

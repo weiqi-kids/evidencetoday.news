@@ -9,7 +9,7 @@ import MythCard from '@/components/blocks/MythCard.astro';
 import IngredientCard from '@/components/blocks/IngredientCard.astro';
 import PodcastCard from '@/components/blocks/PodcastCard.astro';
 import VideoCard from '@/components/blocks/VideoCard.astro';
-import { fmtDate } from '@/utils/date';
+import { fmtDate, modifiedDate } from '@/utils/date';
 import { stripPodcastSlug } from '@/utils/podcasts';
 import type { MythVerdict } from '@/utils/myths/schema';
 import { contentSocial } from '@/utils/social-meta.mjs';
@@ -72,7 +72,7 @@ const videoJsonLd = {
   description: data.description,
   thumbnailUrl: data.coverImage || `https://i.ytimg.com/vi/${data.youtubeId}/hqdefault.jpg`,
   uploadDate: data.publishDate.toISOString(),
-  dateModified: (data.updatedDate ?? data.publishDate).toISOString(),
+  dateModified: modifiedDate(data).toISOString(),
   embedUrl: `https://www.youtube.com/embed/${data.youtubeId}`,
   contentUrl: `https://www.youtube.com/watch?v=${data.youtubeId}`,
   inLanguage: 'zh-Hant-TW',
@@ -108,7 +108,7 @@ const hasRelatedContent = relatedArticles.length || relatedMyths.length || relat
       <p class="eyebrow">短影音</p>
       <h1>{data.title}</h1>
       <p>{data.description}</p>
-      <p class="video-meta">發布日：{fmtDate(data.publishDate)}{data.updatedDate ? ` · 更新日：${fmtDate(data.updatedDate)}` : ''}</p>
+      <p class="video-meta">發布日：{fmtDate(data.publishDate)}{modifiedDate(data) > data.publishDate ? ` · 更新日：${fmtDate(modifiedDate(data))}` : ''}</p>
     </header>
 
     <section class="video-player">

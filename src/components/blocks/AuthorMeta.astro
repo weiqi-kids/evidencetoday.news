@@ -10,7 +10,8 @@ const { publishDate, updatedDate, readingTime } = Astro.props;
 const formatDate = (d: Date) => d.toISOString().slice(0, 10);
 const pubStr = formatDate(publishDate);
 const updStr = updatedDate ? formatDate(updatedDate) : null;
-const showUpdated = updStr && updStr !== pubStr;
+// 更新日早於發佈日的稿（先寫好、後排程公開）只顯示發佈日，不能讓讀者看到「更新」比「發佈」早。
+const showUpdated = updStr && updStr > pubStr;
 ---
 
 {/* 2026-11-28：拿掉每項前的小圖示、「最後更新」縮成「更新」，三項用間隔點串成一行，手機上不再拆成兩行 */}

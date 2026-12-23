@@ -1,5 +1,4 @@
 ---
-import CategoryTag from '../ui/CategoryTag.astro';
 import { resolveCover } from '@/utils/local-cover';
 
 interface Props {
@@ -18,112 +17,19 @@ interface Props {
   eager?: boolean;
 }
 
-const { title, description, href, category, author, date, coverImage, coverAlt, topicLabel, aeoLabel, eager = false } = Astro.props;
+const { title, description, href, date, coverImage, coverAlt, topicLabel, aeoLabel, eager = false } = Astro.props;
 // 封面解析（外連有本地副本就用卡片小圖、本地路徑須存在）見 src/utils/local-cover.ts。
-const safeCoverImage = resolveCover(coverImage, 'card');
+const src = resolveCover(coverImage, 'card') ?? '/og-thumb/articles.webp';
+const label = topicLabel || aeoLabel || '文章';
 ---
 
-<a href={href} class="article-card">
-  {safeCoverImage ? (
-    <img class="article-card__image" src={safeCoverImage} alt={coverAlt || `${title} 縮圖`} loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : undefined} />
-  ) : (
-    <img class="article-card__image" src="/og-thumb/articles.webp" alt="" aria-hidden="true" loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : undefined} />
-  )}
-  <div class="article-card__bar"></div>
-  <div class="article-card__body">
-    <div class="article-card__top">
-      <CategoryTag category={category} />
-      {/* 2026-11-28：卡片最多一個補充標示（題型優先，沒有才用主題分類），純文字，不做膠囊 */}
-      {(aeoLabel || topicLabel) && <span class="article-card__topic">{aeoLabel || topicLabel}</span>}
-    </div>
-    <h3 class="article-card__title">{title}</h3>
-    <p class="article-card__desc">{description}</p>
-    <div class="article-card__meta">
-      <span>{author}</span>
-      <span>{date}</span>
-    </div>
+{/* 排版樣式在 global.css 的 .story；標題已完整描述內容，縮圖 alt 有填才輸出 */}
+<a href={href} class="story story--article">
+  <div class="story__media"><img class="story__img" src={src} alt={coverAlt || ''} loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : undefined} decoding="async" /></div>
+  <div class="story__body">
+    <p class="story__kicker">{label}</p>
+    <h3 class="story__title">{title}</h3>
+    <p class="story__desc">{description}</p>
+    <p class="story__meta">{date}</p>
   </div>
 </a>
-
-<style>
-  .article-card {
-    display: block;
-    background-color: white;
-    border: 1px solid var(--color-fog);
-    border-radius: var(--radius-card);
-    overflow: hidden;
-    text-decoration: none;
-    color: inherit;
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
-  }
-
-  .article-card:hover {
-    transform: translateY(-2px);
-    box-shadow: var(--shadow-card-hover);
-  }
-
-  .article-card__bar {
-    height: 6px;
-    background-color: var(--color-cat-article);
-  }
-
-  .article-card__image {
-    width: 100%;
-    aspect-ratio: 16 / 9;
-    object-fit: cover;
-    display: block;
-  }
-
-  .article-card__body {
-    padding: 1.25rem;
-    display: flex;
-    flex-direction: column;
-    gap: 0.625rem;
-  }
-
-  .article-card__top {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    flex-wrap: wrap;
-  }
-
-  .article-card__topic {
-    font-family: var(--font-ui);
-    font-size: var(--text-meta);
-    color: var(--color-ink-muted);
-  }
-
-  .article-card__topic::before {
-    content: '·';
-    margin-inline-end: 0.5rem;
-    color: var(--color-ink-subtle);
-  }
-
-  .article-card__title {
-    font-family: var(--font-sans);
-    font-size: var(--text-h3);
-    font-weight: 600;
-    color: var(--color-ink);
-    line-height: 1.35;
-  }
-
-  .article-card__desc {
-    font-size: var(--text-meta);
-    color: color-mix(in oklch, var(--color-ink) 70%, transparent);
-    line-height: 1.6;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-  }
-
-  .article-card__meta {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    font-family: var(--font-ui);
-    font-size: var(--text-meta);
-    color: var(--color-ink-muted);
-  }
-</style>

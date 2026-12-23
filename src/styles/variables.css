@@ -56,9 +56,15 @@
   --space-section-gap: clamp(2.5rem, 2rem + 2vw, 4rem);
 
   /* ---- Border radius ---- */
+  /* 2026-12 編輯風改版：照片、區塊、按鈕一律直角，像報紙與雜誌的版面；
+     元件照舊引用這幾個 token，要整站調整只改這裡。pill 只留給圓形圖示（播放鍵、搜尋鍵）。 */
   --radius-pill: 9999px;
-  --radius-card: 1.5rem;
-  --radius-sm: 0.5rem;
+  --radius-card: 0;
+  --radius-sm: 0;
+
+  /* ---- 分隔線（取代白底卡片的外框）---- */
+  --rule-strong: 2px solid var(--color-ink);
+  --rule-thin: 1px solid color-mix(in oklch, var(--color-ink) 20%, var(--color-paper));
 
   /* ---- Shadows ---- */
   --shadow-card: 0 1px 3px oklch(0 0 0 / 0.08);
@@ -71,6 +77,8 @@
      ── meta / caption / badge 原為 12–14px，2026-07-20 收斂到 18px 下限；三者現同值，
         僅語意命名保留（差異靠字重/顏色），既有 var(--text-*) 引用不需改動。 */
   --text-h1: clamp(2rem, 1.5rem + 2vw, 3rem);
+  /* 頭條專用（首頁第一則、單篇大標） */
+  --text-display: clamp(2.125rem, 1.35rem + 3vw, 3.75rem);
   --text-h2: clamp(1.625rem, 1.25rem + 1.5vw, 2rem);
   --text-h3: clamp(1.25rem, 1.1rem + 0.75vw, 1.5rem);
   --text-body: 1.125rem;

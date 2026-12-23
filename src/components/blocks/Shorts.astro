@@ -1,0 +1,226 @@
+---
+/**
+ * 短影音一排：直式封面，手機用手指左右滑，桌機滑動或按左右鍵。
+ * 點封面才載入 YouTube 播放器（2026-12 以前列表頁一次塞 65 個播放器，手機要等很久、一半是黑的）。
+ */
+interface Props {
+  items: { id: string; title: string; href?: string }[];
+  /** 給左右鍵的無障礙名稱用，例如「維生素」 */
+  label: string;
+}
+
+const { items, label } = Astro.props;
+---
+
+<div class="shorts" data-shorts>
+  <div class="shorts__nav" hidden>
+    <button type="button" data-dir="-1" aria-label={`${label}短影音：往前`}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg></button>
+    <button type="button" data-dir="1" aria-label={`${label}短影音：往後`}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg></button>
+  </div>
+  <ul class="shorts__row">
+    {items.map((v) => (
+      <li class="short">
+        <div class="short__frame">
+          <button type="button" class="short__play" data-yt={v.id} aria-label={`播放：${v.title}`}>
+            <img src={`https://i.ytimg.com/vi/${v.id}/oardefault.jpg`} data-fallback={`https://i.ytimg.com/vi/${v.id}/hq720.jpg`} alt="" width="1080" height="1920" loading="lazy" decoding="async" />
+            <svg class="short__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>
+          </button>
+        </div>
+        <h3 class="short__title">{v.title}</h3>
+        {v.href && <a class="short__more" href={v.href}>看重點整理</a>}
+      </li>
+    ))}
+  </ul>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-shorts]').forEach((root) => {
+    const row = root.querySelector<HTMLElement>('.shorts__row');
+    const nav = root.querySelector<HTMLElement>('.shorts__nav');
+    if (!row || !nav) return;
+
+    root.querySelectorAll<HTMLImageElement>('img[data-fallback]').forEach((img) => {
+      const swap = () => {
+        const src = img.dataset.fallback;
+        if (!src) return;
+        delete img.dataset.fallback;
+        img.src = src;
+      };
+      img.addEventListener('error', swap, { once: true });
+      if (img.complete && img.naturalWidth === 0 && img.currentSrc) swap();
+    });
+
+    root.addEventListener('click', (e) => {
+      const play = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-yt]');
+      if (!play) return;
+      const frame = document.createElement('iframe');
+      frame.src = `https://www.youtube.com/embed/${play.dataset.yt}?autoplay=1&playsinline=1&rel=0`;
+      frame.title = play.getAttribute('aria-label')?.replace('播放：', '') ?? '短影音';
+      frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+      frame.allowFullscreen = true;
+      play.replaceWith(frame);
+      frame.focus();
+    });
+
+    const [prev, next] = nav.querySelectorAll<HTMLButtonElement>('button');
+    const sync = () => {
+      nav.hidden = row.scrollWidth <= row.clientWidth + 4;
+      prev.disabled = row.scrollLeft < 4;
+      next.disabled = row.scrollLeft + row.clientWidth > row.scrollWidth - 4;
+    };
+    nav.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button');
+      if (b) row.scrollBy({ left: Number(b.dataset.dir) * row.clientWidth * 0.8, behavior: 'smooth' });
+    });
+    row.addEventListener('scroll', sync, { passive: true });
+    new ResizeObserver(sync).observe(row);
+    sync();
+  });
+</script>
+
+<style>
+  .shorts {
+    position: relative;
+    min-width: 0;
+  }
+
+  .shorts__row {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 44%;
+    gap: clamp(1rem, 0.75rem + 1vw, 1.75rem);
+    margin-inline: calc(var(--space-page-x) * -1);
+    padding: 0 var(--space-page-x) 0.5rem;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: var(--space-page-x);
+    scrollbar-width: none;
+    list-style: none;
+  }
+
+  .short {
+    display: grid;
+    align-content: start;
+    gap: 0.6rem;
+    min-width: 0;
+    scroll-snap-align: start;
+  }
+
+  .short__frame {
+    aspect-ratio: 9 / 16;
+    background: var(--color-fog);
+  }
+
+  .short__frame :global(iframe) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+
+  .short__play {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+
+  .short__play img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .short__play:focus-visible {
+    outline: 3px solid var(--color-coral);
+    outline-offset: 3px;
+  }
+
+  .short__icon {
+    position: absolute;
+    left: 0.75rem;
+    bottom: 0.75rem;
+    width: 2.75rem;
+    padding: 0.55rem;
+    border-radius: var(--radius-pill);
+    background: var(--color-white);
+    fill: var(--color-ink);
+    transition: background-color 180ms ease, fill 180ms ease;
+  }
+
+  .short__play:hover .short__icon {
+    background: var(--color-coral);
+    fill: var(--color-white);
+  }
+
+  .short__title {
+    font-size: var(--text-body);
+    font-weight: 700;
+    line-height: 1.5;
+  }
+
+  .short__more {
+    width: fit-content;
+    font-weight: 700;
+  }
+
+  .shorts__nav {
+    display: none;
+  }
+
+  @media (min-width: 640px) {
+    .shorts__row {
+      grid-auto-columns: 26%;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .shorts__row {
+      grid-auto-columns: calc((100% - 5 * clamp(1rem, 0.75rem + 1vw, 1.75rem)) / 5.6);
+      margin-inline: 0;
+      padding-inline: 0;
+      scroll-padding-inline: 0;
+    }
+
+    .shorts__nav:not([hidden]) {
+      position: absolute;
+      right: 0;
+      bottom: calc(100% + clamp(1.25rem, 1rem + 1vw, 2rem));
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .shorts__nav button {
+      display: grid;
+      place-items: center;
+      width: 2.75rem;
+      height: 2.75rem;
+      border: 1px solid var(--color-ink);
+      background: none;
+      color: var(--color-ink);
+      cursor: pointer;
+    }
+
+    .shorts__nav button:hover:not(:disabled) {
+      background: var(--color-ink);
+      color: var(--color-paper);
+    }
+
+    .shorts__nav button:disabled {
+      opacity: 0.3;
+      cursor: default;
+    }
+
+    .shorts__nav svg {
+      width: 1.25rem;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+    }
+  }
+</style>
