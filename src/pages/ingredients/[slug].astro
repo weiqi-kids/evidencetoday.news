@@ -2,6 +2,8 @@
 import EvidenceLadder from '@/components/charts/EvidenceLadder.astro';
 import { getCollection, getEntry } from 'astro:content';
 import Article from '@/layouts/Article.astro';
+import TopicHubs from '@/components/blocks/TopicHubs.astro';
+import InRead from '@/components/blocks/InRead.astro';
 import EditButton from '@/components/editor/EditButton.svelte';
 import JsonLd from '@/components/seo/JsonLd.astro';
 import TableOfContents from '@/components/blocks/TableOfContents.svelte';
@@ -14,6 +16,7 @@ import { stripPodcastSlug } from '@/utils/podcasts';
 import { contentSocial } from '@/utils/social-meta.mjs';
 import ReadingEngagement from '@/components/blocks/ReadingEngagement.svelte';
 import { buildCitations, buildPerson, PUBLISHER_REF, WEBSITE_REF } from '@/utils/schema-org';
+import { resolveCover } from '@/utils/local-cover';
 import { isPublicEntry } from '@/utils/visibility';
 import IngredientCard from '@/components/blocks/IngredientCard.astro';
 import { getAutoRelated } from '@/utils/related';
@@ -104,6 +107,12 @@ const relatedPodcasts = hasManual ? manualPodcasts : auto.podcasts;
    「礦物質」「維生素」「脂溶性營養素」這些字），但彼此之間找得到。 */
 const relatedIngredients = hasManual ? manualIngredients : auto.ingredients;
 
+// 正文中段的大圖取前兩則有封面的相關內容；結尾的「相關內容」不再重複列這兩則
+const inread = [
+  ...relatedArticles.map((e) => ({ e, dir: 'articles' })),
+  ...relatedIngredients.map((e) => ({ e, dir: 'ingredients' })),
+].filter(({ e }) => resolveCover(e.data.coverImage)).slice(0, 2);
+const inreadIds = new Set(inread.map(({ e }) => e.id));
 const hasRelated = relatedArticles.length > 0 || relatedMyths.length > 0 || relatedVideos.length > 0 || relatedPodcasts.length > 0 || relatedIngredients.length > 0;
 
 /* spoke→hub 回鏈：本成分所屬的健康專題（關鍵字比對 title+tags 自動判斷） */
@@ -193,8 +202,11 @@ const introLead = data.introduction?.match(/^[^。]+。/)?.[0] ?? data.introduct
     <JsonLd data={ingredientBreadcrumbSchema} />
   </Fragment>
 
-  {/* 2026-12-22：階梯圖從頁尾移到正文之前，先看「哪些用途有人體試驗撐腰」再讀細節 */}
-  {usesAll.length > 0 && <EvidenceLadder uses={usesAll} />}
+  {/* 圖鑑式開頭：英文名與證據階梯放在標題下，先看「哪些用途有人體試驗撐腰」再讀細節 */}
+  <Fragment slot="under-title">
+    {data.titleEn && <p class="latin" lang="en">{data.titleEn}</p>}
+    {usesAll.length > 0 && <EvidenceLadder uses={usesAll} />}
+  </Fragment>
 
   <Content />
 
@@ -268,23 +280,18 @@ const introLead = data.introduction?.match(/^[^。]+。/)?.[0] ?? data.introduct
     )}
   </Fragment>
 
+  <Fragment slot="inread">
+    {inread.map(({ e, dir }) => <InRead title={e.data.title} href={`/${dir}/${stripExt(e.id)}/`} coverImage={e.data.coverImage} coverAlt={e.data.coverAlt} />)}
+  </Fragment>
+
   {(hasRelated || belongingTopics.length > 0) && (
     <Fragment slot="after-content">
-      {belongingTopics.length > 0 && (
-        <nav class="topic-hubs" aria-label="所屬健康專題">
-          <h2 class="topic-hubs__title">所屬健康專題</h2>
-          <div class="topic-hubs__links">
-            {belongingTopics.map((t) => (
-              <a class="topic-hubs__link" href={`/topics/${t.slug}/`}>{t.name}</a>
-            ))}
-          </div>
-        </nav>
-      )}
+      <TopicHubs topics={belongingTopics} />
       {hasRelated && (
       <section class="related-content">
-        <h2 class="related-content__title">相關內容</h2>
-        <div class="related-content__grid">
-          {relatedArticles.map((a) => (
+        <div class="sec-head"><h2>相關內容</h2></div>
+        <div class="stories">
+          {relatedArticles.filter((e) => !inreadIds.has(e.id)).map((a) => (
             <ArticleCard
               title={a.data.title}
               description={a.data.description}
@@ -304,9 +311,11 @@ const introLead = data.introduction?.match(/^[^。]+。/)?.[0] ?? data.introduct
               href={`/myths/${stripExt(m.id)}/`}
               verdict={m.data.verdict}
               date={fmtDate(m.data.publishDate)}
+              coverImage={m.data.coverImage}
+              coverAlt={m.data.coverAlt}
             />
           ))}
-          {relatedIngredients.map((i) => (
+          {relatedIngredients.filter((e) => !inreadIds.has(e.id)).map((i) => (
             <IngredientCard
               title={i.data.title}
               titleEn={i.data.titleEn}
@@ -348,6 +357,12 @@ const introLead = data.introduction?.match(/^[^。]+。/)?.[0] ?? data.introduct
 <ReadingEngagement client:idle contentType="ingredient" slug={slug} tags={data.tags} hasRelated={hasRelated} />
 
 <style>
+  .latin {
+    font-size: var(--text-h3);
+    line-height: 1.5;
+    color: var(--color-cat-ingredient);
+  }
+
   /* 安全性與交互作用：接在內文之後的固定區塊。
      用 dl 而非 ul，因為每一條都是「對象 → 說明」的配對，語意上是定義列表；
      螢幕閱讀器可據此把物質名與說明關聯起來。字級全部走 --text-* 階梯。 */
@@ -383,10 +398,8 @@ const introLead = data.introduction?.match(/^[^。]+。/)?.[0] ?? data.introduct
   }
 
   .ingredient-uses__item {
-    padding: 1rem 1.25rem;
-    border: 1px solid var(--color-fog);
-    border-radius: var(--radius-sm);
-    background: var(--color-teal-subtle);
+    padding-top: 1rem;
+    border-top: var(--rule-thin);
   }
 
   .ingredient-uses__head {
@@ -468,71 +481,7 @@ const introLead = data.introduction?.match(/^[^。]+。/)?.[0] ?? data.introduct
     color: var(--color-ink);
   }
 
-  /* spoke→hub 專題膠囊，與 articles/[slug].astro 同一套視覺 */
-  .topic-hubs {
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-    margin-bottom: 1.5rem;
-  }
-
-  .topic-hubs__title {
-    font-family: var(--font-sans);
-    font-size: var(--text-h3);
-    font-weight: 700;
-    color: var(--color-ink);
-  }
-
-  .topic-hubs__links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.6rem;
-  }
-
-  .topic-hubs__link {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.3rem;
-    font-family: var(--font-ui);
-    font-size: var(--text-meta);
-    font-weight: 600;
-    text-decoration: none;
-    color: var(--color-teal);
-    background: var(--color-teal-subtle);
-    border-radius: 999px;
-    padding: 0.4rem 0.85rem;
-  }
-
-  .topic-hubs__link::before {
-    content: '專題';
-    font-size: var(--text-meta);
-    font-weight: 700;
-    opacity: 0.7;
-  }
-
   .related-content {
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
+    margin-top: 2rem;
   }
-
-  .related-content__title {
-    font-family: var(--font-sans);
-    font-size: var(--text-h3);
-    font-weight: 700;
-    color: var(--color-ink);
-  }
-
-  .related-content__grid {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: var(--space-card-gap);
-  }
-
-  @media (min-width: 640px) {
-    .related-content__grid {
-      grid-template-columns: repeat(2, 1fr);
-    }
-  }
-
 </style>

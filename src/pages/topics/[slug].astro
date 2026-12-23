@@ -3,12 +3,14 @@ import Base from '@/layouts/Base.astro';
 import Breadcrumb from '@/components/ui/Breadcrumb.astro';
 import JsonLd from '@/components/seo/JsonLd.astro';
 import ArticleCard from '@/components/blocks/ArticleCard.astro';
-import MythCard from '@/components/blocks/MythCard.astro';
 import PodcastCard from '@/components/blocks/PodcastCard.astro';
-import VideoCard from '@/components/blocks/VideoCard.astro';
+import NewsCard from '@/components/blocks/NewsCard.astro';
+import VerdictBadge from '@/components/ui/VerdictBadge.astro';
+import FaqAccordion from '@/components/blocks/FaqAccordion.astro';
+import Shorts from '@/components/blocks/Shorts.astro';
+import { cleanVideoTitle } from '@/utils/video-title';
 import CompactRow from '@/components/blocks/CompactRow.astro';
-import NewsItem from '@/components/blocks/NewsItem.astro';
-import { getNewsThumbnail } from '@/utils/news';
+import { getDisplayTitle, getNewsCategory, getNewsThumbnail } from '@/utils/news';
 import { getCollection } from 'astro:content';
 import { fmtDate } from '@/utils/date';
 import { stripPodcastSlug } from '@/utils/podcasts';
@@ -128,7 +130,7 @@ const breadcrumbSchema = {
     <JsonLd data={breadcrumbSchema} />
   </Fragment>
 
-  <main class="container topic-page">
+  <div class="container topic-page">
     <Breadcrumb items={[
       { label: '首頁', href: '/' },
       { label: '健康專題', href: '/topics/' },
@@ -136,26 +138,25 @@ const breadcrumbSchema = {
     ]} />
 
     <header class="topic-hero">
+      <img src={cover.src} alt={cover.alt} fetchpriority="high" />
       <div class="topic-hero__text">
-        <p class="topic-eyebrow">健康專題</p>
         <h1>{topic.name}</h1>
-        <p class="topic-intro">{topic.intro}</p>
+        <p>{topic.intro}</p>
       </div>
-      <img class="topic-hero__art" src={cover.src} alt={cover.alt} fetchpriority="high" />
     </header>
 
     <section class="topic-tldr" aria-label="30 秒重點">
       <h2>30 秒重點</h2>
-      <ul>
+      <ol>
         {topic.thirtySecond.map((point) => <li>{point}</li>)}
-      </ul>
+      </ol>
     </section>
 
     {leadArticle && (
       <section class="topic-section">
-        <h2>代表文章</h2>
+        <div class="sec-head"><h2>文章</h2></div>
         <a class="topic-lead" href={`/articles/${stripExt(leadArticle.id)}/`}>
-          {resolveCover(leadArticle.data.coverImage) && <img src={resolveCover(leadArticle.data.coverImage)} alt={leadArticle.data.coverAlt || ''} loading="lazy" />}
+          {resolveCover(leadArticle.data.coverImage) && <img src={resolveCover(leadArticle.data.coverImage, 'full')} alt={leadArticle.data.coverAlt || ''} loading="lazy" />}
           <span class="topic-lead__body">
             <h3>{leadArticle.data.title}</h3>
             <p>{leadArticle.data.description}</p>
@@ -163,7 +164,7 @@ const breadcrumbSchema = {
           </span>
         </a>
         {cardArticles.length > 0 && (
-          <div class="grid grid-cards swipe-row">
+          <div class="stories">
             {cardArticles.map((a) => (
               <ArticleCard
                 title={a.data.title}
@@ -190,36 +191,30 @@ const breadcrumbSchema = {
     )}
 
     {myths.length > 0 && (
-      <section class="topic-section">
-        <h2>相關闢謠</h2>
-        {myths.length < 3 ? (
-          <div class="topic-rows">
-            {myths.map((m) => <CompactRow title={m.data.title} href={`/myths/${stripExt(m.id)}/`} coverImage={m.data.coverImage} note={m.data.verdictSummary} />)}
-          </div>
-        ) : (
-        <div class="grid grid-cards swipe-row">
+      <section class="topic-myths">
+        <div class="sec-head"><h2>闢謠</h2></div>
+        <ul>
           {myths.map((m) => (
-            <MythCard
-              title={m.data.title}
-              verdictSummary={m.data.verdictSummary}
-              href={`/myths/${stripExt(m.id)}/`}
-              verdict={m.data.verdict}
-              date={fmtDate(m.data.publishDate)}
-              coverImage={m.data.coverImage}
-              coverAlt={m.data.coverAlt}
-            />
+            <li>
+              <a href={`/myths/${stripExt(m.id)}/`}>
+                <span>{m.data.title}</span>
+                <VerdictBadge verdict={m.data.verdict} size="sm" />
+              </a>
+            </li>
           ))}
-        </div>
-        )}
+        </ul>
       </section>
     )}
 
     {ingredients.length > 0 && (
       <section class="topic-section">
-        <h2>相關成分解析</h2>
-        <div class="topic-rows">
+        <div class="sec-head"><h2>成分解析</h2></div>
+        <div class="topic-plates">
           {ingredients.map((i) => (
-            <CompactRow title={i.data.title} href={`/ingredients/${stripExt(i.id)}/`} coverImage={i.data.coverImage} note={i.data.description} />
+            <a href={`/ingredients/${stripExt(i.id)}/`}>
+              <img src={resolveCover(i.data.coverImage, 'card') ?? '/og-thumb/ingredients.webp'} alt={i.data.coverAlt || ''} loading="lazy" decoding="async" />
+              <h3>{i.data.title}</h3>
+            </a>
           ))}
         </div>
       </section>
@@ -243,29 +238,33 @@ const breadcrumbSchema = {
 
     {news.length > 0 && (
       <section class="topic-section">
-        <h2>相關趨勢與研究</h2>
-        <div class="topic-news">
+        <div class="sec-head"><h2>趨勢</h2></div>
+        <div class="stories-rows topic-news">
           {news.map((n) => (
-            <NewsItem
-              title={n.data.title}
-              source={n.data.source}
-              date={fmtDate(n.data.publishDate)}
+            <NewsCard
+              title={getDisplayTitle(n.data.titleDisplay, n.data.title)}
               summary={n.data.summary}
               href={`/news/${stripExt(n.id)}/`}
-              sourceUrl={n.data.sourceUrl}
-              tags={n.data.tags}
               image={getNewsThumbnail(n.data.thumbnail, n.data.heroImage, n.data.tags ?? [], n.data.category, { title: n.data.title, titleDisplay: n.data.titleDisplay, subtitle: n.data.subtitle, summary: n.data.summary })}
-              imageAlt={n.data.coverAlt}
+              category={getNewsCategory(n.data.tags ?? [], n.data.category)}
+              date={fmtDate(n.data.publishDate)}
             />
           ))}
         </div>
       </section>
     )}
 
-    {(podcasts.length > 0 || videos.length > 0) && (
+    {videos.length > 0 && (
       <section class="topic-section">
-        <h2>Podcast 與短影音</h2>
-        <div class="grid grid-cards swipe-row">
+        <div class="sec-head"><h2>短影音</h2></div>
+        <Shorts items={videos.map((v) => ({ id: v.data.youtubeId, title: cleanVideoTitle(v.data.title), href: `/videos/${stripExt(v.id)}/` }))} label={topic.name} />
+      </section>
+    )}
+
+    {podcasts.length > 0 && (
+      <section class="topic-section">
+        <div class="sec-head"><h2>Podcast</h2></div>
+        <div class="stories">
           {podcasts.map((p) => (
             <PodcastCard
               title={p.data.title}
@@ -274,46 +273,35 @@ const breadcrumbSchema = {
               episodeNumber={p.data.episodeNumber}
               duration={p.data.duration}
               publishDate={p.data.publishDate}
-            />
-          ))}
-          {videos.map((v) => (
-            <VideoCard
-              title={v.data.title}
-              tldr={v.data.tldr}
-              href={`/videos/${stripExt(v.id)}/`}
-              youtubeId={v.data.youtubeId}
+              coverImage={p.data.coverImage}
+              coverAlt={p.data.coverAlt}
             />
           ))}
         </div>
       </section>
     )}
 
-    <section class="topic-section topic-faq">
+    <section class="topic-faq">
       <h2>常見疑問</h2>
-      <div class="faq-list">
-        {/*
-          open：預設展開。FAQ rich result 已於 2026-05-07 完全退場，問答要被 featured
-          snippet／PAA／AI Overviews 取用，官方唯一的要求是「內容對人類立即可見，不可藏在
-          展開區」（https://developers.google.com/search/docs/appearance/snippet ）。
-          站內 FaqAccordion.astro 用 defaultExpandedCount 做同一件事，這裡對齊它的意圖。
-        */}
-        {topic.faq.map((item) => (
-          <details class="faq-item" open>
-            <summary>{item.question}</summary>
-            <p>{item.answer}</p>
-          </details>
-        ))}
-      </div>
+      <FaqAccordion items={topic.faq} />
     </section>
-  </main>
+  </div>
 </Base>
 
 <style>
   .topic-page {
-    padding-block: var(--space-page-y);
-    display: flex;
-    flex-direction: column;
-    gap: clamp(1.5rem, 1.2rem + 1vw, 2.5rem);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(2.5rem, 2rem + 3vw, 5rem);
+    padding-block: var(--space-page-y) clamp(3rem, 2rem + 4vw, 6rem);
+  }
+
+  .topic-page > :global(.breadcrumb) {
+    margin-bottom: calc(clamp(2.5rem, 2rem + 3vw, 5rem) * -1 + 1.25rem);
+  }
+
+  .topic-page a {
+    color: var(--color-ink);
   }
 
   .topic-hero {
@@ -321,178 +309,209 @@ const breadcrumbSchema = {
     gap: 1.5rem;
   }
 
-  .topic-hero h1 {
-    font-family: var(--font-serif);
-    font-size: var(--text-h1);
-    color: var(--color-ink);
-    margin: 0.25rem 0 0.75rem;
-  }
-
-  .topic-hero__art {
+  .topic-hero img {
+    display: block;
     width: 100%;
     aspect-ratio: 16 / 9;
     object-fit: cover;
-    border-radius: var(--radius-card);
+  }
+
+  .topic-hero__text {
+    display: grid;
+    align-content: center;
+    gap: 1rem;
+  }
+
+  .topic-hero h1 {
+    font-size: var(--text-display);
+    line-height: 1.25;
+    text-wrap: balance;
+  }
+
+  .topic-hero p {
+    line-height: 1.85;
+    color: var(--color-ink-muted);
+  }
+
+  /* 重點用數字排成一列，不用深色色塊 */
+  .topic-tldr {
+    display: grid;
+    gap: 1.25rem;
+    counter-reset: point;
+  }
+
+  .topic-tldr h2 {
+    font-family: var(--font-serif);
+  }
+
+  .topic-tldr ol {
+    display: grid;
+    gap: 1.25rem clamp(1.5rem, 3vw, 3rem);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .topic-tldr li {
+    display: grid;
+    grid-template-columns: 2.5rem minmax(0, 1fr);
+    line-height: 1.75;
+    counter-increment: point;
+  }
+
+  .topic-tldr li::before {
+    content: counter(point);
+    font-family: var(--font-serif);
+    font-size: var(--text-h1);
+    font-weight: 700;
+    line-height: 1.1;
+    color: var(--color-teal);
+  }
+
+  .topic-section {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(1.5rem, 1rem + 2vw, 2.5rem);
+    min-width: 0;
+  }
+
+  .topic-section > .sec-head {
+    margin-bottom: 0;
   }
 
   .topic-lead {
     display: grid;
     gap: 1.25rem;
-    color: inherit;
     text-decoration: none;
   }
 
   .topic-lead img {
     width: 100%;
-    aspect-ratio: 16 / 9;
+    aspect-ratio: 3 / 2;
     object-fit: cover;
-    border-radius: var(--radius-card);
   }
 
   .topic-lead h3 {
-    margin: 0;
-    font-size: var(--text-h2);
+    font-family: var(--font-serif);
+    font-size: var(--text-h1);
     line-height: 1.4;
   }
 
   .topic-lead:hover h3 {
-    color: var(--color-teal);
     text-decoration: underline;
-    text-underline-offset: 0.2em;
+    text-underline-offset: 0.18em;
   }
 
   .topic-lead__body {
     display: grid;
+    align-content: center;
     gap: 0.75rem;
   }
 
   .topic-lead p,
   .topic-lead__meta {
-    margin: 0;
     line-height: 1.75;
     color: var(--color-ink-muted);
   }
 
   .topic-rows {
     display: grid;
-    column-gap: clamp(1.5rem, 3vw, 3rem);
+    column-gap: clamp(1.5rem, 4vw, 4rem);
   }
 
-  .topic-eyebrow {
-    font-family: var(--font-ui);
-    font-size: var(--text-badge);
-    font-weight: 800;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--color-teal);
+  .topic-myths {
+    margin-inline: calc(50% - 50vw);
+    padding: clamp(2rem, 1.5rem + 2vw, 3.5rem) calc(50vw - 50%);
+    background: color-mix(in oklch, var(--color-cat-myth) 9%, var(--color-paper));
   }
 
-  .topic-intro {
-    max-width: 60ch;
-    font-size: var(--text-body);
-    line-height: 1.8;
-    color: color-mix(in oklch, var(--color-ink) 74%, transparent);
-  }
-
-  .topic-tldr {
+  .topic-myths ul {
     display: grid;
-    gap: 1rem;
-    padding: clamp(1.5rem, 1rem + 2vw, 2.5rem);
-    border-radius: var(--radius-card);
-    background: var(--color-navy);
-    color: var(--color-on-dark-heading);
-  }
-
-  .topic-tldr h2 {
-    font-size: var(--text-h3);
-    margin: 0;
-    color: var(--color-on-dark-meta);
-  }
-
-  .topic-tldr ul {
+    column-gap: clamp(1.5rem, 4vw, 4rem);
     list-style: none;
-    margin: 0;
-    padding: 0;
+  }
+
+  .topic-myths a {
     display: grid;
-    gap: 1.25rem clamp(1.5rem, 3vw, 3rem);
-    line-height: 1.7;
+    gap: 0.25rem;
+    height: 100%;
+    align-content: start;
+    padding-block: 1.1rem;
+    border-top: 1px solid color-mix(in oklch, var(--color-cat-myth) 28%, var(--color-paper));
+    text-decoration: none;
   }
 
-  .topic-tldr li {
-    padding-top: 0.9rem;
-    border-top: 1px solid var(--color-on-dark-meta);
+  .topic-myths a > span:first-child {
+    font-family: var(--font-serif);
+    font-size: var(--text-lead);
+    font-weight: 700;
+    line-height: 1.5;
   }
 
-  .topic-section {
-    display: flex;
-    flex-direction: column;
+  .topic-myths a:hover > span:first-child {
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+  }
+
+  .topic-plates {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.75rem 1rem;
+  }
+
+  .topic-plates a {
+    text-decoration: none;
+  }
+
+  .topic-plates img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+  }
+
+  .topic-plates h3 {
+    margin-top: 0.6rem;
+    font-family: var(--font-serif);
+    font-size: var(--text-h3);
+    line-height: 1.4;
+  }
+
+  .topic-plates a:hover h3 {
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+  }
+
+  .topic-faq {
+    display: grid;
     gap: 1rem;
+    padding-top: 1rem;
+    border-top: var(--rule-strong);
   }
 
-  .topic-section > h2 {
-    font-family: var(--font-sans);
-    font-size: var(--text-h2);
-    font-weight: 700;
-    color: var(--color-ink);
-    margin: 0;
-  }
-
-  .grid-cards {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: var(--space-card-gap);
-  }
-
-  .topic-news {
-    display: flex;
-    flex-direction: column;
-  }
-
-  .faq-list {
-    display: flex;
-    flex-direction: column;
-    gap: 0.6rem;
-  }
-
-  .faq-item {
-    border: 1px solid var(--color-fog);
-    border-radius: var(--radius-card);
-    background: white;
-    padding: 0.85rem 1.1rem;
-  }
-
-  .faq-item summary {
-    font-family: var(--font-ui);
-    font-weight: 700;
-    cursor: pointer;
-    color: var(--color-ink);
-  }
-
-  .faq-item p {
-    margin: 0.7rem 0 0;
-    line-height: 1.8;
-    color: color-mix(in oklch, var(--color-ink) 78%, transparent);
+  .topic-faq h2 {
+    font-family: var(--font-serif);
   }
 
   /* 總論長文：排版沿用全站 .prose，這裡只管左目錄＋右正文的兩欄 */
   .topic-overview {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 1.5rem;
-    padding-block: clamp(1rem, 0.5rem + 2vw, 2rem);
-    border-block: 1px solid var(--color-fog);
+    padding-top: 1rem;
+    border-top: var(--rule-strong);
   }
 
   .topic-overview__side h2 {
     margin: 0 0 0.75rem;
+    font-family: var(--font-serif);
   }
 
   .topic-overview__side ul {
-    list-style: none;
-    margin: 0;
-    padding: 0;
     display: grid;
     gap: 0.6rem;
     line-height: 1.5;
+    list-style: none;
   }
 
   .topic-overview__side a {
@@ -509,7 +528,60 @@ const breadcrumbSchema = {
     min-width: 0;
   }
 
+  @media not all and (min-width: 640px) {
+    .topic-hero img {
+      width: calc(100% + var(--space-page-x) * 2);
+      max-width: none;
+      margin-inline: calc(var(--space-page-x) * -1);
+    }
+  }
+
+  @media (min-width: 640px) {
+    .topic-rows,
+    .topic-myths ul,
+    .topic-tldr ol {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .topic-lead {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: clamp(1.5rem, 4vw, 4rem);
+    }
+
+    .topic-plates {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 2rem 1.25rem;
+    }
+  }
+
   @media (min-width: 1024px) {
+    /* 頁首：插畫在左、標題在右，與文章頁的滿版照片區隔 */
+    .topic-hero {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: clamp(2rem, 4vw, 4rem);
+    }
+
+    .topic-hero img {
+      height: 100%;
+      aspect-ratio: 3 / 2;
+    }
+
+    /* 三點就三欄，不要兩欄掉一個 */
+    .topic-tldr ol:has(> :nth-child(3):last-child) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .topic-tldr,
+    .topic-faq {
+      grid-template-columns: minmax(0, 3fr) minmax(0, 9fr);
+      column-gap: clamp(2rem, 4vw, 4rem);
+    }
+
+    .topic-news {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: clamp(2rem, 4vw, 4rem);
+    }
+
     .topic-overview {
       grid-template-columns: minmax(12rem, 17rem) minmax(0, 68ch);
       column-gap: clamp(2.5rem, 5vw, 6rem);
@@ -519,37 +591,9 @@ const breadcrumbSchema = {
     .topic-overview__side {
       position: sticky;
       top: 6rem;
-    }
-  }
-
-  @media (min-width: 640px) {
-    .topic-rows {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .topic-hero,
-    .topic-lead {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: clamp(1.5rem, 4vw, 3.5rem);
-      align-items: center;
-    }
-
-    .topic-lead {
-      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
-    }
-
-    .topic-tldr ul {
-      grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
-    }
-
-    .grid-cards {
-      grid-template-columns: repeat(2, 1fr);
-    }
-  }
-
-  @media (min-width: 1024px) {
-    .grid-cards {
-      grid-template-columns: repeat(3, 1fr);
+      max-height: calc(100vh - 8rem);
+      overflow-y: auto;
+      scrollbar-width: thin;
     }
   }
 </style>

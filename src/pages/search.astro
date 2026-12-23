@@ -1,46 +1,46 @@
 ---
 import Base from '@/layouts/Base.astro';
 import Breadcrumb from '@/components/ui/Breadcrumb.astro';
-import Button from '@/components/ui/Button.astro';
 import { getTopTags } from '@/utils/tag-stats';
 
 const topTags = await getTopTags(12);
+const CATS = [
+  ['文章', '/articles/', 'article'],
+  ['闢謠', '/myths/', 'myth'],
+  ['成分解析', '/ingredients/', 'ingredient'],
+  ['趨勢', '/news/', 'news'],
+  ['Podcast', '/podcasts/', 'podcast'],
+  ['短影音', '/videos/', 'video'],
+];
 ---
 
 <Base title="搜尋 | 本日有據" noindex={true}>
   <div class="search-page container">
-    <Breadcrumb items={[{ label: '首頁', href: '/' }, { label: '搜尋結果' }]} />
+    <Breadcrumb items={[{ label: '首頁', href: '/' }, { label: '搜尋' }]} />
 
     <header class="search-header">
       <h1>搜尋</h1>
-      <p class="search-header__desc">輸入關鍵字，使用 Pagefind 全文搜尋文章、趨勢、Podcast、短影音、闢謠與成分解析內容。</p>
+      <p>可以找文章、趨勢、Podcast、短影音、闢謠與成分解析。找不到時，換短一點的關鍵字或同義詞再試一次。</p>
     </header>
 
     <div id="search-container"></div>
 
-    <nav class="search-fallback" aria-label="內容分類入口">
-      <h2 class="search-fallback__title">瀏覽所有分類</h2>
-      <div class="search-fallback__grid">
-        <Button variant="secondary" href="/articles/">文章</Button>
-        <Button variant="secondary" href="/myths/">闢謠</Button>
-        <Button variant="secondary" href="/ingredients/">成分解析</Button>
-        <Button variant="secondary" href="/podcasts/">Podcast</Button>
-        <Button variant="secondary" href="/videos/">短影音</Button>
-        <Button variant="secondary" href="/news/">趨勢</Button>
-      </div>
-    </nav>
-
-    {topTags.length > 0 && (
-      <section class="search-hot-tags" aria-label="熱門標籤">
-        <h2 class="search-fallback__title">熱門標籤</h2>
-        <div class="search-hot-tags__list">
-          {topTags.map(({ tag }) => (
-            <a href={`/tags/${encodeURIComponent(tag)}/`}>{tag}</a>
-          ))}
-        </div>
-        <p class="search-note">若找不到結果，請嘗試同義詞或改用較短關鍵字。</p>
-      </section>
-    )}
+    <div class="search-more">
+      <nav aria-labelledby="search-cats">
+        <h2 id="search-cats">依類型看</h2>
+        <ul class="search-cats">
+          {CATS.map(([label, href, cat]) => <li><a href={href} style={`--cat: var(--color-cat-${cat})`}>{label}</a></li>)}
+        </ul>
+      </nav>
+      {topTags.length > 0 && (
+        <section aria-labelledby="search-tags">
+          <h2 id="search-tags">常用標籤</h2>
+          <ul class="search-tags">
+            {topTags.map(({ tag }) => <li><a href={`/tags/${encodeURIComponent(tag)}/`}>{tag}</a></li>)}
+          </ul>
+        </section>
+      )}
+    </div>
   </div>
 </Base>
 
@@ -96,72 +96,111 @@ const topTags = await getTopTags(12);
 
 <style>
   .search-page {
-    padding-block: var(--space-page-y);
-    max-width: 68ch;
-    margin-inline: auto;
+    padding-block: var(--space-page-y) clamp(3rem, 2rem + 4vw, 6rem);
   }
 
   .search-header {
-    padding-block: 1.5rem 1.25rem;
-    display: flex;
-    flex-direction: column;
+    display: grid;
     gap: 0.75rem;
+    padding-block: 1.25rem;
   }
 
   .search-header h1 {
-    font-family: var(--font-sans);
-    font-size: var(--text-h1);
-    font-weight: 700;
-    color: var(--color-ink);
+    font-size: var(--text-display);
+    line-height: 1.2;
   }
 
-  .search-header__desc {
-    color: color-mix(in oklch, var(--color-ink) 72%, transparent);
-    line-height: 1.7;
+  .search-header p {
+    max-width: 44rem;
+    line-height: 1.8;
+    color: var(--color-ink-muted);
   }
 
+  /* Pagefind 自帶樣式只開放這幾個變數，輸入框改成粗底線 */
   #search-container {
-    padding-block: 1rem 2rem;
+    --pagefind-ui-primary: var(--color-teal);
+    --pagefind-ui-text: var(--color-ink);
+    --pagefind-ui-background: var(--color-paper);
+    --pagefind-ui-border: var(--color-ink);
+    --pagefind-ui-tag: var(--color-fog);
+    --pagefind-ui-border-width: 0;
+    --pagefind-ui-border-radius: 0;
+    --pagefind-ui-image-border-radius: 0;
+    --pagefind-ui-font: var(--font-sans);
+    min-height: 5rem;
+    padding-bottom: clamp(2.5rem, 2rem + 2vw, 4rem);
   }
 
-  .search-fallback,
-  .search-hot-tags {
-    padding-block: 1rem;
+  #search-container :global(.pagefind-ui__search-input) {
+    border-bottom: var(--rule-strong);
   }
 
-  .search-fallback__title {
-    font-family: var(--font-sans);
+  #search-container :global(.pagefind-ui__result) {
+    border-top: var(--rule-thin);
+  }
+
+  .search-more {
+    display: grid;
+    gap: 2.5rem;
+  }
+
+  .search-more > * {
+    padding-top: 1.25rem;
+    border-top: var(--rule-strong);
+  }
+
+  .search-more h2 {
+    margin-bottom: 1rem;
+    font-family: var(--font-serif);
+  }
+
+  .search-more ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .search-more a {
+    text-decoration: none;
+  }
+
+  .search-more a:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+  }
+
+  .search-cats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 1.5rem;
+  }
+
+  .search-cats a {
+    display: block;
+    padding-block: 0.7rem;
+    border-bottom: var(--rule-thin);
+    font-family: var(--font-serif);
     font-size: var(--text-h3);
     font-weight: 700;
-    color: var(--color-ink);
-    margin-bottom: 1rem;
+    color: var(--cat);
   }
 
-  .search-fallback__grid {
+  .search-tags {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.75rem;
+    gap: 0.25rem 1.5rem;
   }
 
-  .search-hot-tags__list {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem;
-  }
-
-  .search-hot-tags__list a {
-    font-family: var(--font-ui);
-    font-size: var(--text-meta);
-    text-decoration: none;
-    background: var(--color-fog);
-    border-radius: 999px;
-    padding: 0.3rem 0.7rem;
+  .search-tags a {
+    display: block;
+    padding-block: 0.5rem;
     color: var(--color-ink);
   }
 
-  .search-note {
-    margin-top: 0.75rem;
-    color: color-mix(in oklch, var(--color-ink) 65%, transparent);
-    font-size: var(--text-meta);
+  @media (min-width: 1024px) {
+    .search-more {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      column-gap: clamp(2rem, 4vw, 4rem);
+    }
   }
 </style>

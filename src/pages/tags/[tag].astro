@@ -74,18 +74,18 @@ const social = tagSocial(tag);
 ---
 
 <List
-  title={`#${tag} 的所有內容`}
+  title={tag}
   description={social.description}
   seoTitle={social.title}
   socialTitle={social.title}
   socialDescription={social.description}
   ogImage={social.image}
-  breadcrumbItems={[{ label: '首頁', href: '/' }, { label: `#${tag}` }]}
+  breadcrumbItems={[{ label: '首頁', href: '/' }, { label: tag }]}
   totalItems={entries.length}
   noindex={true}
   robotsFollow={true}
 >
-  <div class="tag-grid">
+  <div class="stories">
     {entries.map((item: TaggedEntry) => {
       const d = item.data;
       if (item.collection === 'articles') {
@@ -111,6 +111,8 @@ const social = tagSocial(tag);
             href={`/myths/${stripExt(item.id)}/`}
             verdict={d.verdict as MythVerdict}
             date={fmtDate(item.date)}
+            coverImage={d.coverImage as string | undefined}
+            coverAlt={d.coverAlt as string | undefined}
           />
         );
       }
@@ -164,23 +166,3 @@ const social = tagSocial(tag);
     })}
   </div>
 </List>
-
-<style>
-  .tag-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: var(--space-card-gap);
-  }
-
-  @media (max-width: 1024px) {
-    .tag-grid {
-      grid-template-columns: repeat(2, 1fr);
-    }
-  }
-
-  @media (max-width: 640px) {
-    .tag-grid {
-      grid-template-columns: 1fr;
-    }
-  }
-</style>

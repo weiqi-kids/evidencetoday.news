@@ -123,29 +123,25 @@ const formattedSummary = formatSummary(summary);
 </aside>
 
 <style>
+  /* 2026-12：從深色圓角方塊改成上下粗細線夾住的文字，跟正文同一張紙 */
   .summary-box {
-    background-color: var(--color-navy);
-    border-radius: var(--radius-card);
-    padding: clamp(1.25rem, 0.9rem + 1.6vw, 2.25rem);
+    padding-block: 1rem 1.5rem;
+    border-top: var(--rule-strong);
+    border-bottom: var(--rule-thin);
   }
 
   .summary-box__title {
     margin: 0 0 0.75rem;
-    font-family: var(--font-ui);
     font-size: var(--text-meta);
-    font-weight: 700;
-    color: var(--color-on-dark-meta);
+    color: var(--color-teal);
   }
 
   .summary-box__content {
     display: grid;
     gap: 1rem;
-    color: var(--color-on-dark-body);
   }
 
   .summary-box__content p {
-    margin: 0;
-    font-size: var(--text-body);
     line-height: 1.8;
   }
 
@@ -155,22 +151,19 @@ const formattedSummary = formatSummary(summary);
     font-size: var(--text-h3);
     font-weight: 700;
     line-height: 1.6;
-    color: var(--color-on-dark-heading);
   }
 
   .summary-box__list {
-    margin: 0;
-    padding-inline-start: 1.35rem;
     display: grid;
     gap: 0.6rem;
+    padding-inline-start: 1.35rem;
   }
 
   .summary-box__list li::marker {
-    color: var(--color-on-dark-meta);
+    color: var(--color-teal);
   }
 
   .summary-box__item {
-    font-size: var(--text-body);
     line-height: 1.75;
   }
 </style>

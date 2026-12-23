@@ -71,7 +71,7 @@ const breadcrumbSchema = {
     <JsonLd data={breadcrumbSchema} />
   </Fragment>
 
-  <main class="container topics-index">
+  <div class="container topics-index">
     <Breadcrumb items={[{ label: '首頁', href: '/' }, { label: '健康專題' }]} />
 
     <header class="topics-header">
@@ -79,146 +79,185 @@ const breadcrumbSchema = {
       <p>依議題整理文章、闢謠與成分解析。</p>
     </header>
 
-    {groups.map((group) => (
+    {groups.map(({ name, cards: [first, ...rest] }) => (
       <section class="topic-group">
-        <h2 class="topic-group__name">{group.name}</h2>
-        <div class="topics-grid">
-          {group.cards.map(({ topic, cover, counts }) => (
-            <a class="topic-card" href={`/topics/${topic.slug}/`}>
-              <img class="topic-card__image" src={cover.src} alt={cover.alt} loading="lazy" />
-              <span class="topic-card__body">
+        <h2>{name}</h2>
+        {first && (
+          <a class="topic-main" href={`/topics/${first.topic.slug}/`}>
+            <img src={first.cover.src} alt={first.cover.alt} loading="lazy" decoding="async" />
+            <span class="topic-text">
+              <h3>{first.topic.name}</h3>
+              <p>{first.topic.intro}</p>
+              <span class="topic-counts">{first.counts}</span>
+            </span>
+          </a>
+        )}
+        <div class="topic-list">
+          {rest.map(({ topic, cover, counts }) => (
+            <a class="topic-row" href={`/topics/${topic.slug}/`}>
+              <img src={cover.src} alt={cover.alt} loading="lazy" decoding="async" />
+              <span class="topic-text">
                 <h3>{topic.name}</h3>
-                <p>{topic.intro}</p>
-                <span class="topic-card__counts">{counts}</span>
+                {rest.length < 5 && <p>{topic.intro}</p>}
+                <span class="topic-counts">{counts}</span>
               </span>
             </a>
           ))}
         </div>
       </section>
     ))}
-  </main>
+  </div>
 </Base>
 
 <style>
   .topics-index {
     padding-block: var(--space-page-y);
-    display: flex;
-    flex-direction: column;
-    gap: clamp(1.25rem, 1rem + 1vw, 2rem);
+  }
+
+  .topics-header {
+    padding-block: 1.25rem clamp(1.5rem, 1rem + 2vw, 2.5rem);
   }
 
   .topics-header h1 {
-    font-family: var(--font-serif);
-    font-size: var(--text-h1);
-    color: var(--color-ink);
-    margin: 0.4rem 0 0.5rem;
+    font-size: var(--text-display);
+    line-height: 1.2;
   }
 
   .topics-header p {
-    max-width: 60ch;
-    font-size: var(--text-body);
-    line-height: 1.8;
-    color: color-mix(in oklch, var(--color-ink) 72%, transparent);
+    margin-top: 0.5rem;
+    color: var(--color-ink-muted);
   }
 
+  /* 每組一個主角（大圖＋簡介），其餘用小圖列；第二組左右對調 */
   .topic-group {
     display: grid;
     gap: 1.25rem;
-    padding-top: clamp(1.5rem, 1rem + 1.5vw, 2.5rem);
-    border-top: 1px solid var(--color-fog);
+    padding-block: 1rem clamp(3rem, 2rem + 4vw, 5.5rem);
+    border-top: var(--rule-strong);
   }
 
-  .topic-group__name {
-    font-family: var(--font-serif);
+  .topic-group h2 {
     font-size: var(--text-h2);
-    line-height: 1.35;
-    margin: 0;
+    font-family: var(--font-serif);
   }
 
-  .topics-grid {
-    display: grid;
-    gap: clamp(1.5rem, 1rem + 1.5vw, 2.5rem) clamp(1.25rem, 1rem + 1vw, 2rem);
-  }
-
-  .topic-card {
-    display: grid;
-    align-content: start;
-    gap: 1rem;
-    color: inherit;
+  .topic-group a {
+    color: var(--color-ink);
     text-decoration: none;
   }
 
-  .topic-card__image {
+  .topic-group img {
+    display: block;
     width: 100%;
     aspect-ratio: 16 / 9;
     object-fit: cover;
-    border-radius: var(--radius-card);
-    transition: opacity 0.18s ease;
+    background: var(--color-fog);
   }
 
-  .topic-card:hover .topic-card__image {
-    opacity: 0.88;
-  }
-
-  .topic-card__body {
+  .topic-text {
     display: grid;
     gap: 0.4rem;
     align-content: start;
+    min-width: 0;
   }
 
-  .topic-card h3 {
-    margin: 0;
+  .topic-group h3 {
+    font-family: var(--font-serif);
     font-size: var(--text-h3);
     line-height: 1.4;
   }
 
-  .topic-card:hover h3 {
-    color: var(--color-teal);
+  .topic-group a:hover h3 {
     text-decoration: underline;
-    text-underline-offset: 0.2em;
+    text-underline-offset: 0.18em;
   }
 
-  .topic-card p {
-    margin: 0;
-    line-height: 1.65;
+  .topic-counts {
+    font-size: var(--text-meta);
     color: var(--color-ink-muted);
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
   }
 
-  .topic-card__counts {
-    color: var(--color-teal);
-    font-weight: 700;
+  .topic-main {
+    display: grid;
+    align-content: start;
+    gap: 1rem;
   }
 
-  @media (min-width: 640px) {
-    .topics-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    /* 奇數張的組，第一張放寬成整排（圖左文右），最後不會落單 */
-    .topic-card:first-child:nth-last-child(odd) {
-      grid-column: 1 / -1;
-      grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
-      gap: clamp(1.25rem, 3vw, 2.5rem);
-      align-items: center;
-    }
-
-    .topic-card:first-child:nth-last-child(odd) p {
-      -webkit-line-clamp: 4;
-    }
-
-    .topic-card:first-child:nth-last-child(odd) h3 {
-      font-size: var(--text-h2);
-    }
+  .topic-main h3 {
+    font-size: var(--text-h1);
   }
 
-  @media (min-width: 1024px) {
+  .topic-main p {
+    line-height: 1.75;
+    color: var(--color-ink-muted);
+  }
+
+  .topic-row {
+    display: grid;
+    grid-template-columns: 8rem minmax(0, 1fr);
+    gap: 1rem;
+    align-items: start;
+    padding-block: 1rem;
+    border-top: var(--rule-thin);
+  }
+
+  .topic-row p {
+    display: none;
+    line-height: 1.7;
+    color: var(--color-ink-muted);
+  }
+
+  @media (min-width: 768px) {
     .topic-group {
-      grid-template-columns: 14rem minmax(0, 1fr);
-      column-gap: 3rem;
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      column-gap: clamp(2rem, 4vw, 4rem);
+    }
+
+    .topic-group:nth-of-type(even) {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    }
+
+    .topic-group h2 {
+      grid-column: 1 / -1;
+    }
+
+    .topic-group:nth-of-type(even) .topic-main {
+      order: 2;
+    }
+
+    .topic-group:nth-of-type(even) .topic-list {
+      order: 1;
+    }
+
+    .topic-row p {
+      display: block;
+    }
+
+    .topic-row:first-child {
+      padding-top: 0;
+      border-top: 0;
+    }
+
+    /* 八個專題的那組：主角橫放在上，其餘七個排兩欄 */
+    .topic-group:last-of-type:has(.topic-row:nth-child(6)) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .topic-group:has(.topic-row:nth-child(6)) .topic-main {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      align-items: center;
+      gap: clamp(2rem, 4vw, 4rem);
+    }
+
+    .topic-group:has(.topic-row:nth-child(6)) .topic-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: clamp(2rem, 4vw, 4rem);
+    }
+
+    .topic-group:has(.topic-row:nth-child(6)) .topic-row {
+      padding-block: 1rem;
+      border-top: var(--rule-thin);
     }
   }
 </style>

@@ -1,38 +1,27 @@
 ---
 import List from '@/layouts/List.astro';
+import Shorts from '@/components/blocks/Shorts.astro';
 import { getCollection } from 'astro:content';
-import shortsData from '@/data/youtube-shorts.json';
-import { videoItemsSchema, YOUTUBE_CHANNEL_URL } from '@/lib/youtube';
-import { fmtDate } from '@/utils/date';
-import { VIDEO_CATEGORIES, categorizeVideos, type VideoCategorySlug } from '@/utils/videos';
+import { YOUTUBE_CHANNEL_URL } from '@/lib/youtube';
+import { VIDEO_CATEGORIES, listShorts } from '@/utils/videos';
 import { listSocial } from '@/utils/social-meta.mjs';
 import { isPublicEntry } from '@/utils/visibility';
 
-const parsedVideos = videoItemsSchema.safeParse(shortsData);
-const videos = parsedVideos.success ? parsedVideos.data : [];
-const categorizedVideos = categorizeVideos(videos);
-const videoCounts = VIDEO_CATEGORIES.reduce<Record<VideoCategorySlug, number>>(
-  (acc, category) => {
-    acc[category.slug] = categorizedVideos.filter((video) => video.categorySlug === category.slug).length;
-    return acc;
-  },
-  {
-    vitamins: 0,
-    minerals: 0,
-    'basic-nutrition': 0,
-    antioxidant: 0,
-    'health-concepts': 0,
-    'health-myths': 0,
-    'sleep-stress': 0,
-    menopause: 0,
-    'food-safety': 0,
-    'oral-hygiene': 0,
-  }
-);
-const visibleCategories = VIDEO_CATEGORIES.filter((category) => videoCounts[category.slug] > 0);
-const curatedVideos = await getCollection('videos', ({ data }) => isPublicEntry(data));
-const curatedMap = new Map(curatedVideos.map((entry) => [entry.data.youtubeId, entry]));
 const stripExt = (id: string) => id.replace(/\.[^.]+$/, '');
+const curatedVideos = await getCollection('videos', ({ data }) => isPublicEntry(data));
+const curatedHref = new Map(curatedVideos.map((entry) => [entry.data.youtubeId, `/videos/${stripExt(entry.id)}/`]));
+const videos = listShorts().map((v) => ({ ...v, href: curatedHref.get(v.id) }));
+
+// 一類一排，只列有影片的分類
+const shelves = VIDEO_CATEGORIES
+  .map((category) => ({ ...category, videos: videos.filter((v) => v.categorySlug === category.slug) }))
+  .filter((shelf) => shelf.videos.length > 0);
+
+// 只有一兩支的分類排在最後、桌機併成同一列，不要一支影片佔一整排
+const smallShelves = shelves.filter((s) => s.videos.length < 3);
+const bigShelves = shelves.filter((s) => s.videos.length >= 3);
+
+// 有寫重點整理的短影音，順序照 featuredVideoIds
 const featuredVideoIds = [
   'why-i-make-health-shorts',
   'blanch-spinach-oxalate',
@@ -41,9 +30,11 @@ const featuredVideoIds = [
   'sun-dried-shiitake-vitamin-d',
 ];
 const curatedEntryMap = new Map(curatedVideos.map((entry) => [stripExt(entry.id), entry]));
-const featuredVideos = featuredVideoIds.map((id) => curatedEntryMap.get(id)).filter(Boolean);
-const getVideoHref = (id: string) => `/videos/${stripExt(id)}/`;
-const getVideoThumbnail = (youtubeId: string) => `https://i.ytimg.com/vi/${youtubeId}/hq720.jpg`;
+const featured = featuredVideoIds.flatMap((id) => curatedEntryMap.get(id) ?? []).map((entry) => ({
+  id: entry.data.youtubeId,
+  title: entry.data.title,
+  href: `/videos/${stripExt(entry.id)}/`,
+}));
 const social = listSocial('videos');
 ---
 
@@ -56,458 +47,88 @@ const social = listSocial('videos');
   seoTitle="短影音｜本日有據 Evidence Today"
   category="video"
   breadcrumbItems={[{ label: '首頁', href: '/' }, { label: '短影音' }]}
-  totalItems={categorizedVideos.length || undefined}
+  totalItems={videos.length || undefined}
 >
-  <section class="videos-hero" aria-labelledby="videos-hero-title">
-    <div class="videos-hero__content">
-      <p class="eyebrow">本日有據 YouTube Shorts</p>
-      <h2 id="videos-hero-title">30 秒抓住健康重點</h2>
-      <p class="subtitle">所有影片同步來自本日有據 YouTube Shorts。</p>
-      <a class="videos-hero__link" href={YOUTUBE_CHANNEL_URL} target="_blank" rel="noopener noreferrer">前往 YouTube 頻道</a>
-    </div>
-    {categorizedVideos.length > 0 && (
-      <p class="videos-hero__stats">{categorizedVideos.length} 支短影音，分成 {visibleCategories.length} 個主題</p>
-    )}
-  </section>
+  <p slot="intro">點封面就能播放，也可以到 <a href={YOUTUBE_CHANNEL_URL} target="_blank" rel="noopener noreferrer">YouTube 頻道</a>看。</p>
 
-  {featuredVideos.length > 0 && (
-    <section class="curated" aria-labelledby="curated-videos-title">
-      <h2 id="curated-videos-title">精選短影音整理</h2>
-      <div class="curated-grid">
-        {featuredVideos.map((entry) => (
-          <a class="curated-card" href={getVideoHref(entry.id)}>
-            <span class="curated-card__thumb">
-              <img src={getVideoThumbnail(entry.data.youtubeId)} alt="" loading="lazy" />
-              <span class="curated-play" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span>
-            </span>
-            <h3>{entry.data.title}</h3>
-          </a>
-        ))}
-      </div>
-    </section>
+  {shelves.length > 1 && (
+    <nav class="tabs" aria-label="短影音分類">
+      {[...bigShelves, ...smallShelves].map((shelf) => <a href={`#${shelf.slug}`}>{shelf.label} <span>{shelf.videos.length}</span></a>)}
+    </nav>
   )}
 
-  {categorizedVideos.length === 0 ? (
-    <p class="fallback">目前短影音資料暫時無法載入，請稍後再試，或前往<a href={YOUTUBE_CHANNEL_URL} target="_blank" rel="noopener noreferrer">本日有據 YouTube 頻道</a>觀看。</p>
-  ) : (
-    <>
-      <nav class="video-tabs" aria-label="短影音分類">
-        <a class="video-tab" href="/videos/" data-category="all" aria-selected="true">
-          全部 <span>{categorizedVideos.length}</span>
-        </a>
-        {visibleCategories.map((category) => (
-          <a class="video-tab" href={`/videos/?category=${category.slug}`} data-category={category.slug} aria-selected="false">
-            {category.label} <span>{videoCounts[category.slug]}</span>
-          </a>
-        ))}
-      </nav>
-
-      {/* 選「全部」時不顯示說明，選了某個分類才顯示該分類的一句說明（與 /articles 同一種寫法） */}
-      <p id="video-category-description" class="video-category-description" hidden></p>
-
-      <div class="videos-grid" id="videos-grid">
-        {categorizedVideos.map((v) => (
-          <article class="video-card" data-category={v.categorySlug}>
-            <div class="video-frame">
-              <iframe src={v.embedUrl} title={v.title} loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
-            </div>
-            <div class="video-card__body">
-              <div class="video-card__meta">
-                <span class="video-card__category">{v.categoryLabel}</span>
-                <p>{v.publishedAt ? fmtDate(new Date(v.publishedAt)) : '日期待補'}</p>
-              </div>
-              <h3>{v.title}</h3>
-              {curatedMap.has(v.id) && <p class="curated-link"><span class="curated-badge">已整理</span><a href={getVideoHref(curatedMap.get(v.id)?.id || '')}>看重點整理 →</a></p>}
-            </div>
-          </article>
-        ))}
-      </div>
-
-      <p id="video-empty" class="video-empty" hidden>目前此分類沒有短影音，請改看其他分類。</p>
-    </>
+  <div class="shelves">
+    {featured.length > 0 && (
+      <section aria-labelledby="shelf-featured">
+        <div class="shelf-head"><h2 id="shelf-featured">有文字重點的短影音</h2></div>
+        <Shorts items={featured} label="有文字重點的" />
+      </section>
+    )}
+    {[...bigShelves, ...smallShelves].map((shelf) => (
+      <section id={shelf.slug} aria-labelledby={`shelf-${shelf.slug}`} class:list={{ 'shelf-small': smallShelves.includes(shelf) }} style={`--n:${shelf.videos.length}`}>
+        <div class="shelf-head"><h2 id={`shelf-${shelf.slug}`}>{shelf.label}</h2></div>
+        <Shorts items={shelf.videos} label={shelf.label} />
+      </section>
+    ))}
+  </div>
+  {shelves.length === 0 && (
+    <p class="fallback">短影音清單暫時無法載入，可以先到<a href={YOUTUBE_CHANNEL_URL} target="_blank" rel="noopener noreferrer">本日有據 YouTube 頻道</a>觀看。</p>
   )}
 </List>
 
-<script is:inline define:vars={{ visibleCategories }}>
-  const categoryMap = new Map(visibleCategories.map((category) => [category.slug, category]));
-  const tabs = Array.from(document.querySelectorAll('.video-tab'));
-  const cards = Array.from(document.querySelectorAll('.video-card'));
-  const emptyState = document.getElementById('video-empty');
-  const description = document.getElementById('video-category-description');
-
-  const getCategoryFromUrl = () => {
-    const params = new URLSearchParams(window.location.search);
-    const selected = params.get('category');
-
-    if (!selected || !categoryMap.has(selected)) {
-      return 'all';
-    }
-
-    return selected;
-  };
-
-  const applyCategory = (category) => {
-    let visibleCount = 0;
-
-    for (const tab of tabs) {
-      const isSelected = tab.dataset.category === category;
-      tab.setAttribute('aria-selected', isSelected ? 'true' : 'false');
-    }
-
-    for (const card of cards) {
-      const shouldShow = category === 'all' || card.dataset.category === category;
-      card.hidden = !shouldShow;
-      if (shouldShow) visibleCount += 1;
-    }
-
-    if (description) {
-      const item = category === 'all' ? undefined : categoryMap.get(category);
-      description.textContent = item ? item.description : '';
-      description.hidden = !item;
-    }
-
-    if (emptyState) {
-      emptyState.hidden = visibleCount > 0;
-    }
-  };
-
-  const setCategory = (category) => {
-    const normalized = category === 'all' || categoryMap.has(category) ? category : 'all';
-    const nextUrl = new URL(window.location.href);
-
-    if (normalized === 'all') {
-      nextUrl.searchParams.delete('category');
-    } else {
-      nextUrl.searchParams.set('category', normalized);
-    }
-
-    window.history.replaceState({}, '', nextUrl);
-    applyCategory(normalized);
-  };
-
-  tabs.forEach((tab) => {
-    tab.addEventListener('click', (event) => {
-      event.preventDefault();
-      setCategory(tab.dataset.category || 'all');
-    });
-  });
-
-  applyCategory(getCategoryFromUrl());
+<script>
+  // 舊網址 /videos/?category=vitamins 直接捲到那一排
+  const wanted = new URLSearchParams(location.search).get('category');
+  if (wanted) document.getElementById(wanted)?.scrollIntoView();
 </script>
 
 <style>
-  .video-card,
-  .video-empty {
-    box-shadow: var(--shadow-card);
-  }
-
-  .videos-hero {
+  .shelves {
     display: grid;
-    gap: 1rem;
-    margin-bottom: clamp(2rem, 1.5rem + 2vw, 3.5rem);
+    gap: clamp(2.5rem, 2rem + 2vw, 4.5rem);
   }
 
-  .videos-hero h2 {
+  .shelves > section {
+    min-width: 0;
+    scroll-margin-top: 6rem;
+  }
+
+  .shelf-head {
+    margin-bottom: 1.25rem;
+    padding-top: 0.9rem;
+    border-top: var(--rule-thin);
+  }
+
+  .shelves > section:first-child .shelf-head {
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .shelf-head h2 {
     font-family: var(--font-serif);
-    font-size: var(--text-h1);
-    line-height: 1.3;
-    margin: 0;
+    padding-inline-end: 8rem;
   }
 
-  .eyebrow {
-    margin-bottom: 0.45rem;
-    font-weight: 700;
-    color: var(--color-cat-video);
-  }
-
-  .subtitle {
-    margin: 0.75rem 0 1.25rem;
-    color: var(--color-ink-muted);
-  }
-
-  .videos-hero__link {
-    display: inline-block;
-    border-radius: var(--radius-pill);
-    padding: 0.6rem 1.25rem;
-    background: var(--color-teal);
-    color: var(--color-white);
-    font-weight: 700;
-    text-decoration: none;
-  }
-
-  .videos-hero__link:hover {
-    background: var(--color-teal-hover);
-    color: var(--color-white);
-  }
-
-  .videos-hero__stats {
-    color: var(--color-ink-muted);
-  }
-
-  /* 影片本身是直式，縮圖就用直式，不再裁成橫的 */
-  .curated {
-    margin-bottom: clamp(2.5rem, 2rem + 2vw, 4rem);
-  }
-
-  .curated h2 {
-    margin: 0 0 1.25rem;
-    font-size: var(--text-h2);
-  }
-
-  .curated-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1.5rem clamp(1rem, 2vw, 1.5rem);
-  }
-
-  .curated-card {
-    color: inherit;
-    text-decoration: none;
-  }
-
-  .curated-card__thumb {
-    position: relative;
-    display: block;
-    aspect-ratio: 9 / 16;
-    overflow: hidden;
-    border-radius: var(--radius-card);
-    background: var(--color-navy);
-  }
-
-  .curated-card__thumb img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    transition: opacity 0.18s ease;
-  }
-
-  .curated-card:hover img {
-    opacity: 0.85;
-  }
-
-  .curated-play {
-    position: absolute;
-    left: 0.9rem;
-    bottom: 0.9rem;
-    display: grid;
-    place-items: center;
-    width: 2.75rem;
-    height: 2.75rem;
-    border-radius: 50%;
-    background: var(--color-white);
-    color: var(--color-ink);
-  }
-
-  .curated-card h3 {
-    margin: 0.85rem 0 0;
-    font-size: var(--text-body);
-    line-height: 1.5;
-  }
-
-  .curated-card:hover h3 {
-    color: var(--color-teal);
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
-  }
-
-  /* 第一支是主編本人，窄螢幕放大成整排，五支剛好排滿 */
-  .curated-card:first-child {
-    grid-column: 1 / -1;
-  }
-
-  .curated-card:first-child .curated-card__thumb {
-    aspect-ratio: 4 / 5;
-  }
-
-  @media (min-width: 640px) {
-    .curated-grid {
+  @media (min-width: 1024px) {
+    .shelves {
       grid-template-columns: repeat(5, minmax(0, 1fr));
+      column-gap: clamp(1rem, 0.75rem + 1vw, 1.75rem);
     }
 
-    .curated-card:first-child {
-      grid-column: auto;
+    .shelves > section {
+      grid-column: 1 / -1;
     }
 
-    .curated-card:first-child .curated-card__thumb {
-      aspect-ratio: 9 / 16;
+    .shelves > .shelf-small {
+      grid-column: span var(--n);
     }
-  }
 
-  .video-tabs {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.6rem;
-    margin-bottom: 1rem;
-  }
+    .shelf-small :global(.shorts__row) {
+      grid-auto-columns: calc((100% - (var(--n) - 1) * clamp(1rem, 0.75rem + 1vw, 1.75rem)) / var(--n));
+    }
 
-  .video-tab {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    border: 1px solid color-mix(in oklch, var(--color-fog) 88%, white);
-    border-radius: 999px;
-    padding: 0.48rem 0.9rem;
-    color: var(--color-ink);
-    text-decoration: none;
-    font-family: var(--font-ui);
-    font-size: var(--text-meta);
-    font-weight: 650;
-    background: var(--color-white);
-    box-shadow: 0 1px 2px oklch(0 0 0 / 0.04);
-  }
-
-  .video-tab span {
-    color: color-mix(in oklch, var(--color-ink) 65%, transparent);
-  }
-
-  .video-tab:hover {
-    border-color: color-mix(in oklch, var(--color-teal) 34%, var(--color-fog));
-    color: var(--color-ink);
-    box-shadow: var(--shadow-card);
-  }
-
-  .video-tab[aria-selected='true'] {
-    border-color: var(--color-teal);
-    background: color-mix(in oklch, var(--color-teal) 10%, white);
-  }
-
-  .video-category-description {
-    margin-bottom: 1rem;
-    color: color-mix(in oklch, var(--color-ink) 72%, transparent);
-  }
-
-  .videos-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
-    gap: clamp(1rem, 2vw, 1.35rem);
-  }
-
-  .video-card {
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    border: 1px solid color-mix(in oklch, var(--color-fog) 88%, white);
-    border-radius: var(--radius-card);
-    background: var(--color-white);
-    transition:
-      transform 0.16s ease,
-      box-shadow 0.16s ease,
-      border-color 0.16s ease;
-  }
-
-  .video-card[hidden] {
-    display: none;
-  }
-
-  .video-card:hover {
-    transform: translateY(-3px);
-    border-color: color-mix(in oklch, var(--color-cat-video) 36%, var(--color-fog));
-    box-shadow: var(--shadow-card-hover);
-  }
-
-  .video-frame {
-    aspect-ratio: 9 / 16;
-    width: 100%;
-    overflow: hidden;
-    background: var(--color-fog);
-  }
-
-  .video-frame iframe {
-    width: 100%;
-    height: 100%;
-    border: 0;
-  }
-
-  .video-card__body {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    padding: 0.95rem;
-  }
-
-  .video-card__meta {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 0.75rem;
-    margin-bottom: 0.55rem;
-    /* 卡片變窄時讓「分類／日期」整列換行，而不是把分類標籤壓到斷字。
-       日期那個 <p> 有 nowrap、分類標籤沒有，收縮壓力會全部落在標籤上——
-       2026-08-28 業主回報「保健觀念」在卡片裡折成兩行，就是這樣造成的。 */
-    flex-wrap: wrap;
-  }
-
-  .video-card__meta p {
-    margin: 0;
-    font-size: var(--text-meta);
-    color: color-mix(in oklch, var(--color-ink) 62%, transparent);
-    white-space: nowrap;
-  }
-
-  .video-card__category {
-    display: inline-flex;
-    align-items: center;
-    border-radius: 999px;
-    padding: 0.16rem 0.58rem;
-    /* 藥丸型標籤一律不斷字：斷成兩行的膠囊在視覺上是壞掉的，不是「自適應」。 */
-    white-space: nowrap;
-    flex-shrink: 0;
-    font-size: var(--text-meta);
-    font-weight: 700;
-    color: color-mix(in oklch, var(--color-cat-video) 72%, var(--color-ink));
-    background: color-mix(in oklch, var(--color-cat-video) 12%, white);
-  }
-
-  .video-card h3 {
-    margin: 0;
-    font-size: var(--text-body);
-    line-height: 1.5;
-  }
-
-  .curated-link {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.4rem 0.55rem;
-    align-items: center;
-    margin-top: auto;
-    padding-top: 0.85rem;
-    font-size: var(--text-meta);
-  }
-
-  .curated-link a {
-    font-weight: 700;
-    text-decoration: none;
-  }
-
-  .curated-badge {
-    display: inline-flex;
-    align-items: center;
-    border-radius: var(--radius-pill);
-    padding: 0.16rem 0.5rem;
-    color: var(--color-paper);
-    background: var(--color-teal);
-    font-size: var(--text-meta);
-    font-weight: 700;
-  }
-
-  .video-empty {
-    margin-top: 1rem;
-    padding: 0.85rem 1rem;
-    border: 1px dashed var(--color-fog);
-    border-radius: var(--radius-card);
-    color: color-mix(in oklch, var(--color-ink) 70%, transparent);
-    background: var(--color-white);
-  }
-
-  .fallback a {
-    margin-left: 0.25rem;
-  }
-
-  @media (max-width: 34rem) {
-    .video-card__meta {
-      align-items: flex-start;
-      flex-direction: column;
-      gap: 0.45rem;
+    .shelf-small h2 {
+      padding-inline-end: 0;
     }
   }
 </style>

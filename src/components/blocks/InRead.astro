@@ -1,0 +1,72 @@
+---
+/** 正文中段的延伸閱讀：一張大圖配標題。位置由 Article.astro 的腳本決定，沒有 JS 時留在正文後面。 */
+import { resolveCover } from '@/utils/local-cover';
+
+interface Props {
+  title: string;
+  href: string;
+  coverImage?: string;
+  coverAlt?: string;
+}
+
+const { title, href, coverImage, coverAlt } = Astro.props;
+const src = resolveCover(coverImage, 'full');
+---
+
+{src && (
+  <aside class="inread" data-inread>
+    <a href={href}>
+      <img src={src} alt={coverAlt || ''} loading="lazy" decoding="async" />
+      <span><b>延伸閱讀</b>{title}</span>
+    </a>
+  </aside>
+)}
+
+<style>
+  .inread {
+    margin-block: clamp(2.5rem, 2rem + 2vw, 3.5rem) 0;
+  }
+
+  .inread a {
+    display: grid;
+    gap: 0.85rem;
+    color: var(--color-ink);
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .inread img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    margin: 0;
+    object-fit: cover;
+  }
+
+  .inread span {
+    display: grid;
+    gap: 0.15rem;
+    font-family: var(--font-serif);
+    font-size: var(--text-h3);
+    line-height: 1.5;
+  }
+
+  .inread b {
+    font-family: var(--font-sans);
+    font-size: var(--text-meta);
+    color: var(--color-teal);
+  }
+
+  .inread a:hover span {
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+  }
+
+  @media not all and (min-width: 640px) {
+    .inread img {
+      width: calc(100% + var(--space-page-x) * 2);
+      max-width: none;
+      margin-inline: calc(var(--space-page-x) * -1);
+    }
+  }
+</style>

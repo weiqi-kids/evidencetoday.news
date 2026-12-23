@@ -22,7 +22,7 @@ const { items, label } = Astro.props;
       <li class="short">
         <div class="short__frame">
           <button type="button" class="short__play" data-yt={v.id} aria-label={`播放：${v.title}`}>
-            <img src={`https://i.ytimg.com/vi/${v.id}/oardefault.jpg`} data-fallback={`https://i.ytimg.com/vi/${v.id}/hq720.jpg`} alt="" width="1080" height="1920" loading="lazy" decoding="async" />
+            <img src={`https://i.ytimg.com/vi/${v.id}/oardefault.jpg`} data-fallback={`https://i.ytimg.com/vi/${v.id}/oar2.jpg`} alt="" width="1080" height="1920" loading="lazy" decoding="async" />
             <svg class="short__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>
           </button>
         </div>
@@ -46,8 +46,11 @@ const { items, label } = Astro.props;
         delete img.dataset.fallback;
         img.src = src;
       };
+      // 沒有這個尺寸的封面時，YouTube 回 404 但附一張 120px 灰圖，瀏覽器照樣算載入成功
+      const check = () => { if (img.naturalWidth <= 120) swap(); };
       img.addEventListener('error', swap, { once: true });
-      if (img.complete && img.naturalWidth === 0 && img.currentSrc) swap();
+      img.addEventListener('load', check, { once: true });
+      if (img.complete && img.currentSrc) check();
     });
 
     root.addEventListener('click', (e) => {

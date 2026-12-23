@@ -223,20 +223,17 @@ const mythFaqSchema = mythFaq && mythFaq.length > 0
     <JsonLd data={[articleLd, claimReview, mythBreadcrumbSchema, ...(mythFaqSchema ? [mythFaqSchema] : [])]} />
   </Fragment>
 
+  {/* 判定放在標題正下方：讀者打開就看到「這個說法對不對」，不必先滑到第一段 */}
+  <div slot="under-title" class={`verdict verdict--${VERDICT_META[d.verdict].tone}`}>
+    <p class="verdict__value"><span aria-hidden="true">{VERDICT_META[d.verdict].icon}</span> {displayVerdict(d.verdict)}</p>
+    <VerdictScale verdict={d.verdict} evidenceLevel={d.evidenceLevel} />
+  </div>
+
   <section class="block quick">
-    <div class="quick-panel">
-      <h2>30 秒快速結論</h2>
-      {/* 2026-11-28：判定是整篇的答案，從一顆小膠囊放大成這一區的主角；證據強度降為一行說明文字 */}
-      <div class={`quick-verdict quick-verdict--${VERDICT_META[d.verdict].tone}`}>
-        <p class="quick-verdict__value"><span aria-hidden="true">{VERDICT_META[d.verdict].icon}</span> {displayVerdict(d.verdict)}</p>
-      </div>
-      <VerdictScale verdict={d.verdict} evidenceLevel={d.evidenceLevel} />
-    </div>
-    <div class="quick-answer">
-      {/* 2026-12-22：四五條同樣大小的長句讀不出主次。第一條就是答案，放大；其餘退成補充 */}
-      <p class="quick-answer__lead">{quickItems?.[0]}</p>
-      {quickItems?.length > 1 && <ul>{quickItems.slice(1).map((item) => <li>{item}</li>)}</ul>}
-    </div>
+    <h2>30 秒快速結論</h2>
+    {/* 第一條就是答案，放大；其餘退成補充 */}
+    <p class="quick__lead">{quickItems?.[0]}</p>
+    {quickItems?.length > 1 && <ul>{quickItems.slice(1).map((item) => <li>{item}</li>)}</ul>}
   </section>
 
   <section class="block flow">
@@ -269,7 +266,7 @@ const mythFaqSchema = mythFaq && mythFaq.length > 0
     )}
   </section>
 
-  <section class="block reasoning">
+  <section class="block block--wide">
     <h2>白話辯證</h2>
     {d.reasoningCards?.length ? (
       <div class="myth-reasoning-grid">
@@ -287,7 +284,7 @@ const mythFaqSchema = mythFaq && mythFaq.length > 0
 
   {d.whoShouldBeCareful?.length > 0 && <section class="block"><h2>哪些人要特別小心？</h2><ul>{d.whoShouldBeCareful.map((item) => { const carefulItem = splitCarefulItem(item); return <li>{carefulItem.label ? <><strong>{carefulItem.label}：</strong>{carefulItem.text}</> : carefulItem.text}</li>; })}</ul></section>}
   {hasSafetyBlock && (
-    <section class="block">
+    <section class="block block--wide">
       <h2>那，實際上該怎麼做？</h2>
       <div class="myth-reasoning-grid">
         {safeActions?.length > 0 && (
@@ -331,9 +328,9 @@ const mythFaqSchema = mythFaq && mythFaq.length > 0
     </section>
   )}
   {hasRelated && (
-    <section class="block myth-related" aria-labelledby="myth-related-title">
-      <h2 id="myth-related-title">延伸閱讀</h2>
-      <div class="myth-related__grid">
+    <section class="myth-related" aria-labelledby="myth-related-title">
+      <div class="sec-head"><h2 id="myth-related-title">延伸閱讀</h2></div>
+      <div class="stories">
         {relArticles.map((a) => (
           <ArticleCard
             title={a.data.title}
@@ -382,68 +379,69 @@ document.getElementById('share-btn')?.addEventListener('click', async () => { if
 document.getElementById('copy-btn')?.addEventListener('click', async () => { await navigator.clipboard.writeText(canonical); status.textContent = '已複製連結'; });
 </script>
 <style>
-  /* ---- Base (mobile) ---- */
+  /* 2026-12：拿掉白底圓角區塊。手機一欄；桌機把小標放左、內容放右，兩欄對照的段落才拉滿整頁 */
+  .verdict {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .verdict--positive { --verdict-color: var(--color-verdict-true); }
+  .verdict--negative { --verdict-color: var(--color-verdict-false); }
+  .verdict--neutral { --verdict-color: var(--color-verdict-insufficient); }
+  .verdict--context { --verdict-color: var(--color-verdict-contextual); }
+  .verdict--caution { --verdict-color: var(--color-cat-myth); }
+  .verdict--warning { --verdict-color: var(--color-coral); }
+
+  .verdict__value {
+    font-family: var(--font-serif);
+    font-size: var(--text-display);
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--verdict-color);
+  }
+
   .block {
-    max-width: 56rem;
-    margin: 0 auto;
-    padding-block: clamp(2rem, 1.5rem + 2vw, 3rem);
-    border-top: 1px solid var(--color-fog);
+    display: grid;
+    gap: 1rem;
+    padding-block: clamp(2rem, 1.5rem + 2vw, 3.5rem);
+    border-top: var(--rule-thin);
     color: var(--color-ink);
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
   }
 
-  .block :is(h1, h2, h3) {
-    margin: 0 0 12px;
+  .block:first-of-type {
+    border-top: 0;
   }
 
-  /* 行長收斂（2026-08-07）。闢謠頁走 variant="cards"，Article.astro 對 --cards 解除了
-     .prose 的 68ch 上限，好讓卡片格線吃滿寬——但正文段落也跟著吃滿了：1280px 視寬下
-     每行 64 個中文字（Playwright 實測），遠超中文舒適閱讀的 30–45 字。
-     只收斂「文字流」，格線類（.myth-related__grid / 卡片）維持滿寬，兩者不衝突。 */
+  .block > * {
+    min-width: 0;
+    margin: 0;
+  }
+
+  /* 中文一行 40 字以內才好讀；兩欄對照的寬度由欄位決定 */
   .block :is(p, ul, ol, blockquote),
   .health-reminder > p {
     max-width: 40em;
   }
 
-  /* 例外：卡片／格線內的文字寬度由格線本身決定，不再套行長上限，否則卡片內會出現
-     文字只佔左半、右半空著的怪版面。 */
-  .myth-related__grid :is(p, ul, ol),
   .myth-reasoning-card :is(p, ul, ol) {
     max-width: none;
   }
 
-  /* 延伸閱讀：沿用 .block 的卡片外框，內部用與其他頁型一致的自適應網格。 */
-  .myth-related__grid {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 1rem;
+  .block .quick__lead {
+    font-family: var(--font-serif);
+    font-size: var(--text-h3);
+    font-weight: 700;
+    line-height: 1.65;
   }
 
-  @media (min-width: 768px) {
-    .myth-related__grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-
-  /* 「什麼時候該找專業人員」：接在該做／別做兩張卡之後的單行提示。
-     它是可行動的就醫時機，不是免責聲明，所以維持內文字級與正常彩度；
-     真正的免責由頁尾 .health-reminder 承擔（見下一條）。 */
   .seek-advice {
-    margin: 1rem 0 0;
-    font-size: var(--text-body);
     line-height: 1.75;
-    color: var(--color-ink);
   }
 
-  /* 硬規則 8a：免責一頁一次、放角落、降彩度、字級不得低於 --text-meta。
-     低干擾靠「降彩度＋去卡片化」達成，不靠縮字——所以這裡拿掉 .block 的白底卡片
-     與 h2 標題，只留一條左側細線與 muted 文字色，字級維持 --text-meta（1.125rem）。 */
+  /* 本篇專屬的就醫提醒：一頁一次、降彩度，字級不低於 --text-meta */
   .health-reminder {
-    margin-top: 1.5rem;
-    padding: 0.75rem 0 0.75rem 1rem;
-    border-left: 2px solid var(--color-fog);
+    padding-block: 1.5rem;
+    border-top: var(--rule-thin);
     color: var(--color-ink-subtle);
     font-size: var(--text-meta);
   }
@@ -452,94 +450,40 @@ document.getElementById('copy-btn')?.addEventListener('click', async () => { awa
     margin: 0;
   }
 
-  /* Quick conclusion — single column on mobile */
-  .quick {
-    background: var(--color-white);
-    border: 0;
-    border-radius: var(--radius-card);
-    padding: clamp(1.25rem, 0.9rem + 1.6vw, 2.25rem);
-    margin-bottom: 1rem;
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
-  }
-
-  .quick-panel {
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-  }
-
-  .quick-answer {
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
-  }
-
-  .block .quick-answer__lead {
-    margin: 0;
-    font-size: var(--text-h3);
-    font-weight: 700;
-    line-height: 1.6;
-  }
-
-  .quick-answer ul {
-    margin: 0;
-    padding-inline-start: 1.25rem;
-    color: var(--color-ink-muted);
-  }
-
-  .quick-verdict {
-    border-inline-start: 6px solid var(--verdict-color);
-    padding: 0.25rem 0 0.25rem 1rem;
-  }
-
-  .quick-verdict--positive { --verdict-color: var(--color-verdict-true); }
-  .quick-verdict--negative { --verdict-color: var(--color-verdict-false); }
-  .quick-verdict--neutral { --verdict-color: var(--color-verdict-insufficient); }
-  .quick-verdict--context { --verdict-color: var(--color-verdict-contextual); }
-  .quick-verdict--caution { --verdict-color: var(--color-cat-myth); }
-  .quick-verdict--warning { --verdict-color: var(--color-coral); }
-
-  .quick-verdict__value {
-    margin: 0;
-    font-family: var(--font-serif);
-    font-size: var(--text-h2);
-    font-weight: 700;
-    line-height: 1.25;
-    color: color-mix(in oklch, var(--verdict-color) 80%, var(--color-ink));
-  }
-
   .evidence-list {
-    list-style: none;
+    display: grid;
+    gap: 1.75rem;
     margin: 0;
     padding: 0;
-    display: flex;
-    flex-direction: column;
-    gap: clamp(1.75rem, 1.25rem + 1.5vw, 2.5rem);
+    list-style: none;
+  }
+
+  .block .evidence-list {
+    max-width: none;
   }
 
   .evidence-item {
-    display: flex;
-    flex-direction: column;
+    display: grid;
     gap: 0.4rem;
+    margin: 0;
   }
 
   .evidence-item + .evidence-item {
-    padding-top: clamp(1.75rem, 1.25rem + 1.5vw, 2.5rem);
-    border-top: 1px solid var(--color-fog);
+    padding-top: 1.75rem;
+    border-top: var(--rule-thin);
+  }
+
+  .evidence-item :is(p, h3) {
+    margin: 0;
   }
 
   .evidence-item__meta {
-    margin: 0;
-    font-family: var(--font-ui);
     font-size: var(--text-meta);
     color: var(--color-ink-muted);
     font-variant-numeric: tabular-nums;
   }
 
   .evidence-item__title {
-    margin: 0;
     font-family: var(--font-sans);
     font-size: var(--text-body);
     font-weight: 700;
@@ -548,7 +492,6 @@ document.getElementById('copy-btn')?.addEventListener('click', async () => { awa
 
   .evidence-item__title a {
     color: var(--color-ink);
-    text-decoration-color: var(--color-fog);
     text-underline-offset: 0.2em;
   }
 
@@ -556,15 +499,10 @@ document.getElementById('copy-btn')?.addEventListener('click', async () => { awa
     color: var(--color-teal);
   }
 
-  .evidence-item__finding {
-    margin: 0;
-  }
-
-  /* 原文逐字引句：預設收合，想核對的人再展開。中文不用斜體（中文字沒有真斜體，瀏覽器只會硬壓斜）。 */
+  /* 原文逐字引句：預設收合，想核對的人再展開。中文不用斜體 */
   .evidence-item__quote summary {
     cursor: pointer;
     width: fit-content;
-    font-family: var(--font-ui);
     font-size: var(--text-meta);
     font-weight: 700;
     color: var(--color-teal);
@@ -577,127 +515,94 @@ document.getElementById('copy-btn')?.addEventListener('click', async () => { awa
     color: var(--color-ink-muted);
   }
 
+  /* 對照兩欄：只用上緣色線分，不用色塊 */
   .myth-reasoning-grid {
     display: grid;
-    gap: 1rem;
+    gap: 2rem;
   }
 
   .myth-reasoning-card {
-    border-radius: 14px;
-    padding: clamp(1rem, 0.75rem + 1vw, 1.5rem);
+    padding-top: 1rem;
+    border-top: 4px solid var(--card-color);
   }
 
-  .myth-reasoning-card--blue {
-    background: color-mix(in oklch, var(--color-teal) 10%, white);
-    border: 1px solid color-mix(in oklch, var(--color-teal) 28%, var(--color-fog));
-  }
+  .myth-reasoning-card--blue { --card-color: var(--color-teal); }
+  .myth-reasoning-card--red { --card-color: var(--color-coral); }
 
-  .myth-reasoning-card--red {
-    background: color-mix(in oklch, var(--color-coral) 9%, white);
-    border: 1px solid color-mix(in oklch, var(--color-coral) 30%, var(--color-fog));
-  }
-
-  .share-preview {
-    border-radius: 12px;
-    overflow: hidden;
-    border: 1px solid var(--color-fog);
-    box-shadow: var(--shadow-card);
-    max-width: 480px;
-    margin: 0 auto;
+  .myth-reasoning-card h3 {
+    margin: 0 0 0.75rem;
   }
 
   .share-preview img {
     display: block;
     width: 100%;
+    max-width: 34rem;
     height: auto;
-  }
-
-  .share-block,
-  .share,
-  .share :is(button, a) {
-    font-size: var(--text-body);
+    margin: 0;
   }
 
   .share {
     display: flex;
-    flex-direction: column;
-    gap: 0.8rem;
-    margin-top: 1rem;
+    flex-wrap: wrap;
+    gap: 0.75rem;
   }
 
   .share :is(button, a) {
-    min-height: 44px;
-    padding: 0.75rem 1rem;
-  }
-
-  button,
-  .share a {
-    padding: 0.65rem 0.95rem;
-    border-radius: 10px;
-    border: 1px solid var(--color-fog);
-    color: var(--color-ink);
-    background: color-mix(in oklch, var(--color-paper) 55%, white);
-    text-align: center;
-    text-decoration: none;
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    flex: 1 1 9rem;
+    min-height: 3rem;
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--color-ink);
+    background: transparent;
+    color: var(--color-ink);
+    font: inherit;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
   }
 
-  #line-share-btn {
+  .share :is(button, a):hover {
+    background: var(--color-ink);
+    color: var(--color-paper);
+  }
+
+  .share #line-share-btn {
     border-color: var(--color-line-brand);
     background: var(--color-line-brand);
     color: white;
-    font-weight: 700;
   }
 
-  #share-btn {
-    border-color: var(--color-teal);
-    background: var(--color-teal);
-    color: white;
+  .myth-related {
+    padding-top: 1rem;
   }
 
-  #copy-btn,
-  .download-card {
-    border-color: var(--color-fog);
-    background: color-mix(in oklch, var(--color-paper) 55%, white);
-    color: var(--color-ink);
-  }
-
-  /* ---- Tablet and up (768px) ---- */
   @media (min-width: 768px) {
-    .quick {
-      display: grid;
-      grid-template-columns: 1fr 1.4fr;
-      gap: clamp(1.5rem, 3vw, 3rem);
-    }
-
-    /* 桌機：來源的類型與年份退到左欄，右欄只讀發現 */
-    .evidence-item {
-      display: grid;
-      grid-template-columns: 11rem minmax(0, 1fr);
-      gap: 0.4rem 2rem;
-    }
-
-    .evidence-item__meta {
-      grid-row: 1 / span 3;
-    }
-
-    .evidence-item > :not(.evidence-item__meta) {
-      grid-column: 2;
-    }
-
     .myth-reasoning-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .share {
-      flex-direction: row;
-      flex-wrap: wrap;
+      gap: clamp(2rem, 4vw, 4rem);
     }
 
     .share :is(button, a) {
-      flex: 1 1 160px;
+      flex: 0 0 auto;
+      padding-inline: 1.5rem;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .block:not(.block--wide) {
+      grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+      column-gap: clamp(2rem, 4vw, 4rem);
+    }
+
+    .block:not(.block--wide) > * {
+      grid-column: 2;
+    }
+
+    .block:not(.block--wide) > h2 {
+      grid-column: 1;
+      grid-row: 1 / span 2;
     }
   }
 </style>

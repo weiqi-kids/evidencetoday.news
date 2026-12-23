@@ -934,3 +934,17 @@ a {
   background-color: var(--color-ink);
   color: var(--color-paper);
 }
+
+/* 只有一則時改成左圖右文拉滿，不要一張小卡靠左、右邊整片空著 */
+@media (min-width: 768px) {
+  .stories > .story:only-child {
+    grid-column: 1 / -1;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    align-items: center;
+    gap: clamp(1.75rem, 4vw, 4rem);
+  }
+
+  .stories > .story:only-child .story__title {
+    font-size: var(--text-h2);
+  }
+}

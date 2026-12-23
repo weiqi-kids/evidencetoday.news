@@ -5,9 +5,26 @@ import { STATIC_SOCIAL } from '@/utils/social-meta.mjs';
 import JsonLd from '@/components/seo/JsonLd.astro';
 import { buildPerson } from '@/utils/schema-org';
 import { isPublicEntry } from '@/utils/visibility';
+import { getPublishedPodcasts } from '@/utils/podcasts';
+import { resolveCover } from '@/utils/local-cover';
+import Shorts from '@/components/blocks/Shorts.astro';
 
 const curatedVideos = await getCollection('videos', ({ data }) => isPublicEntry(data));
-const featuredVideos = curatedVideos.slice(0, 5);
+const featuredVideos = curatedVideos.slice(0, 5).map((entry) => ({
+  id: entry.data.youtubeId,
+  title: entry.data.title,
+  href: `/videos/${entry.id.replace(/\.[^.]+$/, '')}/`,
+}));
+const [latestEpisode] = getPublishedPodcasts(await getCollection('podcasts'));
+
+// 代表文章：每組第一篇放照片，其餘列標題
+const articles = new Map((await getCollection('articles', ({ data }) => isPublicEntry(data))).map((e) => [e.id.replace(/\.[^.]+$/, ''), e]));
+const groups = [
+  { name: '保健食品與市場判讀', slugs: ['melatonin-prescription-taiwan-gray-market', 'krill-oil-vs-fish-oil-comparison', 'stem-cell-supplements-pseudoscience'] },
+  { name: '熟齡健康與營養', slugs: ['iron-deficiency-anemia-women-supplements', 'menopause-supplement-stages-guide', 'coq10-beyond-heart-disease-after-40'] },
+  { name: '迷思查證與健康觀念', slugs: ['supplement-felt-effect-vs-efficacy', 'coffee-healthy-or-not-wrong-question'] },
+].map((g) => ({ name: g.name, items: g.slugs.flatMap((slug) => { const e = articles.get(slug); return e ? [{ slug, ...e.data }] : []; }) }))
+  .filter((g) => g.items.length > 0);
 const personSchema = { '@context': 'https://schema.org', ...buildPerson('羅揚') };
 ---
 
@@ -15,12 +32,8 @@ const personSchema = { '@context': 'https://schema.org', ...buildPerson('羅揚'
   <Fragment slot="head">
     <JsonLd data={personSchema} />
   </Fragment>
-  <main class="container editor-page">
-    <header class="editor-header">
-      <h1>羅揚｜本日有據主編</h1>
-    </header>
-
-    <section class="editor-hero card">
+  <div class="container editor-page">
+    <header class="editor-hero">
       <picture class="editor-portrait">
         <source srcset="/images/authors/luo-yang.jpg" type="image/jpeg" />
         <img
@@ -31,94 +44,63 @@ const personSchema = { '@context': 'https://schema.org', ...buildPerson('羅揚'
         />
       </picture>
       <div class="editor-meta">
+        <h1>羅揚<span>本日有據主編</span></h1>
         <p class="hero-summary">主要負責本日有據的健康議題選題、研究資料整理與內容把關，希望把複雜的健康資訊整理成一般人看得懂、也能在生活中使用的內容。</p>
-        <ul>
-          <li><strong>身分：</strong>本日有據主編</li>
-          <li><strong>產業經驗：</strong>長年身處營養保健產業，熟悉成分、研究與行銷話術之間的落差（<a href="/disclosure/">相關商業利益揭露</a>）</li>
-          <li><strong>Podcast：</strong>《喜聞樂健》主持人</li>
-          <li><strong>關注主題：</strong>健康識讀、營養科學、預防醫學、公共衛生、熟齡健康溝通、保健食品觀念</li>
-          <li><strong>聯絡：</strong><a href="mailto:evidencetodaynews@gmail.com">evidencetodaynews@gmail.com</a></li>
-        </ul>
+        <dl>
+          <div><dt>產業經驗</dt><dd>長年身處營養保健產業，熟悉成分、研究與行銷話術之間的落差（<a href="/disclosure/">相關商業利益揭露</a>）</dd></div>
+          <div><dt>Podcast</dt><dd>《喜聞樂健》主持人</dd></div>
+          <div><dt>關注主題</dt><dd>健康識讀、營養科學、預防醫學、公共衛生、熟齡健康溝通、保健食品觀念</dd></div>
+          <div><dt>聯絡</dt><dd><a href="mailto:evidencetodaynews@gmail.com">evidencetodaynews@gmail.com</a></dd></div>
+        </dl>
       </div>
-    </section>
+    </header>
 
-    <section class="card section-block">
+    <section class="editor-row">
       <h2>為什麼做本日有據</h2>
-      <p>現在的健康資訊很多，但真正困難的地方，常常不是找不到資料，而是不知道哪些內容可以相信、哪些只是說法很漂亮、哪些其實已經被行銷包裝過。</p>
-      <p>一則研究、一段短影音、一篇文章，可能都只講了事情的一部分。有些內容看起來很專業，實際上證據並不完整；有些說法聽起來很有道理，卻忽略了適用對象、劑量、風險與生活情境。</p>
-      <p>本日有據想做的，是把這些常見的健康問題整理清楚。不是製造恐慌，也不是替任何產品或立場背書，而是盡量把資料、說法與實際生活放在一起看，讓讀者能更穩定地理解健康資訊。</p>
-      <p>我希望這個平台提供給讀者的，不只是更多健康知識，而是比較正確、比較可靠，也比較能用在生活中的健康判斷。</p>
+      <div class="editor-why">
+        <p>現在的健康資訊很多，但真正困難的地方，常常不是找不到資料，而是不知道哪些內容可以相信、哪些只是說法很漂亮、哪些其實已經被行銷包裝過。</p>
+        <p>一則研究、一段短影音、一篇文章，可能都只講了事情的一部分。有些內容看起來很專業，實際上證據並不完整；有些說法聽起來很有道理，卻忽略了適用對象、劑量、風險與生活情境。</p>
+        <p>本日有據想做的，是把這些常見的健康問題整理清楚。不是製造恐慌，也不是替任何產品或立場背書，而是盡量把資料、說法與實際生活放在一起看，讓讀者能更穩定地理解健康資訊。</p>
+        <p>我希望這個平台提供給讀者的，不只是更多健康知識，而是比較正確、比較可靠，也比較能用在生活中的健康判斷。</p>
+      </div>
     </section>
 
-    <section class="card section-block featured-section">
-      <div class="section-heading">
-        <p class="section-eyebrow">Selected work</p>
-        <h2>代表內容</h2>
+    <section class="editor-work">
+      <div class="sec-head"><h2>代表文章</h2><a href="/articles/?author=%E7%BE%85%E6%8F%9A">全部文章</a></div>
+      <div class="work-groups">
+        {groups.map(({ name, items }) => (
+          <div class="work-group">
+            {resolveCover(items[0].coverImage) && <a class="work-photo" href={`/articles/${items[0].slug}/`} tabindex="-1" aria-hidden="true"><img src={resolveCover(items[0].coverImage, 'full')} alt="" loading="lazy" decoding="async" /></a>}
+            <div>
+              <h3>{name}</h3>
+              <ul>{items.map((item) => <li><a href={`/articles/${item.slug}/`}>{item.title}</a></li>)}</ul>
+            </div>
+          </div>
+        ))}
       </div>
+    </section>
 
-      <a class="podcast-card feature-link-card" href="/podcasts/">
+    {latestEpisode && (
+      <section class="editor-podcast">
         <div>
-          <p class="card-kicker">Podcast</p>
-          <h3>《喜聞樂健》</h3>
+          <h2>Podcast《喜聞樂健》</h2>
           <p>從日常健康問題出發，用比較接近聊天的方式，討論健康知識、保健觀念與判斷方式。</p>
+          <a href="/podcasts/">全部集數</a>
         </div>
-        <span class="cta-link">前往 Podcast 專區 →</span>
-      </a>
+        {latestEpisode.data.coverImage && <img src={latestEpisode.data.coverImage} alt={latestEpisode.data.coverAlt || ''} loading="lazy" decoding="async" />}
+      </section>
+    )}
 
-      <div class="featured-groups">
-        <article>
-          <p class="card-kicker">Articles</p>
-          <h3>保健食品與市場判讀</h3>
-          <ul class="editor-article-list">
-            <li><a href="/articles/melatonin-prescription-taiwan-gray-market/">褪黑激素在台灣是處方藥，但你可能已經從代購買了好幾瓶</a></li>
-            <li><a href="/articles/krill-oil-vs-fish-oil-comparison/">南極磷蝦油vs魚油：價格貴三倍，效果有比較好嗎？</a></li>
-            <li><a href="/articles/stem-cell-supplements-pseudoscience/">幹細胞保健品：台灣市場上最大膽的偽科學行銷</a></li>
-          </ul>
-        </article>
-        <article>
-          <p class="card-kicker">Articles</p>
-          <h3>熟齡健康與營養</h3>
-          <ul class="editor-article-list">
-            <li><a href="/articles/iron-deficiency-anemia-women-supplements/">補了好幾年的鐵，血色素還是不是？你可能從來沒補到對的地方</a></li>
-            <li><a href="/articles/menopause-supplement-stages-guide/">更年期保健品的最大盲點：前期、中期、後期的補充需求根本不一樣</a></li>
-            <li><a href="/articles/coq10-beyond-heart-disease-after-40/">輔酶Q10不是心臟病患才要吃，40歲後你也該了解它</a></li>
-          </ul>
-        </article>
-        <article>
-          <p class="card-kicker">Articles</p>
-          <h3>迷思查證與健康觀念</h3>
-          <ul class="editor-article-list">
-            <li><a href="/articles/supplement-felt-effect-vs-efficacy/">保健食品的「體感」到底是什麼？為什麼你的感覺不等於功效</a></li>
-            <li><a href="/articles/coffee-healthy-or-not-wrong-question/">咖啡到底健不健康？我覺得這個問題本身就問錯了</a></li>
-          </ul>
-        </article>
+    {featuredVideos.length > 0 && (
+      <section class="editor-work">
+        <div class="sec-head"><h2>短影音</h2><a href="/videos/">全部短影音</a></div>
+        <Shorts items={featuredVideos} label="羅揚的" />
+      </section>
+    )}
 
-        {featuredVideos.length > 0 && (
-          <article>
-            <p class="card-kicker">Shorts</p>
-            <h3>精選短影音</h3>
-            <ul class="editor-article-list compact-video-list">
-              {featuredVideos.map((entry) => (
-                <li>
-                  <a href={`/videos/${entry.id.replace(/\.[^.]+$/, '')}/`}>
-                    {entry.data.title}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </article>
-        )}
-      </div>
-
-      <div class="content-actions">
-        <a class="cta-link" href="/articles/?author=%E7%BE%85%E6%8F%9A">查看全部文章 →</a>
-        <a class="cta-link" href="/videos/">查看全部短影音 →</a>
-      </div>
-    </section>
-
-    <section class="card section-block">
+    <section class="editor-row">
       <h2>專業背景</h2>
-      <ul class="plain-list">
+      <ul class="editor-background">
         <li>長年身處營養保健產業，熟悉成分、研究與行銷話術之間的落差</li>
         <li>把產業內的第一線觀察，用於替讀者拆解保健資訊、看穿過度宣稱（相關商業利益揭露見 <a href="/disclosure/">利益揭露頁</a>）</li>
         <li>健康內容主編、Podcast 與健康教育內容製作經驗</li>
@@ -127,241 +109,239 @@ const personSchema = { '@context': 'https://schema.org', ...buildPerson('羅揚'
         <li>Podcast《喜聞樂健》主持人</li>
       </ul>
     </section>
-  </main>
+  </div>
 </Base>
 
 <style>
   .editor-page {
-    padding-block: var(--space-page-y);
-    display: flex;
-    flex-direction: column;
-    gap: clamp(1.25rem, 1rem + 1vw, 2rem);
-    max-width: 72rem;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(3rem, 2rem + 4vw, 6rem);
+    padding-block: var(--space-page-y) clamp(3rem, 2rem + 4vw, 6rem);
   }
 
-  .editor-header h1 {
-    margin: 0;
-  }
-
-  .card {
-    border: 1px solid var(--color-fog);
-    border-radius: var(--radius-card);
-    background: white;
-    padding: clamp(1rem, 0.85rem + 0.5vw, 1.25rem);
+  .editor-page > * {
+    min-width: 0;
   }
 
   .editor-hero {
     display: grid;
-    grid-template-columns: 1fr;
-    gap: 1rem;
-    align-items: stretch;
+    gap: 1.75rem;
   }
 
-  .editor-portrait {
+  .editor-portrait img {
     display: block;
     width: 100%;
-  }
-
-  .editor-hero img {
-    width: 100%;
-    border-radius: var(--radius-card);
-    aspect-ratio: 2 / 3;
+    aspect-ratio: 4 / 5;
     object-fit: cover;
-    border: 1px solid var(--color-fog);
-    background: white;
+    object-position: 50% 20%;
   }
 
   .editor-meta {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    gap: 0.75rem;
+    display: grid;
+    align-content: end;
+    gap: 1.25rem;
   }
 
-  .editor-meta ul,
-  .plain-list {
-    margin: 0;
-    padding-left: 1.1rem;
-    display: grid;
-    gap: 0.3rem;
+  .editor-meta h1 {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 1rem;
+    font-size: var(--text-display);
+    line-height: 1.2;
+  }
+
+  .editor-meta h1 span {
+    font-size: var(--text-h3);
+    color: var(--color-teal);
   }
 
   .hero-summary {
-    margin: 0;
-    line-height: 1.8;
-  }
-
-  .section-block {
-    display: flex;
-    flex-direction: column;
-    gap: 0.7rem;
-    line-height: 1.8;
-  }
-
-  .section-block h2,
-  .section-block h3,
-  .section-block p {
-    margin: 0;
-  }
-
-  .featured-section {
-    gap: clamp(1rem, 0.8rem + 0.8vw, 1.5rem);
-    padding: clamp(1.15rem, 1rem + 1.25vw, 2rem);
-    background:
-      radial-gradient(circle at top left, color-mix(in oklch, var(--color-teal) 10%, transparent), transparent 34%),
-      var(--color-white);
-  }
-
-  .section-heading {
-    display: flex;
-    flex-direction: column;
-    gap: 0.1rem;
-  }
-
-  .section-eyebrow,
-  .card-kicker {
-    font-family: var(--font-ui);
-    font-size: var(--text-meta);
-    font-weight: 800;
-    letter-spacing: 0.09em;
-    text-transform: uppercase;
-    color: color-mix(in oklch, var(--color-teal) 76%, var(--color-ink));
-  }
-
-  .podcast-card,
-  .featured-groups article {
-    border: 1px solid color-mix(in oklch, var(--color-fog) 86%, white);
-    border-radius: var(--radius-card);
-    background: color-mix(in oklch, white 94%, var(--color-fog));
-    transition:
-      border-color 0.16s ease,
-      box-shadow 0.16s ease,
-      transform 0.16s ease;
-  }
-
-  .podcast-card {
-    display: grid;
-    gap: 0.85rem;
-    align-items: center;
-    padding: clamp(1rem, 0.85rem + 0.8vw, 1.35rem);
-  }
-
-  .feature-link-card {
-    color: inherit;
-    text-decoration: none;
-  }
-
-  .podcast-card:hover,
-  .featured-groups article:hover {
-    transform: translateY(-2px);
-    border-color: color-mix(in oklch, var(--color-teal) 32%, var(--color-fog));
-    box-shadow: var(--shadow-card);
-  }
-
-  .podcast-card h3 {
-    font-size: var(--text-h3);
-    line-height: 1.25;
-  }
-
-  .podcast-card p:not(.card-kicker) {
-    max-width: 46rem;
-    color: color-mix(in oklch, var(--color-ink) 76%, transparent);
-  }
-
-  .cta-link {
-    width: fit-content;
-    text-decoration: none;
-    font-family: var(--font-ui);
-    font-weight: 700;
-    color: var(--color-ink);
-    border: 1px solid var(--color-fog);
-    border-radius: 999px;
-    padding: 0.42rem 0.85rem;
-    display: inline-flex;
-    align-items: center;
-    background: white;
-  }
-
-  .featured-groups {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: clamp(0.85rem, 0.7rem + 0.7vw, 1.15rem);
-  }
-
-  .featured-groups article {
-    display: flex;
-    flex-direction: column;
-    gap: 0.45rem;
-    min-width: 0;
-    padding: clamp(1rem, 0.9rem + 0.6vw, 1.25rem);
-  }
-
-  .featured-groups h3 {
     font-size: var(--text-lead);
-    line-height: 1.35;
+    line-height: 1.8;
   }
 
-  .editor-article-list {
-    padding-left: 1.1rem;
-    margin: 0.1rem 0 0;
+  .editor-meta dl {
+    margin: 0;
+  }
+
+  .editor-meta dl > div {
     display: grid;
-    gap: 0.55rem;
-  }
-
-  .editor-article-list li {
-    padding-left: 0.15rem;
-  }
-
-  .editor-article-list a {
-    display: inline;
+    gap: 0.15rem 1.5rem;
+    padding-block: 0.8rem;
+    border-top: var(--rule-thin);
     line-height: 1.7;
+  }
+
+  .editor-meta dt {
+    font-weight: 700;
+  }
+
+  .editor-meta dd {
+    margin: 0;
+  }
+
+  .editor-row {
+    display: grid;
+    gap: 1.25rem;
+    padding-top: 1.25rem;
+    border-top: var(--rule-strong);
+  }
+
+  .editor-page h2 {
+    font-family: var(--font-serif);
+  }
+
+  .editor-why {
+    display: grid;
+    gap: 1.25rem;
+    line-height: 1.9;
+  }
+
+  .editor-why p:first-child {
+    font-family: var(--font-serif);
+    font-size: var(--text-h3);
+    font-weight: 700;
+    line-height: 1.7;
+  }
+
+  .editor-work {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.75rem;
+  }
+
+  .work-groups {
+    display: grid;
+    gap: clamp(2rem, 1.5rem + 2vw, 3.5rem);
+  }
+
+  .work-group {
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  .work-photo img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+  }
+
+  .work-group h3 {
+    margin-bottom: 0.5rem;
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    color: var(--color-cat-article);
+  }
+
+  .work-group ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .work-group li {
+    padding-block: 0.8rem;
+    border-top: var(--rule-thin);
+  }
+
+  .work-group li a {
+    font-family: var(--font-serif);
+    font-size: var(--text-lead);
+    font-weight: 700;
+    line-height: 1.55;
+    color: var(--color-ink);
+    text-decoration: none;
+  }
+
+  .work-group li a:hover {
+    text-decoration: underline;
     text-underline-offset: 0.18em;
   }
 
-  .compact-video-list {
-    gap: 0.45rem;
+  .editor-podcast {
+    display: grid;
+    gap: 1.5rem;
+    margin-inline: calc(var(--space-page-x) * -1);
+    padding: clamp(1.75rem, 1rem + 3vw, 3.5rem) var(--space-page-x);
+    background: var(--color-teal-subtle);
   }
 
-  .content-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.65rem;
+  .editor-podcast > div {
+    display: grid;
+    align-content: center;
+    justify-items: start;
+    gap: 1rem;
+    line-height: 1.8;
+  }
+
+  .editor-podcast a {
+    font-weight: 700;
+  }
+
+  .editor-podcast img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+  }
+
+  .editor-background {
+    display: grid;
+    column-gap: clamp(2rem, 4vw, 4rem);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .editor-background li {
+    padding-block: 0.9rem;
+    border-bottom: var(--rule-thin);
+    line-height: 1.7;
   }
 
   @media (min-width: 768px) {
     .editor-hero {
-      grid-template-columns: minmax(180px, 220px) 1fr;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: clamp(2rem, 5vw, 5rem);
     }
 
-    .podcast-card {
-      grid-template-columns: minmax(0, 1fr) auto;
+    .editor-meta dl > div {
+      grid-template-columns: 6rem minmax(0, 1fr);
     }
 
-    .featured-groups {
+    .work-group {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: clamp(1.5rem, 4vw, 4rem);
+      align-items: center;
+    }
+
+    .work-group:nth-child(even) .work-photo {
+      order: 2;
+    }
+
+    .editor-podcast {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: clamp(2rem, 5vw, 5rem);
+      margin-inline: 0;
+      padding-inline: clamp(1.5rem, 4vw, 4rem);
+    }
+
+    .editor-background {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
 
-  @media (min-width: 1080px) {
-    .featured-groups {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      align-items: stretch;
-    }
-  }
-
-  @media (max-width: 640px) {
-    .editor-page {
-      gap: 1rem;
+  @media (min-width: 1024px) {
+    .editor-row {
+      grid-template-columns: minmax(0, 3fr) minmax(0, 9fr);
+      column-gap: clamp(2rem, 4vw, 4rem);
     }
 
-    .podcast-card,
-    .featured-groups article {
-      border-radius: calc(var(--radius-card) - 0.2rem);
-    }
-
-    .cta-link {
-      width: 100%;
-      justify-content: center;
+    .editor-why {
+      max-width: 44rem;
     }
   }
 </style>

@@ -1,9 +1,9 @@
 ---
 import List from '@/layouts/List.astro';
-import PodcastCard from '@/components/blocks/PodcastCard.astro';
 import { getCollection } from 'astro:content';
-import { getPublishedPodcasts, stripPodcastSlug } from '@/utils/podcasts';
+import { getPublishedPodcasts, podcastTitle, stripPodcastSlug } from '@/utils/podcasts';
 import { listSocial } from '@/utils/social-meta.mjs';
+import { fmtDate } from '@/utils/date';
 import JsonLd from '@/components/seo/JsonLd.astro';
 import { buildCollectionPage, buildBreadcrumbList } from '@/utils/schema-org';
 
@@ -25,132 +25,152 @@ const crumbSchema = buildBreadcrumbList([{ label: '首頁', href: '/' }, { label
     <JsonLd data={crumbSchema} />
   </Fragment>
 
-  <section class="podcast-hero">
-    <div class="podcast-hero__text">
-      <h2>每一集，從一個健康問題開始。</h2>
-      <p>我在《喜聞樂健》不只想分享知識，也想把我怎麼看這些健康問題、我會怎麼判斷，慢慢講給你聽。每集大約 15 分鐘左右，陪你把健康觀念和養生方向，一點一點建立起來。</p>
-    </div>
-    {latest && (
-      <a class="podcast-latest" href={`/podcasts/${stripPodcastSlug(latest.id)}/`}>
-        {latest.data.coverImage && <img src={latest.data.coverImage} alt={latest.data.coverAlt || ''} fetchpriority="high" />}
-        <span class="podcast-latest__body">
-          <span class="podcast-latest__meta">最新一集 EP{latest.data.episodeNumber}　{latest.data.duration}</span>
-          <h3>{latest.data.title}</h3>
-          <span class="podcast-latest__cta">收聽這一集 →</span>
-        </span>
-      </a>
-    )}
-  </section>
+  <p slot="intro">羅揚主持，每集大約 15 分鐘，講一個保健或養生的問題。</p>
 
-  <section class="position-cards">
-    <article><h3>健康知識</h3><p>知識形成觀念，觀念改變行為。</p></article>
-    <article><h3>健康觀念</h3><p>不盲從健康資訊，養成正確的判斷。</p></article>
-    <article><h3>養生方向</h3><p>該治療時積極治療，該保養時認真保養。</p></article>
-  </section>
+  {latest && (
+    <a class="latest" href={`/podcasts/${stripPodcastSlug(latest.id)}/`}>
+      {latest.data.coverImage && <img src={latest.data.coverImage} alt={latest.data.coverAlt || ''} fetchpriority="high" />}
+      <span class="latest__text">
+        <span class="latest__ep">EP{latest.data.episodeNumber}</span>
+        <h2>{podcastTitle(latest.data.title)}</h2>
+        <p>{latest.data.summary || latest.data.description}</p>
+        <span class="latest__meta">{fmtDate(latest.data.publishDate)}　{latest.data.duration}</span>
+        <span class="latest__go">收聽這一集</span>
+      </span>
+    </a>
+  )}
 
   {earlier.length > 0 && (
-    <section id="all-episodes" class="all-episodes"><h2>更早的集數</h2><div class="episode-grid">{earlier.map((p) => <PodcastCard title={p.data.title} description={p.data.summary || p.data.description} href={`/podcasts/${stripPodcastSlug(p.id)}/`} episodeNumber={p.data.episodeNumber} duration={p.data.duration} publishDate={p.data.updatedDate || p.data.publishDate} coverImage={p.data.coverImage} coverAlt={p.data.coverAlt} />)}</div></section>
+    <section aria-labelledby="earlier">
+      <div class="sec-head"><h2 id="earlier">更早的集數</h2></div>
+      <ol class="episodes">
+        {earlier.map((p) => (
+          <li>
+            <a href={`/podcasts/${stripPodcastSlug(p.id)}/`}>
+              <span class="episodes__no">EP{p.data.episodeNumber}</span>
+              <span class="episodes__text">
+                <h3>{podcastTitle(p.data.title)}</h3>
+                <p>{p.data.summary || p.data.description}</p>
+                <span class="latest__meta">{fmtDate(p.data.publishDate)}　{p.data.duration}</span>
+              </span>
+              {p.data.coverImage && <img src={p.data.coverImage} alt={p.data.coverAlt || ''} loading="lazy" decoding="async" />}
+            </a>
+          </li>
+        ))}
+      </ol>
+    </section>
   )}
 </List>
 
 <style>
-  .podcast-hero {
-    display: grid;
-    gap: clamp(1.5rem, 1rem + 3vw, 3.5rem);
-    margin-bottom: clamp(2.5rem, 1.6rem + 3vw, 4.5rem);
+  .latest,
+  .episodes a {
+    color: var(--color-ink);
+    text-decoration: none;
   }
 
-  .podcast-hero h2 {
+  .latest {
+    display: grid;
+    gap: 1.25rem;
+    margin-bottom: clamp(3rem, 2rem + 4vw, 6rem);
+  }
+
+  .latest img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+  }
+
+  .latest__text {
+    display: grid;
+    align-content: center;
+    justify-items: start;
+    gap: 0.9rem;
+  }
+
+  .latest__ep,
+  .episodes__no {
+    font-family: var(--font-serif);
+    font-size: var(--text-display);
+    font-weight: 700;
+    line-height: 1;
+    color: var(--color-cat-podcast);
+  }
+
+  .latest h2 {
     font-family: var(--font-serif);
     font-size: var(--text-h1);
     line-height: 1.35;
     text-wrap: balance;
-    margin: 0 0 1rem;
   }
 
-  .podcast-hero p {
-    line-height: 1.85;
-    max-width: 38rem;
+  .latest p,
+  .episodes p {
+    line-height: 1.8;
+    color: var(--color-ink-muted);
   }
 
-  .podcast-latest {
-    display: block;
-    overflow: hidden;
-    border-radius: var(--radius-card);
-    background: var(--color-navy);
-    color: var(--color-on-dark-heading);
-    text-decoration: none;
+  .latest__meta {
+    font-size: var(--text-meta);
+    color: var(--color-ink-subtle);
   }
 
-  .podcast-latest img {
-    display: block;
+  .latest__go {
+    padding: 0.8rem 1.75rem;
+    background: var(--color-cat-podcast);
+    color: var(--color-white);
+    font-weight: 700;
+  }
+
+  .latest:hover h2,
+  .episodes a:hover h3 {
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+  }
+
+  .episodes {
+    list-style: none;
+  }
+
+  .episodes a {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .episodes li + li a {
+    padding-top: 2rem;
+    margin-top: 2rem;
+    border-top: var(--rule-thin);
+  }
+
+  .episodes__text {
+    display: grid;
+    align-content: start;
+    gap: 0.6rem;
+  }
+
+  .episodes h3 {
+    font-family: var(--font-serif);
+    font-size: var(--text-h2);
+    line-height: 1.4;
+  }
+
+  .episodes img {
     width: 100%;
-    aspect-ratio: 4 / 3;
+    aspect-ratio: 16 / 9;
     object-fit: cover;
   }
 
-  .podcast-latest__body {
-    display: grid;
-    gap: 0.6rem;
-    padding: clamp(1.25rem, 1rem + 1.5vw, 2rem);
-  }
-
-  .podcast-latest__meta {
-    color: var(--color-on-dark-body);
-  }
-
-  .podcast-latest h3 {
-    margin: 0;
-    font-size: var(--text-h3);
-    line-height: 1.45;
-    color: inherit;
-  }
-
-  .podcast-latest__cta {
-    font-weight: 700;
-    text-decoration: underline;
-    text-underline-offset: 0.25em;
-  }
-
-  .position-cards {
-    display: grid;
-    gap: 1.5rem clamp(1.5rem, 3vw, 3rem);
-    margin-bottom: clamp(2.8rem, 2rem + 2.2vw, 4.5rem);
-  }
-
-  .position-cards article {
-    padding-top: 1rem;
-    border-top: 3px solid var(--color-cat-podcast);
-  }
-
-  .position-cards h3 {
-    margin: 0 0 0.35rem;
-    font-size: var(--text-h3);
-  }
-
-  .all-episodes h2 {
-    margin-bottom: clamp(1rem, 0.8rem + 0.6vw, 1.4rem);
-  }
-
-  .episode-grid {
-    display: grid;
-    gap: clamp(1rem, 0.95rem + 0.5vw, 1.35rem);
-  }
-
   @media (min-width: 768px) {
-    .podcast-hero {
+    .latest {
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      align-items: center;
+      gap: clamp(2rem, 5vw, 5rem);
     }
 
-    .position-cards {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-  }
-
-  @media (min-width: 1024px) {
-    .episode-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+    .episodes a {
+      grid-template-columns: 8rem minmax(0, 1fr) clamp(12rem, 26vw, 20rem);
+      gap: clamp(1.5rem, 4vw, 4rem);
     }
   }
 </style>

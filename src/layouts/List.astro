@@ -40,12 +40,10 @@ const {
   <div class="list-layout container">
     <Breadcrumb items={breadcrumbItems} />
 
-    <header class="list-header">
-      {category && <div class="list-color-bar" data-category={category} />}
+    <header class:list={['list-header', category && `list-header--${category}`]}>
       <h1>{title}</h1>
-      {totalItems != null && (
-        <span class="list-count">{totalItems} 篇內容</span>
-      )}
+      {totalItems != null && <span class="list-count">{totalItems}</span>}
+      <slot name="intro" />
       <slot name="filters" />
     </header>
 
@@ -62,50 +60,48 @@ const {
     padding-block: var(--space-page-y);
   }
 
+  /* 刊頭：大標題旁邊放篇數，說明一句，底下一條粗線 */
   .list-header {
-    padding-block: 1.5rem 2rem;
+    --cat: var(--color-ink);
     display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.5rem 1rem;
+    padding-block: 1.25rem 1.25rem;
+    margin-bottom: clamp(1rem, 0.75rem + 1vw, 1.75rem);
+    border-bottom: var(--rule-strong);
   }
 
-  .list-color-bar {
-    width: 3rem;
-    height: 4px;
-    border-radius: var(--radius-pill);
-  }
+  .list-header--article { --cat: var(--color-cat-article); }
+  .list-header--myth { --cat: var(--color-cat-myth); }
+  .list-header--ingredient { --cat: var(--color-cat-ingredient); }
+  .list-header--podcast { --cat: var(--color-cat-podcast); }
+  .list-header--video { --cat: var(--color-cat-video); }
+  .list-header--news { --cat: var(--color-cat-news); }
 
-  .list-color-bar[data-category='article'] {
-    background-color: var(--color-cat-article);
-  }
-
-  .list-color-bar[data-category='myth'] {
-    background-color: var(--color-cat-myth);
-  }
-
-  .list-color-bar[data-category='ingredient'] {
-    background-color: var(--color-cat-ingredient);
-  }
-
-  .list-color-bar[data-category='podcast'] {
-    background-color: var(--color-cat-podcast);
-  }
-
-  .list-color-bar[data-category='video'] {
-    background-color: var(--color-cat-video);
-  }
-
-  .list-color-bar[data-category='news'] {
-    background-color: var(--color-cat-news);
+  .list-header h1 {
+    font-size: var(--text-display);
+    line-height: 1.2;
   }
 
   .list-count {
-    font-family: var(--font-ui);
-    font-size: var(--text-meta);
-    color: color-mix(in oklch, var(--color-ink) 65%, transparent);
+    font-family: var(--font-serif);
+    font-size: var(--text-h2);
+    font-weight: 700;
+    color: var(--cat);
   }
 
-  .list-content {
-    padding-block: 1rem;
+  .list-header :global(p) {
+    flex-basis: 100%;
+    line-height: 1.75;
+    color: var(--color-ink-muted);
+  }
+
+  @media (min-width: 1024px) {
+    .list-header :global(p) {
+      flex: 0 1 34rem;
+      margin-inline-start: auto;
+      text-align: end;
+    }
   }
 </style>

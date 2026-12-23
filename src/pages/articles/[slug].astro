@@ -12,10 +12,13 @@ import { fmtDate, modifiedDate } from '@/utils/date';
 import { stripPodcastSlug } from '@/utils/podcasts';
 import { getArticleQueryPatternLabel } from '@/utils/article-query-patterns';
 import { contentSocial } from '@/utils/social-meta.mjs';
+import TopicHubs from '@/components/blocks/TopicHubs.astro';
+import InRead from '@/components/blocks/InRead.astro';
 import EditButton from '@/components/editor/EditButton.svelte';
 import ReadingEngagement from '@/components/blocks/ReadingEngagement.svelte';
 import ReadingBeacon from '@/components/seo/ReadingBeacon.astro';
 import { buildPerson, buildCitations, PUBLISHER_REF, WEBSITE_REF } from '@/utils/schema-org';
+import { resolveCover } from '@/utils/local-cover';
 import { isPublicEntry } from '@/utils/visibility';
 import { getAutoRelated } from '@/utils/related';
 import { TOPICS, matchesTopic } from '@/data/topics';
@@ -75,6 +78,12 @@ const relatedIngredients = hasManual ? manualIngredients : auto.ingredients;
 const relatedVideos = hasManual ? manualVideos : auto.videos;
 const relatedPodcasts = hasManual ? manualPodcasts : auto.podcasts;
 
+// 正文中段的大圖取前兩則有封面的相關內容；結尾的「相關內容」不再重複列這兩則
+const inread = [
+  ...relatedArticles.map((e) => ({ e, dir: 'articles' })),
+  ...relatedIngredients.map((e) => ({ e, dir: 'ingredients' })),
+].filter(({ e }) => resolveCover(e.data.coverImage)).slice(0, 2);
+const inreadIds = new Set(inread.map(({ e }) => e.id));
 const hasRelated = relatedArticles.length > 0 || relatedMyths.length > 0 || relatedIngredients.length > 0 || relatedVideos.length > 0 || relatedPodcasts.length > 0;
 
 /* spoke→hub 回鏈：本文所屬的健康專題（用關鍵字比對 title+tags 自動判斷） */
@@ -179,23 +188,18 @@ const breadcrumbSchema = {
     )}
   </Fragment>
 
+  <Fragment slot="inread">
+    {inread.map(({ e, dir }) => <InRead title={e.data.title} href={`/${dir}/${stripExt(e.id)}/`} coverImage={e.data.coverImage} coverAlt={e.data.coverAlt} />)}
+  </Fragment>
+
   {(hasRelated || belongingTopics.length > 0) && (
     <Fragment slot="after-content">
-      {belongingTopics.length > 0 && (
-        <nav class="topic-hubs" aria-label="所屬健康專題">
-          <h2 class="topic-hubs__title">所屬健康專題</h2>
-          <div class="topic-hubs__links">
-            {belongingTopics.map((t) => (
-              <a class="topic-hubs__link" href={`/topics/${t.slug}/`}>{t.name}</a>
-            ))}
-          </div>
-        </nav>
-      )}
+      <TopicHubs topics={belongingTopics} />
       {hasRelated && (
       <section class="related-content">
-        <h2 class="related-content__title">相關內容</h2>
-        <div class="related-content__grid swipe-row">
-          {relatedArticles.map((a) => (
+        <div class="sec-head"><h2>相關內容</h2></div>
+        <div class="stories">
+          {relatedArticles.filter((e) => !inreadIds.has(e.id)).map((a) => (
             <ArticleCard
               title={a.data.title}
               description={a.data.description}
@@ -215,9 +219,11 @@ const breadcrumbSchema = {
               href={`/myths/${stripExt(m.id)}/`}
               verdict={m.data.verdict}
               date={fmtDate(m.data.publishDate)}
+              coverImage={m.data.coverImage}
+              coverAlt={m.data.coverAlt}
             />
           ))}
-          {relatedIngredients.map((i) => (
+          {relatedIngredients.filter((e) => !inreadIds.has(e.id)).map((i) => (
             <IngredientCard
               title={i.data.title}
               description={i.data.description}
@@ -259,69 +265,7 @@ const breadcrumbSchema = {
 </Article>
 
 <style>
-  .topic-hubs {
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-    margin-bottom: 1.5rem;
-  }
-
-  .topic-hubs__title {
-    font-family: var(--font-sans);
-    font-size: var(--text-h3);
-    font-weight: 700;
-    color: var(--color-ink);
-  }
-
-  .topic-hubs__links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.6rem;
-  }
-
-  .topic-hubs__link {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.3rem;
-    font-family: var(--font-ui);
-    font-size: var(--text-meta);
-    font-weight: 600;
-    text-decoration: none;
-    color: var(--color-teal);
-    background: var(--color-teal-subtle);
-    border-radius: 999px;
-    padding: 0.4rem 0.85rem;
-  }
-
-  .topic-hubs__link::before {
-    content: '專題';
-    font-size: var(--text-meta);
-    font-weight: 700;
-    opacity: 0.7;
-  }
-
   .related-content {
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
-  }
-
-  .related-content__title {
-    font-family: var(--font-sans);
-    font-size: var(--text-h3);
-    font-weight: 700;
-    color: var(--color-ink);
-  }
-
-  .related-content__grid {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: var(--space-card-gap);
-  }
-
-  @media (min-width: 640px) {
-    .related-content__grid {
-      grid-template-columns: repeat(2, 1fr);
-    }
+    margin-top: 2rem;
   }
 </style>

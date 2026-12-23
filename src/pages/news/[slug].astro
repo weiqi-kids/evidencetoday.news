@@ -179,48 +179,42 @@ const breadcrumbSchema = {
     ]} />
 
     <article class="news-article">
-      <header class="news-article__header">
-        <span class="news-article__cat">{category}</span>
-        <h1 class="news-article__title">{displayTitle}</h1>
-        {data.subtitle && <p class="news-article__subtitle">{data.subtitle}</p>}
-        <div class="news-article__meta">
-          <span class="news-article__byline">本日有據編輯室整理 · 主編 <a href="/authors/luo-yang/" rel="author">羅揚</a> 審定{newsReviewerLabel && (<> · 審閱：<a href="/disclosure/">{newsReviewerLabel}</a></>)}</span>
-          <time>{fmtDate(data.publishDate)}</time>
+      {/* 日期放最大：趨勢稿看的是「什麼時候的消息」 */}
+      <header class="news-head">
+        <time class="news-head__date" datetime={fmtDate(data.publishDate)}>
+          <span>{fmtDate(data.publishDate).slice(0, 4)}</span>
+          <b>{fmtDate(data.publishDate).slice(5).split('-').map(Number).join('/')}</b>
+        </time>
+        <div class="news-head__text">
+          <span class="news-head__cat">{category}</span>
+          <h1>{displayTitle}</h1>
+          {data.subtitle && <p class="news-head__sub">{data.subtitle}</p>}
+          <p class="news-head__byline">本日有據編輯室整理 · 主編 <a href="/authors/luo-yang/" rel="author">羅揚</a> 審定{newsReviewerLabel && (<> · 審閱：<a href="/disclosure/">{newsReviewerLabel}</a></>)}</p>
         </div>
       </header>
 
-      <div class="news-article__hero-img">
-        <img src={resolveCover(heroImage) ?? heroImage} alt={data.coverAlt || displayTitle} loading="eager" />
-        {data.coverImageCredit && <p class="news-article__hero-credit">攝影：{data.coverImageCredit}</p>}
-      </div>
+      <figure class="news-photo">
+        <img src={resolveCover(heroImage, 'full') ?? heroImage} alt={data.coverAlt || displayTitle} loading="eager" fetchpriority="high" />
+        {data.coverImageCredit && <figcaption>攝影：{data.coverImageCredit}</figcaption>}
+      </figure>
 
-      {data.intro && (
-        <div class="news-article__intro">
-          <p>{data.intro}</p>
+      <div class="news-cols">
+        <div class="news-side">
+          {keyPoints.length > 0 && (
+            <section class="keypoints">
+              <h2>重點摘要</h2>
+              <ul>{keyPoints.map((item) => <li>{item}</li>)}</ul>
+            </section>
+          )}
+          {filteredTermBox.length > 0 && (
+            <dl class="terms" aria-label="詞條提示">
+              {filteredTermBox.map((item) => (<><dt>{item.term}</dt><dd>{item.definition}</dd></>))}
+            </dl>
+          )}
         </div>
-      )}
 
-      {keyPoints.length > 0 && (
-        <section class="keypoints">
-          <h2 class="keypoints__heading">重點摘要</h2>
-          <ul class="keypoints__list">
-            {keyPoints.map((item) => <li>{item}</li>)}
-          </ul>
-        </section>
-      )}
-
-      {filteredTermBox.length > 0 && (
-        <aside class="term-box" aria-label="詞條提示">
-          <div class="term-box__list">
-            {filteredTermBox.map((item) => (
-              <div class="term-box__item">
-                <span class="term-box__term">{item.term}：</span>
-                <span class="term-box__def">{item.definition}</span>
-              </div>
-            ))}
-          </div>
-        </aside>
-      )}
+        <div class="news-main">
+          {data.intro && <p class="news-intro">{data.intro}</p>}
 
       <div class="news-article__body prose">
         <Content />
@@ -277,12 +271,14 @@ const breadcrumbSchema = {
       </footer>
 
       <ShareButtons url={shareUrl} title={displayTitle} />
+        </div>
+      </div>
     </article>
 
     {hasRelated && (
       <section class="related-section">
-        <h2 class="related-section__title">你可能想看</h2>
-        <div class="related-grid">
+        <div class="sec-head"><h2>你可能想看</h2></div>
+        <div class="stories">
           {relatedArticles.map((a) => (
             <ArticleCard
               title={a.data.title}
@@ -303,6 +299,8 @@ const breadcrumbSchema = {
               href={`/myths/${stripExt(m.id)}/`}
               verdict={m.data.verdict}
               date={fmtDate(m.data.publishDate)}
+              coverImage={m.data.coverImage}
+              coverAlt={m.data.coverAlt}
             />
           ))}
           {relatedIngredients.map((i) => (
@@ -347,232 +345,205 @@ const breadcrumbSchema = {
     padding-block: var(--space-page-y);
   }
 
-  .news-article,
-  .related-section {
-    max-width: 52rem;
-    margin: 0 auto;
+  .news-head {
+    display: grid;
+    gap: 1rem;
+    padding-block: 1.25rem 1.5rem;
   }
 
-  .news-article__header {
-    padding-block: 1.5rem 1rem;
+  .news-head__date {
     display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
+    align-items: baseline;
+    gap: 0.75rem;
+    font-family: var(--font-serif);
+    line-height: 1;
+    color: var(--color-cat-news);
+    font-variant-numeric: tabular-nums;
   }
 
-  /* 2026-11-28：與全站類別標示統一成分類色純文字（見 docs/brand-guidelines.md「卡片與元件語言」） */
-  .news-article__cat {
-    display: inline-flex;
-    align-self: flex-start;
-    font-family: var(--font-ui);
-    font-size: var(--text-meta);
+  .news-head__date b {
+    order: -1;
+    font-size: var(--text-display);
+  }
+
+  .news-head__text {
+    display: grid;
+    gap: 0.75rem;
+    min-width: 0;
+  }
+
+  .news-head__cat {
     font-weight: 700;
     color: var(--color-cat-news);
   }
 
-  .news-article__title {
-    font-family: var(--font-serif);
-    font-size: var(--text-h2);
-    font-weight: 700;
-    color: var(--color-ink);
+  .news-head h1 {
     line-height: 1.35;
+    text-wrap: balance;
   }
 
-  .news-article__subtitle,
-  .news-article__intro p {
-    font-size: var(--text-body);
-    color: color-mix(in oklch, var(--color-ink) 72%, transparent);
+  .news-head__sub {
+    font-size: var(--text-lead);
+    line-height: 1.75;
+    color: var(--color-ink-muted);
+  }
+
+  .news-head__byline {
+    font-size: var(--text-meta);
+    color: var(--color-ink-muted);
+  }
+
+  .news-head__byline a {
+    color: var(--color-ink);
+  }
+
+  .news-photo {
+    margin: 0 calc(var(--space-page-x) * -1);
+  }
+
+  .news-photo img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+    background: var(--color-fog);
+  }
+
+  .news-photo figcaption {
+    padding: 0.5rem var(--space-page-x) 0;
+    font-size: var(--text-meta);
+    color: var(--color-ink-muted);
+  }
+
+  .news-cols {
+    display: grid;
+    gap: 2rem;
+    padding-block: 2rem clamp(2.5rem, 2rem + 2vw, 4rem);
+  }
+
+  .news-side,
+  .news-main {
+    display: grid;
+    align-content: start;
+    gap: 2rem;
+    min-width: 0;
+  }
+
+  .keypoints,
+  .terms {
+    padding-top: 1rem;
+    border-top: var(--rule-strong);
+  }
+
+  .keypoints h2,
+  .evidence-note__heading,
+  .editor-action__heading,
+  .source-ref__heading {
+    margin: 0 0 0.75rem;
+    font-size: var(--text-h3);
+  }
+
+  .keypoints ul,
+  .editor-action__content,
+  .source-ref__list {
+    display: grid;
+    gap: 0.7rem;
+    margin: 0;
+    padding-left: 1.25rem;
     line-height: 1.75;
   }
 
-  .news-article__meta {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    flex-wrap: wrap;
-    font-family: var(--font-ui);
-    font-size: var(--text-meta);
-    color: color-mix(in oklch, var(--color-ink) 50%, transparent);
+  .keypoints li::marker,
+  .editor-action__content li::marker {
+    color: var(--color-cat-news);
   }
 
-  .news-article__byline a {
-    color: var(--color-ink);
-    text-decoration: underline;
-    text-underline-offset: 2px;
-  }
-
-  .news-article__hero-img {
-    position: relative;
-    aspect-ratio: 16 / 9;
-    border-radius: var(--radius-card);
-    overflow: hidden;
-    background:
-      radial-gradient(circle at 72% 28%, color-mix(in oklch, var(--color-teal) 10%, transparent), transparent 38%),
-      color-mix(in oklch, var(--color-fog) 55%, white);
-    margin-bottom: 2rem;
-  }
-
-  .news-article__hero-img::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background:
-      linear-gradient(180deg, var(--overlay-white-08), transparent 46%),
-      radial-gradient(circle at 65% 22%, var(--overlay-white-22), transparent 34%);
-    mix-blend-mode: soft-light;
-  }
-
-  .news-article__hero-img img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  /* 圖庫照片授權署名（stock 圖才會有 coverImageCredit），疊在封面右下 */
-  .news-article__hero-credit {
-    position: absolute;
-    right: 0;
-    bottom: 0;
-    z-index: 1;
+  .terms {
     margin: 0;
-    padding: 0.15rem 0.5rem;
-    font-family: var(--font-ui);
-    font-size: var(--text-badge);
-    color: white;
-    background: var(--overlay-black-45);
-    border-top-left-radius: var(--radius-sm);
+    border-top: var(--rule-thin);
+    line-height: 1.7;
   }
 
-  .news-article__intro,
-  .keypoints,
-  .term-box,
+  .terms dt {
+    font-weight: 700;
+  }
+
+  .terms dd {
+    margin: 0 0 0.9rem;
+    color: var(--color-ink-muted);
+  }
+
+  .news-intro {
+    font-family: var(--font-serif);
+    font-size: var(--text-h3);
+    font-weight: 700;
+    line-height: 1.65;
+  }
+
   .evidence-note,
   .editor-action,
   .source-ref {
-    margin-bottom: 2rem;
-  }
-
-  .keypoints,
-  .term-box,
-  .evidence-note,
-  .editor-action {
-    padding: clamp(1.25rem, 0.75rem + 1.5vw, 1.75rem);
-    border-radius: var(--radius-sm);
-  }
-
-  .keypoints,
-  .editor-action {
-    background: color-mix(in oklch, var(--color-teal) 6%, var(--color-paper));
-    border: 1px solid color-mix(in oklch, var(--color-teal) 22%, transparent);
-  }
-
-  .term-box {
-    padding: 1rem 1.25rem;
-    background: color-mix(in oklch, var(--color-cat-news) 5%, var(--color-paper));
-    border: 1px solid color-mix(in oklch, var(--color-cat-news) 12%, transparent);
-  }
-
-  .evidence-note {
-    background: color-mix(in oklch, var(--color-fog) 50%, white);
-    border-left: 3px solid color-mix(in oklch, var(--color-ink) 30%, var(--color-fog));
-  }
-
-  .keypoints__heading,
-  .evidence-note__heading,
-  .editor-action__heading,
-  .source-ref__heading,
-  .related-section__title {
-    font-family: var(--font-sans);
-    font-weight: 700;
-    color: var(--color-ink);
-    margin-bottom: 0.75rem;
-  }
-
-  .keypoints__heading,
-  .editor-action__heading,
-  .related-section__title {
-    color: var(--color-teal);
-  }
-
-  .keypoints__list,
-  .editor-action__content,
-  .source-ref__list {
-    margin: 0;
-    padding-left: 1.25rem;
-    display: grid;
-    gap: 0.55rem;
-  }
-
-  .keypoints__list li,
-  .editor-action__content li,
-  .evidence-note__text,
-  .source-ref__item,
-  .source-ref__link {
-    font-size: var(--text-body);
-    color: color-mix(in oklch, var(--color-ink) 80%, transparent);
-    line-height: 1.75;
-  }
-
-  .term-box__list {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-    margin: 0;
-  }
-
-  .term-box__item {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-  }
-
-  .term-box__term {
-    margin: 0;
-    font-family: var(--font-sans);
-    font-size: var(--text-body);
-    font-weight: 700;
-    color: var(--color-ink);
-  }
-
-  .term-box__def {
-    flex: 1 1 16rem;
-    min-width: 0;
-    margin: 0;
-    font-size: var(--text-body);
-    color: color-mix(in oklch, var(--color-ink) 78%, transparent);
-    line-height: 1.75;
-  }
-
-  .news-article__body {
-    max-width: 52rem;
-    padding-block: 0 2rem;
-  }
-
-  .source-ref {
     padding-top: 1rem;
-    border-top: 1px solid var(--color-fog);
+    border-top: var(--rule-thin);
+    line-height: 1.75;
+  }
+
+  .editor-action {
+    border-top: 4px solid var(--color-cat-news);
   }
 
   .source-ref a {
     color: var(--color-teal);
-    word-break: break-word;
+    overflow-wrap: anywhere;
   }
 
-  .related-section {
-    padding-block: 2rem 0;
-    border-top: 2px solid var(--color-fog);
+  @media (min-width: 768px) {
+    .news-photo {
+      margin-inline: 0;
+    }
+
+    .news-photo img {
+      aspect-ratio: 2 / 1;
+    }
+
+    .news-photo figcaption {
+      padding-inline: 0;
+    }
   }
 
-  .related-grid {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: var(--space-card-gap);
-  }
+  @media (min-width: 1024px) {
+    /* 日期獨立一欄，標題從右邊開始；下方正文與重點摘要沿用同一條欄線 */
+    .news-head,
+    .news-cols {
+      grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+      column-gap: clamp(2rem, 4vw, 4rem);
+    }
 
-  @media (min-width: 640px) {
-    .related-grid {
-      grid-template-columns: repeat(2, 1fr);
+    .news-head {
+      padding-block: 2rem 2.5rem;
+    }
+
+    .news-head__date {
+      flex-direction: column;
+      align-items: flex-start;
+      font-size: var(--text-h3);
+    }
+
+    .news-photo img {
+      aspect-ratio: 2.4 / 1;
+    }
+
+    .news-side {
+      position: sticky;
+      top: 6rem;
+      align-self: start;
+      max-height: calc(100vh - 7rem);
+      overflow-y: auto;
+      scrollbar-width: thin;
+    }
+
+    .news-main {
+      max-width: 68ch;
     }
   }
 </style>

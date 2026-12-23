@@ -1,5 +1,4 @@
 ---
-import Badge from '../ui/Badge.astro';
 import { AUTHORS } from '@/data/authors';
 
 interface Props {
@@ -44,9 +43,7 @@ const reviewerLabel = independentReviewer
       </span>
     )}
   </div>
-  {editorReviewed && (
-    <Badge variant="editor">主編把關</Badge>
-  )}
+  {editorReviewed && <span class="editor-info__item">主編把關</span>}
 </div>
 
 <style>

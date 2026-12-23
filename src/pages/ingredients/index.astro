@@ -41,10 +41,9 @@ const crumbSchema = buildBreadcrumbList([{ label: '首頁', href: '/' }, { label
     <JsonLd data={crumbSchema} />
   </Fragment>
 
-  {/* 2026-11-28：分類頁說明只留一句（原本三行） */}
-  <p class="ingredients-intro">每個成分的證據強度、劑量與台灣法規。</p>
+  <p slot="intro">每個成分的證據強度、劑量與台灣法規。</p>
 
-  <div id="ingredients-grid" class="ingredients-grid lead-grid">
+  <div id="ingredients-grid" class="ingredients-grid">
     {ingredients.map((i, idx) => (
       <IngredientCard
         title={i.data.title}
@@ -55,38 +54,56 @@ const crumbSchema = buildBreadcrumbList([{ label: '首頁', href: '/' }, { label
         coverImage={i.data.coverImage}
         coverAlt={i.data.coverAlt}
         tags={i.data.tags}
-        eager={idx < 3}
+        eager={idx < 4}
       />
     ))}
   </div>
-  <LoadMore target="ingredients-grid" unit="個" first={25} />
+  <LoadMore target="ingredients-grid" unit="個" />
 </List>
 
 <style>
-  .ingredients-intro {
-    max-width: 60ch;
-    margin: 0 0 1.25rem;
-    font-size: var(--text-body);
-    line-height: 1.8;
-    color: color-mix(in oklch, var(--color-ink) 72%, transparent);
-  }
-
+  /* 圖鑑：直幅照片、中文名放大、英文名跟在下面，說明收掉，點進去再看 */
   .ingredients-grid {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    min-width: 0;
-    gap: var(--space-card-gap);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2rem 1rem;
   }
 
-  @media (max-width: 1024px) {
+  .ingredients-grid :global(.story__img) {
+    aspect-ratio: 4 / 5;
+  }
+
+  .ingredients-grid :global(.story__body) {
+    gap: 0.15rem;
+  }
+
+  .ingredients-grid :global(.story__title) {
+    order: -1;
+  }
+
+  .ingredients-grid :global(.story__kicker) {
+    font-weight: 400;
+  }
+
+  .ingredients-grid :global(.story__desc) {
+    display: none;
+  }
+
+  @media (min-width: 640px) {
     .ingredients-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 2.5rem 1.5rem;
     }
   }
 
-  @media (max-width: 640px) {
+  @media (min-width: 1024px) {
     .ingredients-grid {
-      grid-template-columns: 1fr;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 3.25rem clamp(1.5rem, 2.5vw, 2.25rem);
+    }
+
+    .ingredients-grid :global(.story__title) {
+      font-size: var(--text-h2);
     }
   }
 </style>

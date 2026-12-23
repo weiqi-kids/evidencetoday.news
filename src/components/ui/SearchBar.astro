@@ -28,7 +28,7 @@ const classes = `search-bar${className ? ` ${className}` : ''}`;
     type="search"
     name="q"
     class="search-bar__input"
-    placeholder="搜尋健康議題、迷思、原料"
+    placeholder="例如：魚油、褪黑激素、三酸甘油酯"
     aria-label="搜尋健康議題、迷思、原料"
   />
 </form>
@@ -44,7 +44,7 @@ const classes = `search-bar${className ? ` ${className}` : ''}`;
 
   .search-bar__icon {
     position: absolute;
-    left: 0.875rem;
+    left: 0;
     color: var(--color-ink);
     opacity: 0.5;
     pointer-events: none;
@@ -52,24 +52,25 @@ const classes = `search-bar${className ? ` ${className}` : ''}`;
 
   .search-bar__input {
     width: 100%;
-    min-height: 44px;
-    padding: 0.625rem 1rem 0.625rem 2.75rem;
-    border: 1px solid var(--color-fog);
-    border-radius: var(--radius-pill);
-    background-color: var(--color-paper);
+    min-height: 3.5rem;
+    padding: 0.625rem 0 0.625rem 2.25rem;
+    border: 0;
+    border-bottom: var(--rule-strong);
+    border-radius: 0;
+    background: none;
     font-family: var(--font-ui);
-    font-size: var(--text-meta);
+    font-size: var(--text-lead);
     color: var(--color-ink);
     transition: border-color 0.15s ease, outline 0.15s ease;
   }
 
   .search-bar__input::placeholder {
-    color: color-mix(in oklch, var(--color-ink) 40%, transparent);
+    color: var(--color-ink-muted);
   }
 
   .search-bar__input:focus {
-    outline: 2px solid var(--color-teal);
-    outline-offset: 0;
+    outline: 0;
     border-color: var(--color-teal);
+    box-shadow: 0 2px 0 var(--color-teal);
   }
 </style>

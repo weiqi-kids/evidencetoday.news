@@ -47,35 +47,38 @@ const xHref = `https://twitter.com/intent/tweet?url=${enc(url)}&text=${enc(title
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.5rem;
-    margin-block: 1.75rem 0;
+    gap: 0 1.25rem;
+    margin-block: 0.5rem 0;
+    border-top: var(--rule-thin);
+    padding-top: 0.75rem;
   }
 
   .share__label {
     font-family: var(--font-ui);
     font-size: var(--text-meta);
     font-weight: 600;
-    color: color-mix(in oklch, var(--color-ink) 55%, transparent);
-    margin-right: 0.25rem;
+    color: var(--color-ink-muted);
   }
 
   .share__btn {
     font-family: var(--font-ui);
     font-size: var(--text-meta);
     line-height: 1;
-    padding: 0.45rem 0.9rem;
-    border-radius: var(--radius-pill);
-    border: 1px solid var(--color-fog);
-    background-color: white;
-    color: color-mix(in oklch, var(--color-ink) 75%, transparent);
-    text-decoration: none;
+    min-height: 2.75rem;
+    display: inline-flex;
+    align-items: center;
+    padding: 0 0.25rem;
+    border: 0;
+    background: transparent;
+    font-weight: 700;
+    color: var(--color-ink);
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
     cursor: pointer;
     transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
   }
 
   .share__btn:hover {
-    border-color: var(--color-teal);
     color: var(--color-teal);
-    background-color: var(--color-teal-subtle);
   }
 </style>

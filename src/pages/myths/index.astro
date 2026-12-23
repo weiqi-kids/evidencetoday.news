@@ -1,14 +1,15 @@
 ---
 import List from '@/layouts/List.astro';
 import { getCollection } from 'astro:content';
-import MythCard from '@/components/blocks/MythCard.astro';
-import { fmtDate } from '@/utils/date';
+import VerdictBadge from '@/components/ui/VerdictBadge.astro';
+import { resolveCover } from '@/utils/local-cover';
+import { fmtDate, modifiedDate } from '@/utils/date';
 import { listSocial } from '@/utils/social-meta.mjs';
 import JsonLd from '@/components/seo/JsonLd.astro';
 import { buildCollectionPage, buildBreadcrumbList } from '@/utils/schema-org';
 import { isPublicEntry } from '@/utils/visibility';
 
-const myths = (await getCollection('myths', (e) => isPublicEntry(e.data))).sort((a, b) => b.data.updatedDate.getTime() - a.data.updatedDate.getTime());
+const myths = (await getCollection('myths', (e) => isPublicEntry(e.data))).sort((a, b) => modifiedDate(b.data).getTime() - modifiedDate(a.data).getTime());
 const topicOptions = [...new Set(myths.flatMap((m) => m.data.topicTags))].sort();
 const social = listSocial('myths');
 const listSchema = buildCollectionPage({
@@ -25,12 +26,31 @@ const crumbSchema = buildBreadcrumbList([{ label: '首頁', href: '/' }, { label
     <JsonLd data={crumbSchema} />
   </Fragment>
 
-  <div class="filters"><input id="q" placeholder="搜尋標題、迷思原句、摘要、主題" /><select id="verdict"><option value="all">全部判讀</option><option value="大致正確">大致正確</option><option value="大致錯誤">大致錯誤</option><option value="證據不足">證據不足</option><option value="情境成立">情境成立</option><option value="過度簡化">過度簡化</option><option value="需謹慎">須謹慎</option></select><select id="topic"><option value="all">全部主題</option>{topicOptions.map((t) => <option value={t}>{t}</option>)}</select><select id="evidence"><option value="all">全部證據強度</option><option value="高">高</option><option value="中">中</option><option value="低">低</option><option value="資料不足">資料不足</option></select><select id="sort"><option value="new">最新更新</option><option value="old">最早更新</option></select></div>
-  {/* 2026-11-28：列表卡從分享用的方形社群卡（標題 34px、一排兩張）改成全站共用的 MythCard；
-      一次先顯示 24 篇，底部「載入更多」。其餘卡片仍在 HTML 裡（只是先隱藏），搜尋引擎抓得到全部連結。 */}
-  <div id="list" class="myths-grid lead-grid">{myths.map((m, idx) => (
-    <div class="myth-item" data-title={m.data.title} data-claim={m.data.mythClaim} data-summary={m.data.cardConclusion || m.data.verdictSummary} data-tldr={(m.data.thirtySecondConclusion || m.data.tldr).join(' ')} data-tags={m.data.topicTags.join(' ')} data-verdict={m.data.verdict} data-evidence={m.data.evidenceLevel} data-topic={m.data.topicTags.join('|')} data-updated={m.data.updatedDate.toISOString()}>
-      <MythCard title={m.data.title} verdictSummary={m.data.cardConclusion || m.data.verdictSummary} href={`/myths/${m.id.replace(/\.[^.]+$/, '')}/`} verdict={m.data.verdict} date={fmtDate(m.data.updatedDate)} coverImage={m.data.coverImage} coverAlt={m.data.coverAlt} eager={idx < 3} />
+  <p slot="intro">每一則先給判讀，再附上研究來源。</p>
+
+  <div class="filters">
+    <input id="q" type="search" placeholder="搜尋標題、說法或主題" aria-label="搜尋闢謠" />
+    <select id="verdict" aria-label="判讀"><option value="all">全部判讀</option><option value="大致正確">大致正確</option><option value="大致錯誤">大致錯誤</option><option value="證據不足">證據不足</option><option value="情境成立">情境成立</option><option value="過度簡化">過度簡化</option><option value="需謹慎">須謹慎</option></select>
+    <select id="topic" aria-label="主題"><option value="all">全部主題</option>{topicOptions.map((t) => <option value={t}>{t}</option>)}</select>
+    <select id="evidence" aria-label="證據強度"><option value="all">全部證據強度</option><option value="高">高</option><option value="中">中</option><option value="低">低</option><option value="資料不足">資料不足</option></select>
+    <select id="sort" aria-label="排序"><option value="new">最新更新</option><option value="old">最早更新</option></select>
+  </div>
+  {/* 2026-12：從卡片格線改成對照表——左邊插畫、中間說法、右邊判讀，一路往下掃就看完。
+      其餘項目仍在 HTML 裡（只是先隱藏），搜尋引擎抓得到全部連結。 */}
+  <div id="list" class="myths-list">{myths.map((m, idx) => (
+    <div class="myth-item" data-title={m.data.title} data-claim={m.data.mythClaim} data-summary={m.data.cardConclusion || m.data.verdictSummary} data-tldr={(m.data.thirtySecondConclusion || m.data.tldr).join(' ')} data-tags={m.data.topicTags.join(' ')} data-verdict={m.data.verdict} data-evidence={m.data.evidenceLevel} data-topic={m.data.topicTags.join('|')} data-updated={modifiedDate(m.data).toISOString()}>
+      <a href={`/myths/${m.id.replace(/\.[^.]+$/, '')}/`}>
+        <img src={resolveCover(m.data.coverImage, 'card') ?? '/og-thumb/myths.webp'} alt={m.data.coverAlt || ''} loading={idx < 4 ? 'eager' : 'lazy'} fetchpriority={idx === 0 ? 'high' : undefined} decoding="async" />
+        <div class="myth-item__text">
+          <h2>{m.data.title}</h2>
+          <p>{m.data.cardConclusion || m.data.verdictSummary}</p>
+        </div>
+        <div class="myth-item__verdict">
+          <VerdictBadge verdict={m.data.verdict} size="lg" />
+          <span>證據強度：{m.data.evidenceLevel}</span>
+          <time>{fmtDate(modifiedDate(m.data))}</time>
+        </div>
+      </a>
     </div>
   ))}</div>
   <div class="load-more-wrap"><button type="button" id="load-more" class="load-more">載入更多</button></div>
@@ -87,8 +107,7 @@ const crumbSchema = buildBreadcrumbList([{ label: '首頁', href: '/' }, { label
         return sortOrder === 'old' ? aTime - bTime : bTime - aTime;
       });
 
-    // 沒有篩選時第一篇放大佔整排，多給一篇才不會最後落單
-    const shown = limit + (filteredCards.length === cards.length ? 1 : 0);
+    const shown = limit;
     cards.forEach((card) => {
       card.style.display = 'none';
     });
@@ -101,7 +120,7 @@ const crumbSchema = buildBreadcrumbList([{ label: '首頁', href: '/' }, { label
     loadMore.textContent = `載入更多（還有 ${filteredCards.length - shown} 篇）`;
 
     const hasResults = filteredCards.length > 0;
-    list.style.display = hasResults ? 'grid' : 'none';
+    list.style.display = hasResults ? '' : 'none';
     empty.style.display = hasResults ? 'none' : 'block';
   };
 
@@ -125,67 +144,139 @@ const crumbSchema = buildBreadcrumbList([{ label: '首頁', href: '/' }, { label
 <style>
   .filters {
     display: grid;
-    grid-template-columns: 1fr;
-    gap: 0.75rem;
-    margin: 1rem 0 1.5rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 1.25rem;
+    margin-bottom: 1.5rem;
   }
 
-  .filters input,
-  .filters select {
-    padding: 0.68rem;
-    border: 1px solid var(--color-fog);
-    border-radius: var(--radius-sm);
-    background-color: var(--color-white);
-    font-size: var(--text-meta);
+  .filters input {
+    grid-column: 1 / -1;
   }
 
-  .myths-grid {
+  .filters :is(input, select) {
+    width: 100%;
+    min-width: 0;
+    min-height: 3rem;
+    padding: 0.4rem 0;
+    border: 0;
+    border-bottom: 1px solid var(--color-ink-subtle);
+    border-radius: 0;
+    background-color: transparent;
+    color: var(--color-ink);
+    font: inherit;
+  }
+
+  .filters :is(input, select):focus-visible {
+    border-bottom-color: var(--color-ink);
+  }
+
+  .myth-item + .myth-item {
+    border-top: var(--rule-thin);
+  }
+
+  .myth-item a {
     display: grid;
-    grid-template-columns: 1fr;
-    gap: var(--space-card-gap);
+    grid-template-columns: minmax(0, 1fr) 7.5rem;
+    gap: 0.6rem 1rem;
+    padding-block: 1.25rem;
+    color: var(--color-ink);
+    text-decoration: none;
   }
 
-  .myth-item {
+  .myth-item img {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+    background: var(--color-fog);
+  }
+
+  .myth-item__text {
     display: grid;
+    gap: 0.4rem;
+    align-content: start;
+    grid-column: 1;
     min-width: 0;
   }
 
-  .load-more-wrap {
-    display: flex;
-    justify-content: center;
-    margin-top: 2rem;
+  .myth-item h2 {
+    font-family: var(--font-serif);
+    font-size: var(--text-lead);
+    line-height: 1.5;
   }
 
-  .load-more {
-    padding: 0.75rem 1.5rem;
-    border: 1px solid var(--color-teal);
-    border-radius: var(--radius-pill);
-    background-color: var(--color-white);
-    color: var(--color-teal);
-    font-family: var(--font-ui);
+  .myth-item a:hover h2 {
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+  }
+
+  .myth-item p {
+    display: none;
+    line-height: 1.7;
+    color: var(--color-ink-muted);
+  }
+
+  .myth-item__verdict {
+    display: grid;
+    align-content: start;
+    gap: 0.2rem;
+    grid-column: 1;
+  }
+
+  .myth-item__verdict :is(span, time) {
     font-size: var(--text-meta);
-    font-weight: 700;
-    cursor: pointer;
-    transition: background-color 180ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
-  .load-more:hover {
-    background-color: var(--color-teal-subtle);
+  .myth-item__verdict > time {
+    color: var(--color-ink-subtle);
   }
 
-  @media (min-width: 640px) {
+  @media not all and (min-width: 768px) {
+    .myth-item__verdict > :is(time, span:last-of-type) {
+      display: none;
+    }
+  }
+
+  @media (min-width: 768px) {
     .filters {
       grid-template-columns: 2fr repeat(4, minmax(0, 1fr));
+      margin-bottom: 2rem;
     }
 
-    .myths-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+    .filters input {
+      grid-column: auto;
     }
-  }
 
-  @media (min-width: 1024px) {
-    .myths-grid {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+    .myth-item a {
+      grid-template-columns: clamp(11rem, 22vw, 17rem) minmax(0, 1fr) 11rem;
+      gap: clamp(1.5rem, 3vw, 3rem);
+      padding-block: 1.75rem;
+    }
+
+    .myth-item img {
+      grid-column: 1;
+      grid-row: 1;
+      aspect-ratio: 16 / 9;
+    }
+
+    .myth-item__text {
+      grid-column: 2;
+      grid-row: 1;
+    }
+
+    .myth-item h2 {
+      font-size: var(--text-h3);
+    }
+
+    .myth-item p {
+      display: block;
+      max-width: 40em;
+    }
+
+    .myth-item__verdict {
+      grid-column: 3;
+      grid-row: 1;
     }
   }
 </style>

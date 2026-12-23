@@ -85,12 +85,16 @@ const breadcrumbSchema = {
     <JsonLd data={breadcrumbSchema} />
   </Fragment>
 
-  <div class="wrap">
+  <div class="wrap container">
     <Breadcrumb items={[{ label: '首頁', href: '/' }, { label: '跨國法規對照' }]} />
 
     <header class="hd">
       <h1>跨國保健品法規對照</h1>
       <p class="lead">{description}</p>
+      <nav class="tabs" aria-label="跳到成分">
+        {substances.map((s) => <a href={`#${s.articleSlug}`}>{s.name}</a>)}
+        {CARRY_LIMITS.length > 0 && <a href="#carry-h">帶回台灣的數量上限</a>}
+      </nav>
       <p class="asof">整份對照最後查證日：<time datetime={LAST_VERIFIED}>{LAST_VERIFIED}</time></p>
     </header>
 
@@ -100,7 +104,7 @@ const breadcrumbSchema = {
         <li><strong>每一格都能追到官方文件。</strong>格子下方的來源連結指向該國主管機關的原始頁面，並標明依據文件的發布或查證日期。</li>
         <li><strong>寫「查無明文」時是真的查不到，不是省略。</strong>各國對同一件事未必都有規定；「這件事沒有明文」本身就是資訊，我們照實標示並說明查過哪裡。</li>
         <li><strong>法規會變，請看日期。</strong>這類資料的半衰期大約一年。引用時建議一併註明查證日，或先到來源連結確認現況。</li>
-        <li><strong>可自由引用轉載</strong>，註明「本日有據」與本頁網址即可。發現錯誤請來信，我們會更正並在此標記。</li>
+        <li><strong>可自由引用轉載。</strong>註明「本日有據」與本頁網址即可。發現錯誤請來信，我們會更正並在此標記。</li>
       </ul>
     </section>
 
@@ -109,7 +113,7 @@ const breadcrumbSchema = {
       {substances.length === 0 && <p class="empty">對照資料整理中。</p>}
 
       {substances.map((s, si) => (
-        <article class="sub">
+        <article class="sub" id={s.articleSlug}>
           <header class="sub__hd">
             <h3>{s.name}<span class="sub__en">{s.nameEn}</span></h3>
             <p class="sub__verdict">{s.verdict}</p>
@@ -233,26 +237,25 @@ const breadcrumbSchema = {
   .pick {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5rem;
+    gap: 0 1.5rem;
     margin-bottom: 0.75rem;
   }
 
   .pick button {
     min-height: 2.75rem;
-    padding: 0 1.1rem;
-    border: 1px solid var(--color-teal);
-    border-radius: var(--radius-pill);
-    background: transparent;
-    color: var(--color-teal);
+    padding: 0;
+    border: 0;
+    border-bottom: 3px solid transparent;
+    background: none;
+    color: var(--color-ink-muted);
     font: inherit;
-    font-size: var(--text-meta);
+    font-weight: 700;
     cursor: pointer;
   }
 
   .pick button[aria-pressed='true'] {
-    background: var(--color-teal);
-    color: var(--color-white);
-    font-weight: 700;
+    border-color: var(--color-teal);
+    color: var(--color-ink);
   }
 
   /* 只在手機收起其他國家（格線列的第 1 格是項目名，國家從第 2 格起）；沒有 JS 時全部照常顯示 */
@@ -273,44 +276,42 @@ const breadcrumbSchema = {
   }
 
   .wrap {
-    max-width: 76rem;
-    margin: 0 auto;
-    padding: var(--space-page-y) var(--space-page-x);
+    padding-block: var(--space-page-y);
   }
 
-  .hd { margin-block: 1.5rem 2rem; }
-  .hd h1 { margin-bottom: 0.5rem; }
-  .lead { color: var(--color-ink-muted); max-width: 60ch; }
+  .hd { margin-block: 1.25rem 2rem; }
+  .hd h1 { margin-bottom: 0.75rem; font-size: var(--text-display); line-height: 1.2; }
+  .hd .tabs { margin-top: 1.5rem; }
+  .lead { color: var(--color-ink-muted); max-width: 48rem; line-height: 1.8; }
   .asof { color: var(--color-ink-subtle); font-size: var(--text-meta); margin-top: 0.75rem; }
 
   section { margin-block: var(--space-section-gap); }
-  section > h2 { margin-bottom: 0.75rem; }
+  section > h2 { margin-bottom: 1rem; font-family: var(--font-serif); scroll-margin-top: 6rem; }
   .note { color: var(--color-ink-muted); max-width: 68ch; margin-bottom: 1.25rem; }
   .empty { color: var(--color-ink-subtle); }
 
   .usage {
-    background: var(--color-teal-subtle);
-    border-radius: var(--radius-card);
-    padding: 1.5rem;
+    padding-top: 1.25rem;
+    border-top: var(--rule-strong);
   }
-  .usage ul { margin: 0; padding-left: 1.25rem; }
-  .usage li { margin-block: 0.5rem; max-width: 68ch; }
+  .usage ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 0 clamp(2rem, 4vw, 4rem); }
+  .usage li { padding-block: 0.9rem; border-bottom: var(--rule-thin); line-height: 1.75; }
+  .usage strong { display: block; }
 
   .sub {
-    border: 1px solid var(--color-fog);
-    border-radius: var(--radius-card);
-    padding: 1.25rem;
-    margin-bottom: 1.5rem;
+    padding-block: 1.5rem 2rem;
+    border-top: var(--rule-strong);
+    scroll-margin-top: 5rem;
   }
-  .sub__hd { margin-bottom: 1rem; }
-  .sub__hd h3 { margin-bottom: 0.35rem; }
+  .sub__hd { margin-bottom: 0.5rem; display: grid; gap: 0.35rem; }
+  .sub__hd h3 { font-family: var(--font-serif); font-size: var(--text-h2); line-height: 1.3; }
   .sub__en {
     color: var(--color-ink-subtle);
     font-size: var(--text-meta);
     margin-left: 0.5rem;
     font-weight: 400;
   }
-  .sub__verdict { max-width: 68ch; margin-bottom: 0.5rem; }
+  .sub__verdict { font-size: var(--text-lead); line-height: 1.75; }
   .sub__links { font-size: var(--text-meta); }
   .pending { color: var(--color-ink-subtle); }
 
@@ -318,7 +319,7 @@ const breadcrumbSchema = {
      ≥1024px 才切成五欄格線。 */
   .grid__head { display: none; }
   .grid__row {
-    border-top: 1px solid var(--color-fog);
+    border-top: 1px solid color-mix(in oklch, var(--color-ink) 20%, var(--color-paper));
     padding-block: 1rem;
   }
   .grid__dim {
@@ -347,7 +348,7 @@ const breadcrumbSchema = {
 
   .carry__head { display: none; }
   .carry__row {
-    border-top: 1px solid var(--color-fog);
+    border-top: 1px solid color-mix(in oklch, var(--color-ink) 20%, var(--color-paper));
     padding-block: 1rem;
     display: grid;
     gap: 0.4rem;
@@ -361,12 +362,25 @@ const breadcrumbSchema = {
   .carry__basis { font-size: var(--text-meta); color: var(--color-ink-subtle); }
 
   .findings { max-width: 72ch; }
-  .findings details { border-top: 1px solid var(--color-fog); }
+  .findings details { border-top: 1px solid color-mix(in oklch, var(--color-ink) 20%, var(--color-paper)); }
   .findings summary { padding-block: 1rem; font-weight: 700; cursor: pointer; }
   .findings ul { margin: 0; padding: 0 0 1rem 1.25rem; }
   .findings li + li { margin-top: 0.75rem; }
 
+  @media (min-width: 768px) {
+    .usage ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
   @media (min-width: 1024px) {
+    /* 成分名在左、結論在右，對照表展開後用整頁寬 */
+    .sub__hd {
+      grid-template-columns: minmax(0, 3fr) minmax(0, 9fr);
+      column-gap: clamp(2rem, 4vw, 4rem);
+    }
+    .sub__hd h3 { grid-row: span 2; }
+    .sub__en { display: block; margin-left: 0; }
+    .sub__detail:not([open]) .sub__toggle { margin-inline-start: calc((100% - clamp(2rem, 4vw, 4rem)) * 0.25 + clamp(2rem, 4vw, 4rem)); }
+
     .grid__head,
     .grid__row {
       display: grid;
@@ -377,7 +391,7 @@ const breadcrumbSchema = {
     .grid__head {
       font-weight: 600;
       padding-bottom: 0.5rem;
-      border-bottom: 2px solid var(--color-fog);
+      border-bottom: 2px solid var(--color-ink);
     }
     .grid__dim { margin-bottom: 0; }
     .cell { margin-block: 0; }
@@ -393,7 +407,7 @@ const breadcrumbSchema = {
     .carry__head {
       font-weight: 600;
       padding-bottom: 0.5rem;
-      border-bottom: 2px solid var(--color-fog);
+      border-bottom: 2px solid var(--color-ink);
     }
     .carry__label { display: none; }
   }

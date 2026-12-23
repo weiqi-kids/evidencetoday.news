@@ -86,83 +86,91 @@ const safeCover = resolveCover(coverImage, 'full');
 
 <Base title={seoTitle ?? `${title}｜本日有據`} description={description} ogTitle={socialTitle} ogDescription={socialDescription ?? description} ogImage={ogImage} ogType="article">
   <Fragment slot="head"><slot name="head" /></Fragment>
-  <div class="article-layout container">
-    <Breadcrumb items={breadcrumbItems} />
+  <div class={`article-layout article-layout--${category}`}>
+    <div class="container"><Breadcrumb items={breadcrumbItems} /></div>
 
-    <div class:list={['article-hero', { 'article-hero--cover': safeCover }]}>
-    <header class="article-header">
-      {/* 2026-11-28：類別與題型改成同一行純文字；「主編把關」只留在下方署名列（原本頂部也有一顆，重複）；
-          日期列移到標題下方，讓標題在手機第一屏上移。 */}
-      <div class="article-header__meta">
-        <CategoryTag category={category} />
-        {queryPatternLabel && <span class="article-header__aeo">{queryPatternLabel}</span>}
+    <div class="article-band">
+      <div class:list={['article-hero', 'container', { 'article-hero--cover': safeCover }]}>
+        <header class="article-header">
+          <div class="article-header__meta">
+            <CategoryTag category={category} />
+            {queryPatternLabel && <span class="article-header__aeo">{queryPatternLabel}</span>}
+          </div>
+          <h1>{title}</h1>
+          {/* 各頁型自己的開頭資料：闢謠放判定刻度、成分放英文名 */}
+          <slot name="under-title" />
+          <div class="article-header__by">
+            {(author || reviewer || disclosure) && (
+              <EditorInfo
+                author={author ?? '編輯部'}
+                reviewer={reviewer}
+                editorReviewed={editorReviewed}
+                disclosure={disclosure}
+              />
+            )}
+            <AuthorMeta publishDate={publishDate} updatedDate={updatedDate} readingTime={readingTime} />
+          </div>
+        </header>
+
+        {safeCover && (
+          <figure class="article-cover">
+            <img src={safeCover} alt={coverAlt || title} loading="eager" fetchpriority="high" />
+            {coverImageCredit && <figcaption class="article-cover__credit">圖片／{coverImageCredit}</figcaption>}
+          </figure>
+        )}
       </div>
-      <h1>{title}</h1>
-      {(author || reviewer || disclosure) && (
-        <EditorInfo
-          author={author ?? '編輯部'}
-          reviewer={reviewer}
-          editorReviewed={editorReviewed}
-          disclosure={disclosure}
-        />
-      )}
-      <AuthorMeta publishDate={publishDate} updatedDate={updatedDate} readingTime={readingTime} />
-    </header>
-
-    {safeCover && (
-      <figure class="article-cover">
-        <img src={safeCover} alt={coverAlt || title} loading="eager" />
-        {coverImageCredit && <figcaption class="article-cover__credit">圖片／{coverImageCredit}</figcaption>}
-      </figure>
-    )}
     </div>
 
-    <div class:list={['article-grid', `article-grid--${variant}`]}>
-      {/* 2026-11-28：目錄改放在正文前的 DOM 位置。手機收成一條可展開的「本文目錄」（原本手機完全看不到目錄），
-          桌機仍是右欄 sticky（用 grid-column 放回右邊，腳本把 details 設成展開）。 */}
-      {hasSidebar && (
-        <aside class="article-sidebar">
-          <details class="article-toc" data-article-toc>
-            <summary class="article-toc__summary">本文目錄</summary>
-            <slot name="sidebar" />
-          </details>
-        </aside>
-      )}
-      <div class="article-content">
-        {(citationAnswer || aiAnswer) && <TldrBox summary={citationAnswer ?? ''} lead={aiAnswer} />}
-        {/* 只在正文有章節結論句時出現（CSS :has 判斷）；預設全文，讀者自己切換 */}
-        <div class="read-mode" role="group" aria-label="閱讀方式">
-          <button type="button" data-read-mode="full" aria-pressed="true">看全文</button>
-          <button type="button" data-read-mode="brief" aria-pressed="false">只看重點</button>
+    <div class="container">
+      <div class:list={['article-grid', `article-grid--${variant}`]}>
+        {/* 2026-11-28：目錄改放在正文前的 DOM 位置。手機收成一條可展開的「本文目錄」（原本手機完全看不到目錄），
+            桌機是左欄 sticky（腳本把 details 設成展開）。 */}
+        {hasSidebar && (
+          <aside class="article-sidebar">
+            <details class="article-toc" data-article-toc>
+              <summary class="article-toc__summary">本文目錄</summary>
+              <slot name="sidebar" />
+            </details>
+          </aside>
+        )}
+        <div class="article-content">
+          {(citationAnswer || aiAnswer) && <TldrBox summary={citationAnswer ?? ''} lead={aiAnswer} />}
+          {/* 只在正文有章節結論句時出現（CSS :has 判斷）；預設全文，讀者自己切換 */}
+          <div class="read-mode" role="group" aria-label="閱讀方式">
+            <button type="button" data-read-mode="full" aria-pressed="true">看全文</button>
+            <button type="button" data-read-mode="brief" aria-pressed="false">只看重點</button>
+          </div>
+          <div class="prose" data-prose>
+            <slot />
+          </div>
+          {faq && faq.length > 0 && (
+            <section class="article-faq">
+              <h2>常見問題</h2>
+              <FaqAccordion items={faq} />
+            </section>
+          )}
+          {references && references.length > 0 && (
+            <section class="article-references">
+              <ReferenceList references={references} />
+            </section>
+          )}
+          {tags && tags.length > 0 && (
+            <nav class="article-tags" aria-label="相關主題標籤">
+              <span class="article-tags__label">相關主題</span>
+              <div class="article-tags__list">
+                {tags.map((tag) => (
+                  <a href={`/tags/${encodeURIComponent(tag)}/`}>{tag}</a>
+                ))}
+              </div>
+            </nav>
+          )}
+          {showMedicalDisclaimer && <MedicalDisclaimer />}
+          {showShare && <ShareButtons url={shareUrl} title={title} />}
+          {/* 文中的延伸閱讀大圖：先放在正文後面，腳本再搬到第 3、6 節前面（見下方 script） */}
+          <slot name="inread" />
         </div>
-        <div class="prose" data-prose>
-          <slot />
-        </div>
-        {faq && faq.length > 0 && (
-          <section class="article-faq">
-            <h2>常見問題</h2>
-            <FaqAccordion items={faq} />
-          </section>
-        )}
-        {references && references.length > 0 && (
-          <section class="article-references">
-            <ReferenceList references={references} />
-          </section>
-        )}
-        {tags && tags.length > 0 && (
-          <nav class="article-tags" aria-label="相關主題標籤">
-            <span class="article-tags__label">相關主題</span>
-            <div class="article-tags__list">
-              {tags.map((tag) => (
-                <a href={`/tags/${encodeURIComponent(tag)}/`}>{tag}</a>
-              ))}
-            </div>
-          </nav>
-        )}
-        {showMedicalDisclaimer && <MedicalDisclaimer />}
-        {showShare && <ShareButtons url={shareUrl} title={title} />}
-        <slot name="after-content" />
       </div>
+      <slot name="after-content" />
     </div>
   </div>
 </Base>
@@ -177,6 +185,20 @@ const safeCover = resolveCover(coverImage, 'full');
   };
   sync();
   mq.addEventListener('change', sync);
+
+  // 長文中段放照片：把延伸閱讀的大圖搬到正文第 3 節、第 6 節前面，讓讀者滑到一半有畫面可停。
+  // 節數不夠、或那一節前面已經有圖，就留在正文結尾。
+  {
+    const root = document.querySelector<HTMLElement>('[data-prose]');
+    const spots = root ? [...root.querySelectorAll<HTMLElement>(':scope > .sec, :scope > h2')] : [];
+    document.querySelectorAll<HTMLElement>('[data-inread]').forEach((el, i) => {
+      const spot = spots[2 + i * 3];
+      if (!spot) return;
+      const prev = spot.previousElementSibling;
+      if (prev?.matches('figure, .et-chart') || prev?.querySelector(':scope figure:last-child')) spot.after(el);
+      else spot.before(el);
+    });
+  }
 
   // 只看重點：每節只留標題與一句結論，各節可單獨展開。記住讀者上次的選擇。
   const prose = document.querySelector<HTMLElement>('[data-prose]');
@@ -224,32 +246,35 @@ const safeCover = resolveCover(coverImage, 'full');
 
 <style>
   .article-layout {
-    padding-block: var(--space-page-y);
+    padding-block: var(--space-page-y) 0;
   }
 
   .article-hero {
-    padding-block: 1.25rem clamp(1.5rem, 1rem + 2vw, 2.5rem);
     display: grid;
     gap: 1.5rem;
+    padding-block: 1.25rem clamp(1.5rem, 1rem + 2vw, 2.5rem);
   }
 
   .article-header {
+    display: grid;
+    align-content: start;
+    gap: 0.9rem;
+    min-width: 0;
+  }
+
+  .article-header__meta,
+  .article-header__by {
     display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 1rem;
   }
 
   .article-header__meta {
-    display: flex;
-    align-items: center;
     gap: 0.5rem;
-    flex-wrap: wrap;
   }
 
   .article-header__aeo {
-    display: inline-flex;
-    align-items: center;
-    font-family: var(--font-ui);
     font-size: var(--text-meta);
     color: var(--color-ink-muted);
   }
@@ -261,51 +286,22 @@ const safeCover = resolveCover(coverImage, 'full');
   }
 
   .article-header h1 {
-    max-width: 40ch;
+    font-size: var(--text-display);
+    line-height: 1.3;
+    text-wrap: balance;
   }
 
-  /* 詳情頁主視覺封面：固定 16/9、桌機以 max-height 收斂避免過高，object-fit 裁切保比例 */
   .article-cover {
     margin: 0;
-  }
-
-  .read-mode {
-    display: none;
-    align-self: start;
-    padding: 0.25rem;
-    border-radius: var(--radius-pill);
-    background: var(--color-teal-light);
-  }
-
-  .article-content:has(.sec) .read-mode {
-    display: inline-flex;
-  }
-
-  .read-mode button {
-    min-height: 2.75rem;
-    padding: 0 1.25rem;
-    border: 0;
-    border-radius: var(--radius-pill);
-    background: transparent;
-    color: var(--color-ink);
-    font: inherit;
-    font-size: var(--text-meta);
-    cursor: pointer;
-  }
-
-  .read-mode button[aria-pressed='true'] {
-    background: var(--color-teal);
-    color: var(--color-white);
-    font-weight: 700;
+    min-width: 0;
   }
 
   .article-cover img {
-    width: 100%;
-    max-height: 24rem;
-    aspect-ratio: 16 / 9;
-    object-fit: cover;
     display: block;
-    border-radius: var(--radius-card);
+    width: 100%;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+    background-color: var(--color-fog);
   }
 
   .article-cover__credit {
@@ -314,76 +310,122 @@ const safeCover = resolveCover(coverImage, 'full');
     color: var(--color-ink-muted);
   }
 
+  /* 闢謠：整條帶底色，跟文章頁一眼分得出來 */
+  .article-layout--myth .article-band {
+    margin-top: 1rem;
+    background: color-mix(in oklch, var(--color-cat-myth) 9%, var(--color-paper));
+  }
+
+  .article-layout--myth .article-hero {
+    padding-block: clamp(1.5rem, 1rem + 2vw, 3rem);
+  }
+
+  .article-layout--myth h1 {
+    font-size: var(--text-h1);
+  }
+
+  .article-layout--myth .article-cover img {
+    aspect-ratio: 16 / 9;
+  }
+
+  @media not all and (min-width: 640px) {
+    /* 手機：照片貼齊螢幕兩邊；闢謠的插畫和成分的照片排在標題前面 */
+    .article-cover img {
+      width: calc(100% + var(--space-page-x) * 2);
+      max-width: none;
+      margin-inline: calc(var(--space-page-x) * -1);
+    }
+
+    .article-layout--myth .article-hero {
+      padding-top: 0;
+    }
+
+    .article-layout--myth .article-cover,
+    .article-layout--ingredient .article-cover {
+      order: -1;
+    }
+  }
+
+  .read-mode {
+    display: none;
+    align-self: start;
+    gap: 1.5rem;
+  }
+
+  .article-content:has(.sec) .read-mode {
+    display: inline-flex;
+  }
+
+  .read-mode button {
+    min-height: 2.75rem;
+    padding: 0;
+    border: 0;
+    border-bottom: 3px solid transparent;
+    background: transparent;
+    color: var(--color-ink-muted);
+    font: inherit;
+    font-size: var(--text-meta);
+    cursor: pointer;
+  }
+
+  .read-mode button[aria-pressed='true'] {
+    border-bottom-color: var(--color-ink);
+    color: var(--color-ink);
+    font-weight: 700;
+  }
+
   .article-grid {
     display: grid;
     min-width: 0;
-    grid-template-columns: 1fr;
-    gap: 2rem;
-    padding-block: 2rem;
-  }
-
-  /* 2026-11-28：拿掉正文外層白卡（裡面還有摘要框，形成卡中卡，也讓手機正文欄被兩層內距吃掉），
-     正文直接放在紙色底上。 */
-  .article-grid--prose {
-    padding-block: 1rem 2rem;
-  }
-
-  .article-grid--cards {
-    background: transparent;
-    padding: 0;
-  }
-
-  .article-grid--cards .article-content {
-    max-width: none;
-  }
-
-  .article-grid--cards .prose {
-    max-width: none;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+    padding-block: 0.5rem clamp(2.5rem, 2rem + 2vw, 4rem);
   }
 
   .article-content {
+    width: 100%;
     max-width: 68ch;
     min-width: 0;
     overflow-wrap: anywhere;
     display: flex;
     flex-direction: column;
-    gap: 2rem;
+    gap: 2.25rem;
+  }
+
+  .article-grid--cards .article-content,
+  .article-grid--cards .prose {
+    max-width: none;
   }
 
   .article-faq {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
+    display: grid;
+    gap: 0.75rem;
+    padding-top: 1rem;
+    border-top: var(--rule-strong);
   }
 
-  .article-references {
-    margin-top: 0;
+  .article-faq h2 {
+    font-family: var(--font-serif);
   }
 
   .article-tags {
     display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
   }
 
   .article-tags__label {
-    font-size: var(--text-meta);
-    color: var(--color-ink-muted);
+    font-weight: 700;
   }
 
   .article-tags__list {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.6rem;
+    gap: 0.25rem 1rem;
   }
 
   .article-tags__list a {
-    background: var(--color-teal-subtle);
-    color: var(--color-navy);
-    padding: 0.35rem 0.75rem;
-    border-radius: 999px;
-    text-decoration: none;
-    font-size: var(--text-meta);
+    color: var(--color-ink-muted);
   }
 
   .article-sidebar {
@@ -391,18 +433,13 @@ const safeCover = resolveCover(coverImage, 'full');
   }
 
   .article-toc {
-    border: 1px solid var(--color-fog);
-    border-radius: var(--radius-sm);
-    background-color: var(--color-white);
-    padding: 0.75rem 1rem;
+    padding-block: 0.85rem;
+    border-block: var(--rule-thin);
   }
 
   .article-toc__summary {
     cursor: pointer;
-    font-family: var(--font-ui);
-    font-size: var(--text-meta);
     font-weight: 700;
-    color: var(--color-ink);
   }
 
   .article-toc[open] .article-toc__summary {
@@ -414,23 +451,49 @@ const safeCover = resolveCover(coverImage, 'full');
     display: none;
   }
 
-  /* 桌機：正文欄固定在易讀寬度，目錄緊跟在旁（原本 0.7fr／0.3fr 讓兩欄之間空出一大塊） */
-  @media (min-width: 1024px) {
-    /* 標題與封面並排：正文提早一個螢幕出現，也用掉原本標題右邊的空白 */
-    .article-hero--cover {
-      grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+  @media (min-width: 768px) {
+    /* 闢謠：插畫在左、判定在右 */
+    .article-layout--myth .article-hero--cover {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 6fr);
       align-items: center;
-      gap: clamp(2rem, 4vw, 4rem);
+      gap: clamp(1.75rem, 4vw, 4rem);
     }
 
-    .article-hero--cover .article-cover img {
-      aspect-ratio: 3 / 2;
+    .article-layout--myth .article-cover {
+      order: -1;
     }
 
-    /* 目錄在左、正文居中：視線落在畫面中間，不再整頁靠左、右半邊空白 */
+    .article-layout--myth .article-cover img {
+      aspect-ratio: 4 / 3;
+    }
+
+    /* 成分：像圖鑑，左邊名稱與證據、右邊直幅照片 */
+    .article-layout--ingredient .article-hero--cover {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      align-items: center;
+      gap: clamp(1.75rem, 4vw, 4rem);
+    }
+
+    .article-layout--ingredient .article-cover img {
+      aspect-ratio: 4 / 5;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    /* 文章：標題橫跨整頁，照片在下面拉滿 */
+    .article-layout--article .article-cover img {
+      aspect-ratio: 2.2 / 1;
+    }
+
+    .article-layout--article .article-header h1 {
+      max-width: 22em;
+    }
+
+    /* 目錄在左、正文居中 */
     .article-grid--prose {
-      grid-template-columns: minmax(12rem, 16rem) minmax(0, 68ch);
-      column-gap: clamp(2.5rem, 5vw, 6rem);
+      grid-template-columns: minmax(12rem, 1fr) minmax(0, 68ch) minmax(0, 1fr);
+      column-gap: clamp(2rem, 4vw, 4rem);
+      padding-top: 1.5rem;
     }
 
     .article-grid--prose .article-content {
@@ -444,12 +507,15 @@ const safeCover = resolveCover(coverImage, 'full');
       position: sticky;
       top: 6rem;
       align-self: start;
+      max-width: 16rem;
+      max-height: calc(100vh - 8rem);
+      overflow-y: auto;
+      scrollbar-width: thin;
     }
 
     .article-toc {
-      border: 0;
-      background: transparent;
       padding: 0;
+      border: 0;
     }
 
     .article-toc__summary {
@@ -458,6 +524,14 @@ const safeCover = resolveCover(coverImage, 'full');
 
     .article-toc :global(.toc__title) {
       display: inline;
+    }
+  }
+
+  /* 正文右邊的空欄拿來放寬圖和表格，讓長文有寬窄變化 */
+  @media (min-width: 1280px) {
+    .article-grid--prose :global(:is(.inread, .prose > .table-wrap, .prose .sec > .table-wrap)) {
+      margin-inline-end: -12rem;
+      max-width: none;
     }
   }
 </style>
