@@ -25,4 +25,9 @@ describe('splitPhrases', () => {
   it('不從詞中間斷開', () => {
     expect(splitPhrases('包裝水的瓶蓋顏色能分辨水源').some((p) => p.startsWith('色'))).toBe(false);
   });
+
+  it('連字號兩邊不拆開', () => {
+    expect(splitPhrases('5-羥基色胺酸').some((p) => p.endsWith('-'))).toBe(false);
+    expect(splitPhrases('子宮頸抹片報告寫 ASC-US、或 HPV 陽性').some((p) => p.includes('ASC-US'))).toBe(true);
+  });
 });

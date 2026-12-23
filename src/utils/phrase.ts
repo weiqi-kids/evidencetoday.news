@@ -28,7 +28,9 @@ export function splitPhrases(text: string): string[] {
       continue;
     }
     const single = segment.length === 1 || (last >= 0 && out[last].length === 1);
-    if (last >= 0 && (glueNext || (!closed && single && out[last].length + segment.length <= MAX))) out[last] += segment;
+    // 連字號兩邊是同一個詞：5-羥基色胺酸、ASC-US
+    const hyphen = last >= 0 && (/[\w]-$/.test(out[last]) || (segment === '-' && !closed));
+    if (last >= 0 && (glueNext || hyphen || (!closed && single && out[last].length + segment.length <= MAX))) out[last] += segment;
     else out.push(segment);
     glueNext = false;
     closed = false;
