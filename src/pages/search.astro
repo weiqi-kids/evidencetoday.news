@@ -135,6 +135,19 @@ const CATS = [
     border-bottom: var(--rule-strong);
   }
 
+  #search-container :global(.pagefind-ui__search-clear) {
+    border: 0;
+    background: none;
+    font-family: inherit;
+    font-size: var(--text-meta);
+    color: var(--color-ink-muted);
+    cursor: pointer;
+  }
+
+  #search-container :global(:is(.pagefind-ui__message, .pagefind-ui__button, .pagefind-ui__result-excerpt)) {
+    font-size: var(--text-meta);
+  }
+
   #search-container :global(.pagefind-ui__result) {
     border-top: var(--rule-thin);
   }
