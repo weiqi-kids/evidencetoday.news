@@ -18,6 +18,7 @@
 //   `<file>...`＝只掃指定檔（供 newsroom/產線產文後自檢）。
 import { readFileSync, existsSync } from "node:fs";
 import { execSync } from "node:child_process";
+import { findInternalTraffic } from "./lib/internal-traffic.mjs";
 
 const args = process.argv.slice(2);
 const ALL = args.includes("--all");
@@ -131,9 +132,12 @@ function firstProseSentence(masked) {
 
 function scanFile(file) {
   if (!existsSync(file)) return { errors: [], warns: [] };
-  const masked = proseMask(readFileSync(file, "utf8"));
+  const raw = readFileSync(file, "utf8");
+  const masked = proseMask(raw);
   const whole = masked.join("\n");
   const errors = [], warns = [];
+  // 站內流量數字（GA4／GSC）只供選題，不得出現在文章裡。連 frontmatter 一起掃，見該模組檔頭。
+  for (const h of findInternalTraffic(raw)) errors.push({ loc: `${file}:${h.line}`, label: h.label, text: h.text });
   const allowed = (s) => ALLOW.some((re) => re.test(s));
 
   masked.forEach((line, i) => {
@@ -235,14 +239,15 @@ if (warns.length) {
   for (const w of warns) console.error(`  · [${w.layer}] ${w.file}：${w.label}（${w.text}）`);
 }
 if (errors.length) {
-  console.error(`\n去 AI 味違規 ${errors.length} 處${ALL ? "（全站盤點，不擋）" : "（擋 build）"}：`);
+  console.error(`\n內容違規 ${errors.length} 處${ALL ? "（全站盤點，不擋）" : "（擋 build）"}：`);
   for (const e of errors) console.error(`  ✗ ${e.loc} ${e.label}：${e.text}`);
   console.error(`\n改法見記憶 content-no-ai-flavor：AI 出初稿、人味靠最後 20% 手動微調。`);
+  if (errors.some((e) => /流量數字|搜尋量變化/.test(e.label))) console.error("站內流量數字：整句刪掉，改以研究、公告或事件本身開頭；要談搜尋熱度，只能引用讀者查得到的公開資料並附連結。");
   if (!ALL) process.exit(1);
   // --all 恆 exit 0（人工普查用），但**不能因此謊報**。2026-09-21 以前這裡會把 ERROR 整批丟掉、
   // 然後印「無 AI 味 ERROR」——盤點工具回報一個它根本沒在看的結論，比沒有工具更糟。
   const nFiles = new Set(errors.map((e) => String(e.loc).split(":")[0])).size;
-  console.log(`\n全站盤點完成：掃 ${files.length} 檔，AI 味 ERROR ${errors.length} 處（分布於 ${nFiles} 檔），WARN ${warns.length} 則。`);
+  console.log(`\n全站盤點完成：掃 ${files.length} 檔，內容 ERROR ${errors.length} 處（分布於 ${nFiles} 檔），WARN ${warns.length} 則。`);
   process.exit(0);
 }
-console.log(`內容守門通過：掃 ${files.length} 檔，無 AI 味 ERROR${warns.length ? `（${warns.length} 則 WARN 見上）` : ""}。`);
+console.log(`內容守門通過：掃 ${files.length} 檔，無 ERROR${warns.length ? `（${warns.length} 則 WARN 見上）` : ""}。`);

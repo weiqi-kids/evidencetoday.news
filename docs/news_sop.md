@@ -139,6 +139,8 @@ Phase 2 執行 `node scripts/audience-insights.mjs`，讀其輸出三桶：
 - **writingDirectives** → Phase 3 撰文 agent 的 prompt 注入。
 - **siteOptimizations** → 寫入 run summary，純人工建議，**不自動編輯既有文章**。
 
+**站內流量數字不得寫進文章**：GA4／GSC 的曝光、點擊、排名、搜尋量變化只用來選題與決定寫法，標題、摘要、導言、內文都不得出現（含「本站數據顯示」「某關鍵字近一週搜尋量暴增」）。開頭用研究、公告或事件本身，不用「很多人在搜」起手。`pnpm content:audit` 會擋。
+
 資料空（站點初期）時三桶皆空 → 行為等同未接入。設定見 `data/news-automation-config.json` 的 `audienceInsights`。詳見 `docs/playbooks/audience-insights.md`。
 
 ---
