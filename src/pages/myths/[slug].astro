@@ -229,21 +229,28 @@ const mythFaqSchema = mythFaq && mythFaq.length > 0
     <VerdictScale verdict={d.verdict} evidenceLevel={d.evidenceLevel} />
   </div>
 
-  <section class="block quick">
+  <nav class="myth-nav" aria-label="本文目錄">
+    <a href="#answer">快速結論</a>
+    <a href="#claim">流傳說法</a>
+    <a href="#studies">科學證據</a>
+    <a href="#reasoning">白話辯證</a>
+    <a href="#share">分享圖卡</a>
+  </nav>
+  <section id="answer" class="block quick">
     <h2>30 秒快速結論</h2>
     {/* 第一條就是答案，放大；其餘退成補充 */}
     <p class="quick__lead">{quickItems?.[0]}</p>
     {quickItems?.length > 1 && <ul>{quickItems.slice(1).map((item) => <li>{item}</li>)}</ul>}
   </section>
 
-  <section class="block flow">
+  <section id="claim" class="block flow">
     <h2>坊間怎麼流傳，為什麼容易相信？</h2>
     <p>{d.currentSituation}</p>
     {d.popularVersions?.length > 0 && <ul>{d.popularVersions.map((item) => <li>{item}</li>)}</ul>}
     {whyItems.map((item) => <p>{item}</p>)}
   </section>
 
-  <section class="block science">
+  <section id="studies" class="block science">
     <h2>科學證據怎麼看？</h2>
     {/* 2026-11-28 改版：原本每個來源是「大標題＋研究類型：＋主要發現：＋整段斜體原文」，原文與白話整理幾乎重複，
         十幾個來源連成一面字牆。現在：標題縮成粗體正文、類型與年份一行灰字、白話發現直接接、原文預設收合。 */}
@@ -266,7 +273,7 @@ const mythFaqSchema = mythFaq && mythFaq.length > 0
     )}
   </section>
 
-  <section class="block block--wide">
+  <section id="reasoning" class="block block--wide">
     <h2>白話辯證</h2>
     {d.reasoningCards?.length ? (
       <div class="myth-reasoning-grid">
@@ -307,7 +314,7 @@ const mythFaqSchema = mythFaq && mythFaq.length > 0
   )}
   {mythFaq?.length > 0 && <section class="block"><h2>常見問題</h2><FaqAccordion items={mythFaq} /></section>}
 
-  <section class="block share-block">
+  <section id="share" class="block share-block">
     <h2>分享這篇文章</h2>
     <p>覺得這篇有幫助？歡迎分享給身邊也常遇到這類健康說法的人。分享出去會顯示這張卡片：</p>
     <div class="share-preview">
@@ -590,19 +597,30 @@ document.getElementById('copy-btn')?.addEventListener('click', async () => { awa
     }
   }
 
+
+  .myth-nav {
+    display: flex;
+    overflow-x: auto;
+    gap: 1.5rem;
+    white-space: nowrap;
+    padding-block: 1rem;
+    border-block: var(--rule-thin);
+  }
+
+  .block {
+    scroll-margin-top: 7rem;
+    max-width: 47.25rem;
+    margin-inline: auto;
+    width: 100%;
+  }
+
+  .block.block--wide {
+    max-width: 62rem;
+  }
+
   @media (min-width: 1024px) {
-    .block:not(.block--wide) {
-      grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
-      column-gap: clamp(2rem, 4vw, 4rem);
-    }
-
-    .block:not(.block--wide) > * {
-      grid-column: 2;
-    }
-
-    .block:not(.block--wide) > h2 {
-      grid-column: 1;
-      grid-row: 1 / span 2;
+    .myth-nav {
+      justify-content: center;
     }
   }
 </style>

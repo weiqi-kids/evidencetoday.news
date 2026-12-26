@@ -77,12 +77,12 @@ const breadcrumbSchema = {
 
     <header class="topics-header">
       <h1>健康專題</h1>
-      <p>依議題整理文章、闢謠與成分解析。</p>
+      <nav>{groups.map((g,i) => <a href={"#group-"+i}>{g.name}</a>)}</nav>
     </header>
 
-    {groups.map(({ name, cards: [first, ...rest] }) => (
-      <section class="topic-group">
-        <h2>{name}</h2>
+    {groups.map(({ name, cards: [first, ...rest] }, i) => (
+      <section class="topic-group" id={"group-"+i}>
+        <h2><small>0{i+1}</small> {name}</h2>
         {first && (
           <a class="topic-main" href={`/topics/${first.topic.slug}/`}>
             <img src={first.cover.src} alt={first.cover.alt} loading="lazy" decoding="async" />
@@ -265,5 +265,56 @@ const breadcrumbSchema = {
     .topic-row p {
       display: block;
     }
+  }
+</style>
+
+<style is:global>
+.topics-index .topics-header nav {
+    display:flex;
+    gap:1.25rem;
+    flex-wrap:wrap;
+    margin-top:1rem
+  }
+.topics-index .topic-group h2 small {
+    color:var(--color-edition-994431);
+    margin-right:.65rem
+  }
+.topics-index .topic-group {
+    scroll-margin-top:7rem
+  }
+.topics-index .topic-main img {
+    aspect-ratio:1.72;
+    width:100%;
+    object-fit:cover
+  }
+@media(min-width:768px) {
+#group-2 .topic-list {
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:1.5rem
+  }
+#group-2 .topic-row {
+    display:block;
+    border:0
+  }
+#group-2 .topic-row img {
+    width:100%;
+    aspect-ratio:1.5;
+    margin-bottom:.8rem
+  }
+#group-2 .topic-text {
+    display:block
+  }
+
+  }
+@media(min-width:1024px) {
+#group-2 .topic-list {
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    grid-column:1/-1
+  }
+.topics-index .topic-group {
+    column-gap:2.5rem
+  }
+
   }
 </style>

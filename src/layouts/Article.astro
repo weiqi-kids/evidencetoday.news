@@ -105,6 +105,8 @@ const coverKey = safeCover && /^[\w:/.%~-]+$/.test(coverImage?.split('?')[0] ?? 
           <h1><Title text={title} /></h1>
           {/* 各頁型自己的開頭資料：闢謠放判定刻度、成分放英文名 */}
           <slot name="under-title" />
+          {Astro.url.pathname === '/articles/fish-oil-weekly-fish-check/' && <a class="read-pair" href="/ingredients/omega-3/">查成分　Omega-3 ↗</a>}
+          {Astro.url.pathname === '/ingredients/omega-3/' && <a class="read-pair" href="/articles/fish-oil-weekly-fish-check/">延伸閱讀　魚油與每週吃魚 ↗</a>}
           <div class="article-header__by">
             {(author || reviewer || disclosure) && (
               <EditorInfo
@@ -140,7 +142,10 @@ const coverKey = safeCover && /^[\w:/.%~-]+$/.test(coverImage?.split('?')[0] ?? 
           </aside>
         )}
         <div class="article-content">
-          {(citationAnswer || aiAnswer) && <TldrBox summary={citationAnswer ?? ''} lead={aiAnswer} />}
+          {(citationAnswer || aiAnswer) && <details class="reading-notes" open>
+            <summary>閱讀重點</summary>
+            <TldrBox summary={citationAnswer ?? ''} lead={aiAnswer} />
+          </details>}
           {/* 只在正文有章節結論句時出現（CSS :has 判斷）；預設全文，讀者自己切換 */}
           <div class="read-mode" role="group" aria-label="閱讀方式">
             <button type="button" data-read-mode="full" aria-pressed="true">看全文</button>
@@ -176,6 +181,7 @@ const coverKey = safeCover && /^[\w:/.%~-]+$/.test(coverImage?.split('?')[0] ?? 
           <slot name="inread" />
         </div>
       </div>
+      <div id="byline-end"></div>
       <slot name="after-content" />
     </div>
   </div>
@@ -183,8 +189,35 @@ const coverKey = safeCover && /^[\w:/.%~-]+$/.test(coverImage?.split('?')[0] ?? 
 
 <script>
   // 桌機（≥1024）目錄常駐展開；手機維持收合。跨斷點時同步。
-  const mq = window.matchMedia('(min-width: 1024px)');
+  const mq = window.matchMedia(document.querySelector('.article-layout--article') ? '(min-width: 768px)' : '(min-width: 1024px)');
+  const desktop = window.matchMedia('(min-width: 1024px)');
+  const byline = document.querySelector('.article-layout:not(.article-layout--myth) .article-header__by');
+  const header = byline?.parentElement;
+  const end = document.querySelector('#byline-end');
+  const ingredient = document.querySelector('.article-layout--ingredient');
+  const ingredientBody = ingredient?.querySelector('[data-prose]');
+  const moves: { node: Element; marker: Comment; before: Element }[] = [];
+  function shift(node: Element | null | undefined, before: Element | null | undefined) {
+    if (!node || !before) return;
+    const marker = document.createComment('desktop');
+    node.before(marker);
+    moves.push({node, marker, before});
+  }
+  shift(ingredient?.querySelector('.ladder'), ingredientBody?.querySelector('.ingredient-uses,.ingredient-safety') ?? ingredientBody?.nextElementSibling ?? end);
+  shift(ingredientBody?.querySelector('p:first-child:has(> img[src^="/images/ai/ingredient-"])'), ingredientBody?.querySelectorAll(':scope > h2')[1] ?? end);
+  shift(ingredient?.querySelector('.reading-notes'), ingredientBody?.querySelectorAll(':scope > h2')[1] ?? end);
+  const relocate = () => {
+    for (const {node, marker, before} of moves) {
+      if (desktop.matches) marker.after(node);
+      else before.before(node);
+    }
+    if (byline && header && end) (desktop.matches ? header : end).append(byline);
+  };
+  relocate();
+  desktop.addEventListener('change', relocate);
+  const notes = document.querySelector<HTMLDetailsElement>('.reading-notes');
   const sync = () => {
+    if (notes) notes.open = mq.matches;
     document.querySelectorAll<HTMLDetailsElement>('[data-article-toc]').forEach((d) => {
       d.open = mq.matches;
     });
@@ -539,5 +572,112 @@ const coverKey = safeCover && /^[\w:/.%~-]+$/.test(coverImage?.split('?')[0] ?? 
       margin-inline-end: -12rem;
       max-width: none;
     }
+  }
+</style>
+
+<style is:global>
+#main-content .article-layout .article-band {
+    background:transparent;
+    padding:1rem 0
+  }
+#main-content .article-layout .article-hero--cover {
+    display:grid;
+    grid-template-columns:minmax(0,1fr);
+    gap:1rem;
+    align-items:center
+  }
+#main-content .article-layout .article-cover {
+    grid-area:1/1;
+    width:100%;
+    margin:0
+  }
+#main-content .article-layout .article-cover img {
+    width:100%;
+    height:auto;
+    aspect-ratio:1.86;
+    object-fit:cover
+  }
+#main-content .article-layout--ingredient .article-cover img {
+    aspect-ratio:2.4
+  }
+#main-content .article-layout--myth .article-cover img {
+    aspect-ratio:1.5
+  }
+#main-content .article-layout .article-header h1 {
+    font:700 clamp(1.625rem,3.5vw,3rem)/1.42 var(--font-serif);
+    margin-block:.5rem
+  }
+#main-content .article-layout .article-header {
+    grid-area:auto;
+    padding:0
+  }
+.article-layout .reading-notes summary {
+    font-weight:700;
+    cursor:pointer;
+    padding:.6rem 0;
+    color:var(--color-teal)
+  }
+.article-layout .reading-notes .summary-box__title {
+    display:none
+  }
+.article-layout .read-pair,.article-layout--ingredient .article-header .latin {
+    display:none
+  }
+.article-layout .prose {
+    line-height:1.9;
+    font-size:var(--text-body)
+  }
+.article-layout .prose .scene-break img {
+    width:100%;
+    aspect-ratio:1.65;
+    object-fit:cover
+  }
+#byline-end:not(:empty) {
+    padding-block:2rem
+  }
+@media(width < 1024px) {
+.article-layout--ingredient .article-sidebar {
+    display:none
+  }
+#main-content .article-layout--ingredient .article-grid {
+    margin-top:0;
+    padding-top:0
+  }
+#main-content .article-layout--ingredient .article-header__meta {
+    display:none
+  }
+
+  }
+@media(min-width:768px) {
+#main-content .article-layout .article-hero--cover {
+    grid-template-columns:1fr 1.2fr;
+    gap:2rem
+  }
+#main-content .article-layout .article-cover {
+    grid-area:1/2
+  }
+#main-content .article-layout .article-cover img {
+    aspect-ratio:1.3
+  }
+.article-layout .prose {
+    font-size:var(--text-reading)
+  }
+
+  }
+@media(min-width:1024px) {
+#main-content .article-layout .article-cover img {
+    aspect-ratio:1.65
+  }
+#main-content .article-layout--myth .article-cover img {
+    aspect-ratio:1.5
+  }
+.article-layout .read-pair,.article-layout--ingredient .article-header .latin {
+    display:block;
+    margin-block:1rem
+  }
+.article-layout .prose .scene-break {
+    display:none
+  }
+
   }
 </style>

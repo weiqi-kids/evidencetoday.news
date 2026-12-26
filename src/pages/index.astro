@@ -95,18 +95,17 @@ const topicGroups = TOPIC_GROUPS.map((g) => ({
   {/* 站台實體圖（Organization + WebSite）由 Base layout 全站輸出，首頁不另重複。 */}
   <h1 class="sr-only">本日有據 Evidence Today：健康文章、闢謠與成分解析</h1>
 
+  {lead && <style is:inline set:html={'#edition{--edition-date:"' + fmtDate(lead.data.publishDate).replaceAll('-', '　') + '"}'} />}
   <div class="home container">
-    {/* 1. 頭條：滿版照片，標題壓在照片左下 */}
+    {/* 1. 頭條：X 光照片採左文右圖，其他頭條用獨立標題 */}
     {lead && (
       <section class="lead" aria-label="頭條">
-        <a class="lead__main" href={`/articles/${stripExt(lead.id)}/`}>
-          <img class="lead__img" src={resolveCover(lead.data.coverImage, 'full')} alt={lead.data.coverAlt || ''} fetchpriority="high" />
-          <div class="lead__text">
-            <h2 class="lead__title"><Title text={lead.data.title} /></h2>
-          </div>
-          <div class="lead__deck">
-            <p>{lead.data.description}</p>
-            <p class="lead__date">{fmtDate(lead.data.publishDate)}</p>
+        <a class:list={['cover', { 'cover--overlay': stripExt(lead.id) === 'chest-xray-report-aortic-calcification-checkup' }]} href={`/articles/${stripExt(lead.id)}/`}>
+          <img class="photo" src={resolveCover(lead.data.coverImage, 'full')} alt={lead.data.coverAlt || ''} fetchpriority="high" />
+          <div class="headline">
+            <p class="date">文章　／　{fmtDate(lead.data.publishDate)}</p>
+            <h2 class="title"><Title text={lead.data.title} /></h2>
+            <div class="summary"><p>{lead.data.description}</p></div>
           </div>
         </a>
         <div class="lead__side">
@@ -125,7 +124,7 @@ const topicGroups = TOPIC_GROUPS.map((g) => ({
   {mythLead && (
     <section class="myths" aria-labelledby="home-myths">
       <div class="container">
-        <div class="sec-head"><h2 id="home-myths">闢謠</h2><a href="/myths/">全部 {allMyths.length} 則</a></div>
+        <div class="sec-head"><h2 id="home-myths">闢謠<small aria-hidden="true">FACT CHECK</small></h2><a href="/myths/">全部 {allMyths.length} 則</a></div>
         <div class="myths__grid">
           <a class="myth-lead" href={`/myths/${stripExt(mythLead.id)}/`}>
             <img src={resolveCover(mythLead.data.coverImage, 'full')} alt={mythLead.data.coverAlt || ''} loading="lazy" decoding="async" />
@@ -137,6 +136,7 @@ const topicGroups = TOPIC_GROUPS.map((g) => ({
             {mythList.map((m) => (
               <li>
                 <a href={`/myths/${stripExt(m.id)}/`}>
+                  <img src={resolveCover(m.data.coverImage, 'card')} alt="" loading="lazy" decoding="async" />
                   <span class="ledger__claim"><Title text={m.data.title} /></span>
                   <VerdictBadge verdict={m.data.verdict} size="sm" />
                 </a>
@@ -152,7 +152,7 @@ const topicGroups = TOPIC_GROUPS.map((g) => ({
     {/* 3. 文章：大篇在中間，左右各兩篇 */}
     {articleLead && (
       <section aria-labelledby="home-articles">
-        <div class="sec-head"><h2 id="home-articles">文章</h2><a href="/articles/">全部 {allArticles.length} 篇</a></div>
+        <div class="sec-head"><h2 id="home-articles">文章<small aria-hidden="true">ARTICLES</small></h2><a href="/articles/">全部 {allArticles.length} 篇</a></div>
         <div class="articles">
           <a class="articles__lead" href={`/articles/${stripExt(articleLead.id)}/`}>
             <img src={resolveCover(articleLead.data.coverImage, 'full')} alt={articleLead.data.coverAlt || ''} loading="lazy" decoding="async" />
@@ -166,28 +166,10 @@ const topicGroups = TOPIC_GROUPS.map((g) => ({
       </section>
     )}
 
-    {/* 4. 成分：圖鑑，直幅照片配中英文名 */}
-    {ingredients.length > 0 && (
-      <section aria-labelledby="home-ingredients">
-        <div class="sec-head"><h2 id="home-ingredients">成分解析</h2><a href="/ingredients/">全部 {allIngredients.length} 個成分</a></div>
-        <ul class="plates">
-          {ingredients.map((i) => (
-            <li>
-              <a href={`/ingredients/${stripExt(i.id)}/`}>
-                <img src={resolveCover(i.data.coverImage, 'card')} alt={i.data.coverAlt || ''} loading="lazy" decoding="async" />
-                <h3><Title text={i.data.title} /></h3>
-                {i.data.titleEn && <span lang="en">{i.data.titleEn.split(/[(（]/)[0]}</span>}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </section>
-    )}
-
-    {/* 5. 趨勢：照日期排，只有最新一則有照片 */}
+    {/* 4. 趨勢：照日期排，只有最新一則有照片 */}
     {newsLead && (
       <section aria-labelledby="home-news">
-        <div class="sec-head"><h2 id="home-news">趨勢</h2><a href="/news/">全部趨勢</a></div>
+        <div class="sec-head"><h2 id="home-news">趨勢<small aria-hidden="true">TRENDS</small></h2><a href="/news/">全部趨勢</a></div>
         <div class="news">
           <ol class="news__list">
             {newsRest.map((n) => (
@@ -207,10 +189,28 @@ const topicGroups = TOPIC_GROUPS.map((g) => ({
       </section>
     )}
 
+    {/* 5. 成分：圖鑑，直幅照片配中英文名 */}
+    {ingredients.length > 0 && (
+      <section aria-labelledby="home-ingredients">
+        <div class="sec-head"><h2 id="home-ingredients">成分解析<small aria-hidden="true">INGREDIENTS</small></h2><a href="/ingredients/">全部 {allIngredients.length} 個成分</a></div>
+        <ul class="plates">
+          {ingredients.map((i) => (
+            <li>
+              <a href={`/ingredients/${stripExt(i.id)}/`}>
+                <img src={resolveCover(i.data.coverImage, 'card')} alt={i.data.coverAlt || ''} loading="lazy" decoding="async" />
+                <h3><Title text={i.data.title} /></h3>
+                {i.data.titleEn && <span lang="en">{i.data.titleEn.split(/[(（]/)[0]}</span>}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+
     {/* 6. 短影音：直式封面左右滑，點了才播 */}
     {shorts.length > 0 && (
       <section aria-labelledby="home-shorts">
-        <div class="sec-head"><h2 id="home-shorts">短影音</h2><a class="shorts-all" href="/videos/">全部短影音</a></div>
+        <div class="sec-head"><h2 id="home-shorts">短影音<small aria-hidden="true">VIDEOS</small></h2><a class="shorts-all" href="/videos/">全部短影音</a></div>
         <Shorts items={shorts} label="最新" />
       </section>
     )}
@@ -219,7 +219,7 @@ const topicGroups = TOPIC_GROUPS.map((g) => ({
   {/* 7. 專題：文字索引，三組各配一張插畫 */}
   <section class="topics" aria-labelledby="home-topics">
     <div class="container">
-      <div class="sec-head"><h2 id="home-topics">健康專題</h2><a href="/topics/">全部專題</a></div>
+      <div class="sec-head"><h2 id="home-topics">健康專題<small aria-hidden="true">TOPICS</small></h2><a href="/topics/">全部專題</a></div>
       <div class="topics__groups">
         {topicGroups.map((g) => (
           <div class="topic-set">
@@ -283,11 +283,11 @@ const topicGroups = TOPIC_GROUPS.map((g) => ({
     background-color: var(--color-fog);
   }
 
-  :is(.lead__main, .mini, .myth-lead, .articles__lead, .plates a, .news__lead) {
+  :is(.cover, .mini, .myth-lead, .articles__lead, .plates a, .news__lead) {
     text-decoration: none;
   }
 
-  :is(.lead__main, .mini, .myth-lead, .articles__lead, .plates a, .news__lead):hover :is(h2, h3) {
+  :is(.cover, .mini, .myth-lead, .articles__lead, .plates a, .news__lead):hover :is(h2, h3) {
     text-decoration: underline;
     text-decoration-thickness: 2px;
     text-underline-offset: 0.16em;
@@ -306,36 +306,10 @@ const topicGroups = TOPIC_GROUPS.map((g) => ({
     gap: 2rem;
   }
 
-  .lead__main {
-    display: grid;
-  }
 
-  .lead .lead__img {
-    aspect-ratio: 4 / 3;
-    margin-inline: calc(var(--space-page-x) * -1);
-    width: calc(100% + var(--space-page-x) * 2);
-    max-width: none;
-  }
 
-  .lead__title {
-    padding-top: 1.1rem;
-    font-family: var(--font-serif);
-    font-size: var(--text-display);
-    line-height: 1.3;
-    letter-spacing: -0.01em;
-  }
 
-  .lead__deck {
-    display: grid;
-    gap: 0.6rem;
-    padding-top: 0.75rem;
-    color: var(--color-ink-muted);
-    line-height: 1.75;
-  }
 
-  .lead__date {
-    color: var(--color-ink-subtle);
-  }
 
   .lead__side {
     display: grid;
@@ -443,7 +417,7 @@ const topicGroups = TOPIC_GROUPS.map((g) => ({
     line-height: 1.75;
   }
 
-  /* ---------- 4. 成分圖鑑 ---------- */
+  /* ---------- 5. 成分圖鑑 ---------- */
   .plates {
     display: grid;
     grid-auto-flow: column;
@@ -481,7 +455,7 @@ const topicGroups = TOPIC_GROUPS.map((g) => ({
     color: var(--color-ink-muted);
   }
 
-  /* ---------- 5. 趨勢 ---------- */
+  /* ---------- 4. 趨勢 ---------- */
   .news {
     display: grid;
     gap: 1.5rem;
@@ -786,35 +760,11 @@ const topicGroups = TOPIC_GROUPS.map((g) => ({
   }
 
   @media (min-width: 1024px) {
-    .lead__main {
-      grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
-      column-gap: clamp(2rem, 4vw, 4rem);
-    }
 
-    .lead .lead__img {
-      grid-column: 1 / -1;
-      aspect-ratio: 2.2 / 1;
-      margin-inline: 0;
-      width: 100%;
-    }
 
-    /* 標題塊用紙色底往上壓進照片左下角 */
-    .lead__text {
-      position: relative;
-      margin: clamp(-9rem, -8vw, -5rem) 0 0 -2px;
-      padding: clamp(1.25rem, 2vw, 2rem) clamp(1.5rem, 3vw, 3rem) 0 2px;
-      background: var(--color-paper);
-    }
 
-    .lead__title {
-      padding-top: 0;
-      text-wrap: balance;
-    }
 
-    .lead__deck {
-      align-content: start;
-      padding-top: 1.5rem;
-    }
+
 
     .articles {
       grid-template-columns: minmax(0, 3fr) minmax(0, 6fr) minmax(0, 3fr);
@@ -852,5 +802,550 @@ const topicGroups = TOPIC_GROUPS.map((g) => ({
       display: block;
       grid-column: auto;
     }
+  }
+</style>
+
+<style is:global>
+body#edition {
+    --teal:var(--color-edition-005356);
+    --rust:var(--color-edition-994431);
+    --hair:0.0625rem solid var(--color-edition-1e4c4938);
+    --gap:clamp(2.75rem,5vw,5.25rem);
+    --paper:var(--color-edition-fbfaf5);
+    background:var(--paper);
+    color:var(--color-edition-142f30)
+  }
+#edition .topnav {
+    background:var(--paper)
+  }
+#edition .topnav__mobile:not([hidden]) {
+    display:block;
+    background:var(--paper)
+  }
+#edition .home {
+    gap:var(--gap);
+    padding-bottom:var(--gap)
+  }
+#edition .myths,#edition .topics {
+    background:transparent;
+    margin:0 auto var(--gap);
+    padding:0
+  }
+#edition .sec-head {
+    border:0;
+    border-bottom:var(--hair);
+    padding:0 0 0.9375rem;
+    margin:0 0 1.625rem;
+    align-items:center
+  }
+#edition .sec-head h2 {
+    font:700 clamp(1.75rem,2.7vw,2.625rem)/1.25 var(--font-serif);
+    color:var(--teal);
+    display:flex;
+    align-items:baseline;
+    gap:1.25rem
+  }
+#edition .sec-head small,#edition .latin {
+    font:600 var(--text-caption) Georgia;
+    letter-spacing:.15em;
+    color:var(--teal)
+  }
+#edition .sec-head a {
+    color:var(--teal)
+  }
+#edition .myths h2,#edition .rubric,#edition .myths small {
+    color:var(--rust)
+  }
+#edition .lead {
+    gap:1.75rem
+  }
+#edition .cover {
+    display:block;
+    min-width:0;
+    text-decoration:none
+  }
+#edition .title {
+    font:700 clamp(1.875rem,3vw,3.0rem)/1.42 var(--font-serif);
+    letter-spacing:-.015em;
+    text-wrap:balance;
+    color:var(--color-edition-112f30);
+    margin:0.75rem 0
+  }
+#edition .summary {
+    line-height:1.82;
+    color:var(--color-edition-344947)
+  }
+#edition .date,#edition .rubric {
+    color:var(--teal);
+    font-weight:700;
+    font-size:var(--text-body);
+    letter-spacing:.06em
+  }
+#edition .myth-lead img {
+    aspect-ratio:1.6
+  }
+#edition .ledger a {
+    grid-template-columns:6.125rem 1fr;
+    column-gap:1.125rem;
+    align-content:center;
+    padding:0.75rem 0
+  }
+#edition .ledger img {
+    grid-row:1/3;
+    align-self:center;
+    aspect-ratio:1.35
+  }
+#edition .ledger .verdict {
+    justify-self:start
+  }
+#edition .ledger li:first-child a {
+    padding-top:0;
+    border:0
+  }
+#edition .myth-lead h3,#edition .articles__lead h3,#edition .news__lead h3 {
+    font-size:var(--text-h2);
+    text-wrap:pretty
+  }
+#edition .story__desc,#edition .story__kicker {
+    display:none
+  }
+#edition .plates {
+    gap:1.0rem
+  }
+#edition .plates img {
+    aspect-ratio:1
+  }
+#edition .cast {
+    border:0;
+    background:var(--color-edition-f0e9dc);
+    padding:0;
+    align-items:center;
+    gap:4%
+  }
+#edition .cast__text {
+    padding:1.625rem 6% 1.625rem 0
+  }
+#edition .cast>img {
+    height:100%;
+    object-fit:cover
+  }
+#edition .method {
+    border-top:0.125rem solid var(--teal);
+    padding-top:2.0rem
+  }
+#edition .footer {
+    background:var(--color-edition-e0eae5);
+    border-top:0
+  }
+#edition .topic-set h3 {
+    color:var(--teal)
+  }
+#edition .shorts__nav {
+    top:-76px
+  }
+#edition .shorts__row {
+    scrollbar-width:thin
+  }
+#edition .short__frame img {
+    height:100%
+  }
+#edition .cover:hover .title {
+    text-decoration:underline;
+    text-decoration-thickness:0.125rem;
+    text-underline-offset:.13em
+  }
+#edition .lead__side {
+    padding-top:0;
+    border:0
+  }
+#edition .mini h3 {
+    font-size:var(--text-lead);
+    text-wrap:pretty
+  }
+#edition .cover img {
+    object-position:100% 38%
+  }
+#edition .latin {
+    display:none
+  }
+@media(min-width:1024px) {
+#edition.folio .topnav__inner {
+    height:auto;
+    display:grid;
+    grid-template-columns:1fr auto 1fr;
+    row-gap:0.8125rem;
+    padding-block:1.0rem 0.75rem
+  }
+#edition.folio .topnav__brand {
+    grid-column:2;
+    display:grid;
+    grid-template-columns:auto 1fr;
+    column-gap:0.75rem;
+    row-gap:0.1875rem
+  }
+#edition.folio .topnav__brand-zh {
+    font-size:var(--text-masthead);
+    line-height:1.2;
+    letter-spacing:.15em
+  }
+#edition.folio .topnav__logo-icon {
+    grid-row:1/3;
+    width:4.0rem;
+    height:4.0rem
+  }
+#edition.folio .latin {
+    display:block;
+    letter-spacing:.205em
+  }
+#edition.folio .topnav__nav {
+    grid-area:2/1/3/4;
+    border-top:var(--hair);
+    padding-top:0.75rem;
+    width:100%
+  }
+#edition.folio .topnav__nav ul {
+    justify-content:center;
+    gap:clamp(2.0rem,4.6vw,5.125rem)
+  }
+#edition.folio .topnav__actions {
+    grid-area:1/3;
+    justify-self:end
+  }
+#edition.folio .topnav {
+    position:relative
+  }
+#edition.folio .cover {
+    display:grid;
+    grid-template-columns:43% 57%;
+    align-items:center;
+    background:var(--color-edition-f1e6de);
+    margin-top:1.5rem;
+    isolation:isolate
+  }
+#edition.folio .photo {
+    width:76%;
+    height:100%;
+    grid-area:1/1/2/3;
+    justify-self:end;
+    mask-image:linear-gradient(90deg,transparent,var(--color-edition-000) 40%);
+    object-position:90% 28%;
+    aspect-ratio:1.78
+  }
+#edition.folio .headline {
+    grid-area:1/1;
+    padding:2.1875rem 0 2.1875rem 8%;
+    z-index:1
+  }
+#edition.folio .title {
+    font-size:var(--text-h1);
+    margin:1.0rem 0 1.25rem;
+    text-wrap:pretty
+  }
+#edition.folio .mini img {
+    aspect-ratio:2.05
+  }
+#edition.folio .myths__grid {
+    grid-template-columns:1.15fr 1fr;
+    gap:2.625rem
+  }
+#edition.folio .myth-lead img {
+    aspect-ratio:1.18
+  }
+#edition.folio .articles {
+    grid-template-columns:1.1fr 1fr;
+    gap:1.375rem 2.875rem
+  }
+#edition.folio .articles__lead {
+    grid-area:1/1/5/2
+  }
+#edition.folio .articles__lead img {
+    aspect-ratio:1.26
+  }
+#edition.folio .story {
+    display:grid;
+    grid-template-columns:37% 1fr;
+    gap:1.25rem;
+    align-items:center;
+    border-bottom:var(--hair);
+    padding-bottom:1.0rem
+  }
+#edition.folio .story__img {
+    aspect-ratio:1.45
+  }
+#edition.folio .news__lead {
+    order:-1
+  }
+#edition.folio .plates img {
+    border-radius:50%
+  }
+#edition.folio .plates {
+    text-align:center
+  }
+#edition.folio .method {
+    grid-template-columns:1fr
+  }
+#edition.folio .site-stats__grid {
+    grid-template-columns:repeat(4,1fr)
+  }
+#edition.folio .method__text {
+    grid-template-columns:1fr 2fr;
+    gap:0.5rem 1.875rem
+  }
+#edition.folio .method__links {
+    grid-column:2
+  }
+
+  }
+@media(width < 1024px) {
+#edition.folio .photo {
+    aspect-ratio:1.8
+  }
+#edition.folio .headline {
+    padding-top:1.25rem
+  }
+#edition .myths__grid {
+    grid-template-columns:1fr
+  }
+#edition .ledger {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:0 1.25rem
+  }
+#edition .ledger a {
+    grid-template-columns:4.875rem 1fr
+  }
+
+  }
+@media(width < 768px) {
+#edition .sec-head {
+    margin-bottom:1.125rem
+  }
+#edition .sec-head h2 {
+    flex-wrap:wrap;gap:0.5rem
+  }
+#edition .sec-head small {
+    font-size:var(--text-caption);
+    letter-spacing:0
+  }
+#edition .ledger {
+    display:block
+  }
+#edition .ledger a {
+    grid-template-columns:6.0rem 1fr;
+    gap:0.375rem 0.875rem
+  }
+#edition .lead {
+    display:flex;
+    flex-direction:column;
+    gap:1.25rem;
+    margin:0
+  }
+#edition.folio .photo {
+    width:100vw;
+    max-width:none;
+    margin-inline:calc(50% - 50vw);
+    aspect-ratio:1.5
+  }
+#edition.folio .title {
+    font-size:var(--text-mobile-title);
+    text-wrap:pretty;
+    margin:0.375rem 0 0.625rem
+  }
+#edition .lead__side {
+    display:flex;
+    gap:1.0rem;
+    overflow-x:auto;
+    scroll-snap-type:x mandatory
+  }
+#edition .mini {
+    display:block;
+    flex:0 0 70%;
+    scroll-snap-align:start;
+    padding:0;
+    border:none
+  }
+#edition .mini img {
+    margin-bottom:0.625rem;
+    aspect-ratio:1.68
+  }
+#edition .cast {
+    display:block
+  }
+#edition .cast__text {
+    padding:1.25rem
+  }
+#edition .cast>img {
+    height:auto;
+    aspect-ratio:1.5
+  }
+#edition .news {
+    grid-template-columns:1fr
+  }
+#edition .plates {
+    grid-auto-columns:42%
+  }
+#edition.folio .plates img {
+    border-radius:50%
+  }
+#edition .shorts__nav {
+    top:-60px
+  }
+#edition .shorts__row {
+    grid-auto-columns:52%
+  }
+#edition .short__title {
+    font-size:var(--text-body)
+  }
+
+  }
+#edition.folio .topnav__nav ul {
+    justify-content:space-between;
+    gap:0
+  }
+#edition.folio .topnav__link {
+    white-space:nowrap;
+    padding:0.3125rem 0.625rem
+  }
+#edition.folio .title {
+    text-wrap:balance
+  }
+#edition .summary {
+    color:var(--color-edition-203a39)
+  }
+@media(min-width:1024px) {
+#edition.folio .topnav__brand-zh {
+    font-size:var(--text-masthead)
+  }
+#edition.folio .topnav__logo-icon {
+    max-width:none;
+    max-height:none
+  }
+
+  }
+@media(width < 768px) {
+#edition.folio .title {
+    text-wrap:pretty
+  }
+#edition.folio .mini {
+    flex-basis:75%
+  }
+#edition .mini {
+    scroll-snap-stop:always
+  }
+
+  }
+@media(min-width:1024px) {
+#edition.folio .title {
+    font-size:var(--text-cover-title);
+    line-height:1.55;
+    text-wrap:pretty
+  }
+#edition.folio .headline {
+    padding-right:0
+  }
+#edition.folio .title .phrase {
+    display:block
+  }
+#edition.folio .topnav__brand-zh {
+    font-size:var(--text-masthead)
+  }
+#edition.folio .ledger img {
+    width:100%
+  }
+
+  }
+@media(min-width:768px) and (width < 1024px) {
+#edition .ledger li:first-child a {
+    border-top:var(--hair);
+    padding-top:0.75rem
+  }
+
+  }
+@media(width < 768px) {
+#edition .plates {
+    grid-auto-flow:row;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:1.125rem 0.625rem
+  }
+#edition .plates li {
+    min-width:0
+  }
+#edition .plates span {
+    overflow-wrap:anywhere;
+    font-size:var(--text-caption)
+  }
+#edition .plates a {
+    font-size:var(--text-body)
+  }
+#edition .cast>img {
+    aspect-ratio:1.18
+  }
+#edition .lead__side {
+    padding-bottom:0.375rem
+  }
+#edition.folio .lead__side {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:1.125rem 0.875rem;
+    overflow:visible
+  }
+#edition.folio .mini:first-child {
+    grid-column:1/-1;
+    display:flex;
+    align-items:center;
+    gap:0.875rem;
+    border-block:var(--hair);
+    padding:1.0rem 0
+  }
+#edition.folio .mini:first-child img {
+    width:42%;
+    margin:0;
+    aspect-ratio:1.34
+  }
+#edition.folio .mini:not(:first-child) img {
+    aspect-ratio:1.2
+  }
+#edition.folio .mini h3 {
+    font-size:var(--text-body)
+  }
+
+  }
+#edition .photo {
+    display:block;
+    width:100%;
+    object-fit:cover
+  }
+#edition .cover:not(.cover--overlay) {
+    display:block;
+    background:transparent
+  }
+#edition .cover:not(.cover--overlay) .headline {
+    padding:1rem 0
+  }
+#edition .cover:not(.cover--overlay) .photo {
+    width:100%;
+    height:auto;
+    mask-image:none;
+    aspect-ratio:2
+  }
+#edition .cover .headline {
+    min-width:0
+  }
+#edition .lead {
+    grid-template-columns:minmax(0,1fr)
+  }
+#edition .ledger img {
+    object-fit:cover
+  }
+#edition .topnav__brand .latin {
+    grid-column:2
+  }
+@media(min-width:64.0rem) {
+#edition .topnav__inner::before {
+    content:var(--edition-date);
+    color:var(--teal);
+    font-family:Georgia,serif
+  }
+
   }
 </style>

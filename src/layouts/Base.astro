@@ -93,7 +93,7 @@ const siteGraph = buildSiteGraph();
     <JsonLd data={siteGraph} />
     <slot name="head" />
   </head>
-  <body>
+  <body id={Astro.url.pathname === '/' ? 'edition' : undefined} class:list={{ folio: Astro.url.pathname === '/' }}>
     <a href="#main-content" class="skip-to-content">跳到主要內容</a>
     <TopNav />
     <main id="main-content">
@@ -109,3 +109,27 @@ const siteGraph = buildSiteGraph();
     </script>
   </body>
 </html>
+
+<style is:global>
+body:has(:is(.article-layout,.list-layout,.topics-index)) {
+    background:var(--color-edition-fbfaf5)
+  }
+body:has(:is(.article-layout,.list-layout,.topics-index)) .topnav {
+    background:var(--color-edition-fbfaf5)
+  }
+#main-content :is(.list-layout,.topics-index) {
+    max-width:80rem;
+    margin-inline:auto;
+    width:92%
+  }
+#main-content :is(.list-header,.topics-header) h1 {
+    font:700 clamp(1.9375rem,3.5vw,2.75rem)/1.4 var(--font-serif);
+    color:var(--color-teal)
+  }
+@media(min-width:1024px) {
+#edition .topnav__brand {
+    --text-wordmark:2.375rem
+  }
+
+  }
+</style>

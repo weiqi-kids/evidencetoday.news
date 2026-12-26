@@ -132,3 +132,26 @@
   --editor-hover-bg: #f4f4f4;
   --editor-hover-border: #e5e5e5;
 }
+
+:root {
+  --color-edition-005356: #005356;
+  --color-edition-994431: #994431;
+  --color-edition-1e4c4938: #1e4c4938;
+  --color-edition-fbfaf5: #fbfaf5;
+  --color-edition-142f30: #142f30;
+  --color-edition-112f30: #112f30;
+  --color-edition-344947: #344947;
+  --color-edition-f0e9dc: #f0e9dc;
+  --color-edition-e0eae5: #e0eae5;
+  --color-edition-f1e6de: #f1e6de;
+  --color-edition-000: #000;
+  --color-edition-203a39: #203a39;
+}
+
+:root {
+  --text-reading: 1.1875rem;
+  --text-masthead: 2.375rem;
+  --text-mobile-title: clamp(1.5rem,6.5vw,1.875rem);
+  --text-cover-title: clamp(1.625rem,2.32vw,2.125rem);
+  --text-feature: clamp(1.65rem,3vw,2.6rem);
+}

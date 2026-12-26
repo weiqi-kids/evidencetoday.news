@@ -144,3 +144,34 @@ const social = listSocial('videos');
     }
   }
 </style>
+
+<style is:global>
+.shelves .shorts .short {
+    flex-basis:45%
+  }
+@media(min-width:768px) {
+.shelves .shorts .short {
+    flex-basis:23%
+  }
+.shelves [aria-labelledby="shelf-featured"] .shorts__row {
+    display:grid;
+    grid-template-columns:2fr repeat(4,minmax(0,1fr));
+    align-items:start;
+    gap:1.25rem
+  }
+.shelves [aria-labelledby="shelf-featured"] .shorts__row .short {
+    width:100%;
+    min-width:0
+  }
+.shelves [aria-labelledby="shelf-featured"] .shorts__nav {
+    display:none
+  }
+
+  }
+@media(min-width:1024px) {
+.shelves .shorts .short {
+    flex-basis:18%
+  }
+
+  }
+</style>
