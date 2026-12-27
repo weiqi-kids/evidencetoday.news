@@ -1,7 +1,43 @@
 {
   "version": 1,
-  "lastRun": "2026-12-27T06:21:42+08:00",
+  "lastRun": "2026-12-28T06:30:00+08:00",
   "processed": {
+    "https://pubmed.ncbi.nlm.nih.gov/43243077/": {
+      "processedAt": "2026-12-28T06:30:00+08:00",
+      "outputFile": "src/content/news/radar-2026-12-28-06-01.md"
+    },
+    "PMID:43243077": {
+      "processedAt": "2026-12-28T06:30:00+08:00",
+      "outputFile": "src/content/news/radar-2026-12-28-06-01.md"
+    },
+    "https://www.aafp.org/pubs/afp/issues/2026/0600/metabolic-dysfunction-associated-steatotic-liver-disease.html": {
+      "processedAt": "2026-12-28T06:30:00+08:00",
+      "outputFile": "src/content/news/radar-2026-12-28-06-01.md"
+    },
+    "https://www.mohw.gov.tw/cp-5018-62434-1.html": {
+      "processedAt": "2026-12-28T06:30:00+08:00",
+      "outputFile": "src/content/news/radar-2026-12-28-06-01.md"
+    },
+    "https://pubmed.ncbi.nlm.nih.gov/41556351/": {
+      "processedAt": "2026-12-28T06:30:00+08:00",
+      "outputFile": null
+    },
+    "https://pubmed.ncbi.nlm.nih.gov/41622137/": {
+      "processedAt": "2026-12-28T06:30:00+08:00",
+      "outputFile": null
+    },
+    "https://pubmed.ncbi.nlm.nih.gov/42325320/": {
+      "processedAt": "2026-12-28T06:30:00+08:00",
+      "outputFile": null
+    },
+    "https://www.eurekalert.org/news-releases/1136415": {
+      "processedAt": "2026-12-28T06:30:00+08:00",
+      "outputFile": null
+    },
+    "https://www.eurekalert.org/news-releases/1136452": {
+      "processedAt": "2026-12-28T06:30:00+08:00",
+      "outputFile": null
+    },
     "https://www.nature.com/articles/s41591-026-04239-3": {
       "processedAt": "2026-12-15T06:38:25+08:00",
       "outputFile": "src/content/news/radar-2026-12-15-06-01.md"
