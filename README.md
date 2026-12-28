@@ -28,7 +28,7 @@
 1. **session 一開始先 `pnpm perf`**（近 28 天 GA4+GSC 曝光快照，給經營建議）
 2. 要做數據驅動選題再 `pnpm insights`
 3. 依內容類型找 playbook：一般內容 → `docs/content-guide.md`；趨勢新聞自動化 → `docs/news_sop.md` + `AGENTS.md`；曝光/選題寫法 → `docs/playbooks/audience-insights.md`、`docs/playbooks/analytics.md`；站外權威/GEO → `docs/playbooks/geo-offsite.md`
-4. 發布：push `main` 自動部署
+4. 發布：push `main` 自動部署；在對話裡寫稿到上線的完整步驟見 `CLAUDE.md` 同名小節
 - 主檔：`docs/content-guide.md`、`docs/news_sop.md`、`docs/playbooks/{audience-insights,analytics,geo-offsite,news-article,editor-*}.md`
 
 ---

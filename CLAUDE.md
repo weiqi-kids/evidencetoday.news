@@ -38,7 +38,14 @@
 1. **session 一開始先 `pnpm perf`**（見下方「§ session 啟動行為」）
 2. 要做數據驅動選題再 `pnpm insights`
 3. 依內容類型找 playbook：一般內容 → `docs/content-guide.md`；趨勢新聞自動化 → `docs/news_sop.md` + `AGENTS.md`；曝光/選題寫法 → `docs/playbooks/audience-insights.md`、`analytics.md`；站外權威/GEO → `docs/playbooks/geo-offsite.md`
-4. 發布：push `main` 自動部署
+4. 發布：push `main` 自動部署；在對話裡寫稿到上線的完整步驟見 `CLAUDE.md` 同名小節
+
+#### 在對話裡寫稿到上線（2027-01-01 起主機不再自動寫稿、自動發布、自動改站；新稿與改稿都在對話裡做，不需要主機）
+1. **選題**：`docs/playbooks/winning-article-formula.md`＋候選池 `docs/playbooks/topic-backlog.md`，先確認站內沒有同題。
+2. **寫稿**：直接寫進 `src/content/<型別>/`，欄位與寫法照上面第 3 點的 playbook；審閱署名照 `docs/playbooks/medical-review.md`。
+3. **檢查（全部要過，不能略過）**：`pnpm install --frozen-lockfile` → `pnpm check:content` → `pnpm check:spec` → `pnpm check:schedule` → 闢謠加 `pnpm check:myths`、趨勢新聞加 `pnpm check:news` → `pnpm build`。`check:content` 只看相對 `origin/main` 的變動，**一定要在 push 之前跑**，CI 不會替你擋。
+4. **給用戶看過再上線**：貼標題、重點與來源，用戶同意才 push。
+5. **上線**：只 commit 這次的檔案 → `git pull --rebase origin main` → `git push origin main` → `gh run list --workflow deploy.yml --limit 1` 確認成功 → 打開新網址確認 HTTP 200 且內容正確。沒有 `gh` 就直接看網址。
 - 主檔：`docs/content-guide.md`、`docs/news_sop.md`、`docs/playbooks/{audience-insights,analytics,geo-offsite,news-article,editor-*}.md`
 
 ---

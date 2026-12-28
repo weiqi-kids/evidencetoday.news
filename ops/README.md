@@ -79,6 +79,8 @@
 
 ## crontab（在 `/etc/cron.d/evidencetoday`，單檔一專案；系統 TZ=UTC，排程以 UTC 寫，台北＝UTC+8）
 
+> **2027-01-01（台灣）起自動寫稿與自動發布停用**（用戶 2026-12-28 決定）：排程行有時間閘門，到點後不再執行；新稿改在對話裡寫，流程見 `CLAUDE.md`「在對話裡寫稿到上線」。每行實際是否還會跑，以 `/etc/cron.d/evidencetoday` 為準。
+
 > 改排程＝改 `/etc/cron.d/evidencetoday`（**不在** user crontab）。日誌統一在 `/var/log/evidencetoday/<job>.log`。
 > 各行格式含 user 欄位：`分 時 日 月 週  root  /mnt/customer/evidencetoday.news/ops/bootstrap.sh <script> [args] >> /var/log/evidencetoday/<job>.log 2>&1`
 >
