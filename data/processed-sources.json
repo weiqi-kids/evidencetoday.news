@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "lastRun": "2026-12-29T06:21:40+08:00",
+  "lastRun": "2026-12-30T06:17:00+08:00",
   "processed": {
     "https://pubmed.ncbi.nlm.nih.gov/43243077/": {
       "processedAt": "2026-12-28T06:30:00+08:00",
@@ -1200,6 +1200,18 @@
     },
     "https://pubmed.ncbi.nlm.nih.gov/42656675/": {
       "processedAt": "2026-12-29T06:21:40+08:00",
+      "outputFile": null
+    },
+    "https://www.cdc.gov.tw/Bulletin/Detail/7t54VluuhAlJqFJ-da9PUQ?typeid=9": {
+      "processedAt": "2026-12-30T06:17:00+08:00",
+      "outputFile": "src/content/news/radar-2026-12-30-06-01.md"
+    },
+    "https://pubmed.ncbi.nlm.nih.gov/43247007": {
+      "processedAt": "2026-12-30T06:17:00+08:00",
+      "outputFile": null
+    },
+    "https://pubmed.ncbi.nlm.nih.gov/41880968/": {
+      "processedAt": "2026-12-30T06:17:00+08:00",
       "outputFile": null
     }
   }
